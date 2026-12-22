@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.masiyatunda.qunda",
+      "sha256_cert_fingerprints": [
+        "99:3D:74:85:27:47:A3:7A:18:7D:B9:70:68:CD:85:8E:78:AA:BC:54:61:30:CC:4F:99:10:5B:7B:F5:BF:99:1B"
+      ]
+    }
+  }
+]

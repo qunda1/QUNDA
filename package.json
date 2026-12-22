@@ -1,0 +1,22 @@
+{
+  "name": "qunda",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "build": "node tools/build-cloudflare.mjs",
+    "build:cloudflare": "node tools/build-cloudflare.mjs",
+    "test": "node --test tools/core-architecture.test.mjs",
+    "check:syntax": "node tools/check-syntax.mjs",
+    "android:assemble": "./gradlew assembleRelease",
+    "android:package": "node tools/publish-android-version.mjs",
+    "release:check": "node tools/release-readiness.mjs"
+  },
+  "dependencies": {
+    "@netlify/database": "^2.0.3",
+    "express": "^4.21.2"
+  }
+}
