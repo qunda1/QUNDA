@@ -1,7 +1,7 @@
 import { livekitConfigured, livekitUrl, livekitUsable, livekitCredentialStatus, livekitMissingVariables, livekitConfigurationError } from './_lib/livekit.js';
 
 // Configuration self-check: GET /api/milkyway-health. Reports pass/fail per item and never returns secret values.
-const EXPECTED_SUPABASE_HOST = 'vdyjrnkhdegvcgjzvvdk.supabase.co';
+const EXPECTED_SUPABASE_HOST = 'fqruvgmwvxfqghuamdcq.supabase.co';
 const EXPECTED_LIVEKIT_URL = 'wss://masiyatunda-milkyway-live-mgh6b1np.livekit.cloud';
 
 const first = (environment, ...names) => names.map(name => String(environment?.[name] ?? process.env[name] ?? '').trim()).find(Boolean) || '';

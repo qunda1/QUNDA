@@ -18,5 +18,5 @@ compatibility_flags = ["nodejs_compat"]
 #   wrangler pages secret put LIVEKIT_API_SECRET --project-name qunda-project
 #   wrangler pages secret put SUPABASE_ANON_KEY --project-name qunda-project
 [vars]
-SUPABASE_URL = "https://vdyjrnkhdegvcgjzvvdk.supabase.co"
-VITE_SUPABASE_URL = "https://vdyjrnkhdegvcgjzvvdk.supabase.co"
+SUPABASE_URL = "https://fqruvgmwvxfqghuamdcq.supabase.co"
+VITE_SUPABASE_URL = "https://fqruvgmwvxfqghuamdcq.supabase.co"

@@ -1,5 +1,5 @@
 -- MilkyWay: owners always see their own posts; only owners can edit or delete them.
--- Run once in the Supabase dashboard → SQL Editor (project vdyjrnkhdegvcgjzvvdk). Safe to run again.
+-- Run once in the Supabase dashboard → SQL Editor (project fqruvgmwvxfqghuamdcq). Safe to run again.
 begin;
 
 -- Gallery self-view fix: mw_profile_posts_visible() needs a matching mw_profiles row, so an owner whose profile row was

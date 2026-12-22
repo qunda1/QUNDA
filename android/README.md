@@ -120,7 +120,7 @@ Password-reset links use Android verified HTTPS App Links. The host serves `/.we
 
 The APK opens the Supabase Google authorization URL in a browser-provided Custom Tab over the app. It does not send the URL to a generic external-browser `ACTION_VIEW` intent. The legacy `com.masiyatunda.milkyway://auth/callback` deep link returns the authorization response to `MainActivity`, which passes it into the existing WebView session exchange and storage flow. It remains unchanged because Supabase configuration is protected. A Custom Tabs-capable browser is required; if none is available, sign-in reports an in-app error instead of falling back to an external browser.
 
-Keep the existing Google provider configuration in Supabase. The Google OAuth client's authorized redirect URI is `https://vdyjrnkhdegvcgjzvvdk.supabase.co/auth/v1/callback`; add `com.masiyatunda.milkyway://auth/callback` to Supabase Auth's allowed redirect URLs. No Android-specific Google ID client or Credential Manager setup is needed for this Custom Tab approach. `tools/prepare-capacitor-android.mjs` preserves the AndroidX Browser dependency and Custom Tabs package-visibility query when regenerating the native project.
+Keep the existing Google provider configuration in Supabase. The Google OAuth client's authorized redirect URI is `https://fqruvgmwvxfqghuamdcq.supabase.co/auth/v1/callback`; add `com.masiyatunda.milkyway://auth/callback` to Supabase Auth's allowed redirect URLs. No Android-specific Google ID client or Credential Manager setup is needed for this Custom Tab approach. `tools/prepare-capacitor-android.mjs` preserves the AndroidX Browser dependency and Custom Tabs package-visibility query when regenerating the native project.
 
 ## Creator service portfolio schema
 

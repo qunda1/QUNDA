@@ -958,7 +958,7 @@ grant execute on function public.mw_live_notification_recipients(uuid, uuid) to 
 -- supabase/migrations/20261015_milkyway_post_owner_access.sql
 -- ===============================================================================================================
 -- MilkyWay: owners always see their own posts; only owners can edit or delete them.
--- Run once in the Supabase dashboard → SQL Editor (project vdyjrnkhdegvcgjzvvdk). Safe to run again.
+-- Run once in the Supabase dashboard → SQL Editor (project fqruvgmwvxfqghuamdcq). Safe to run again.
 -- Gallery self-view fix: mw_profile_posts_visible() needs a matching mw_profiles row, so an owner whose profile row was
 -- missing, renamed or blocked by a stale check could not read their own posts. The author now always reads their own rows,
 -- and everyone else still goes through the private-account / block rules.

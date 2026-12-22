@@ -1664,7 +1664,7 @@ test('feed page returns ready-to-render posts with counts and hides private and 
 
 test('Orbit feed resolves portfolio object paths and expired signed URLs to public media URLs', async () => {
   const storageOrigin = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL
-    || process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://vdyjrnkhdegvcgjzvvdk.supabase.co').replace(/\/+$/, '');
+    || process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://fqruvgmwvxfqghuamdcq.supabase.co').replace(/\/+$/, '');
   const rows = [
     { id: P(10), author_id: A, caption: 'image', media_url: 'milkyway/image one.jpg', media_type: 'image', created_at: '2026-11-14T10:00:00Z' },
     { id: P(11), author_id: A, caption: 'video', media_url: `${storageOrigin}/storage/v1/object/sign/portfolio/milkyway/clip.mp4?token=expired`, media_type: 'video', created_at: '2026-11-14T09:00:00Z' },
@@ -3043,7 +3043,7 @@ test('LIVE guest request uses the authenticated request RPC and returns its pers
     assert.equal(status, 200);
     assert.deepEqual(payload, { state: 'pending', invited: false });
     assert.deepEqual(rpcCalls.at(-1), {
-      address: 'https://vdyjrnkhdegvcgjzvvdk.supabase.co/rest/v1/rpc/mw_live_room_request',
+      address: 'https://fqruvgmwvxfqghuamdcq.supabase.co/rest/v1/rpc/mw_live_room_request',
       body: { p_room_name: room, p_name: 'Viewer', p_avatar: '' },
     });
   } finally {

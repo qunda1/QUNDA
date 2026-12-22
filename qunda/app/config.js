@@ -7,8 +7,8 @@
 // (e.g. an inline script injected by the Android shell, an edge function, or a staging page):
 //   <script>window.MW_CONFIG = { livekit: { url: 'wss://my-project.livekit.cloud' } }</script>
 
-const DEFAULT_SUPABASE_URL = 'https://vdyjrnkhdegvcgjzvvdk.supabase.co';
-const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_DwtZHY9NxTo2ZCl8lnG3qg_EZwJGpDI';
+const DEFAULT_SUPABASE_URL = 'https://fqruvgmwvxfqghuamdcq.supabase.co';
+const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_RjEVe_jsokQOJz1zeoPhcg_Gd5_TagL';
 const envSupabaseUrl = import.meta.env?.VITE_SUPABASE_URL;
 const envSupabaseAnonKey = import.meta.env?.VITE_SUPABASE_ANON_KEY;
 const configuredSupabaseUrl = envSupabaseUrl || DEFAULT_SUPABASE_URL;
