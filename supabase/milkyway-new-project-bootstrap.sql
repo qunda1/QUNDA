@@ -557,6 +557,28 @@ select public.mw_repair_add('mw_signals', 'post_id', 'uuid references public.mw_
 select public.mw_repair_add('mw_signals', 'user_id', 'uuid not null default auth.uid() references auth.users(id) on delete cascade', 'uuid not null default auth.uid()');
 select public.mw_repair_add('mw_signals', 'kind', 'text not null default ''light''', 'text not null default ''light''');
 select public.mw_repair_add('mw_signals', 'created_at', 'timestamptz not null default now()', 'timestamptz not null default now()');
+-- mw_group_recruitment_posts
+select public.mw_repair_add('mw_group_recruitment_posts', 'id', 'uuid default gen_random_uuid()', 'uuid default gen_random_uuid()');
+select public.mw_repair_add('mw_group_recruitment_posts', 'group_id', 'uuid references public.mw_dm_groups(id) on delete cascade', 'uuid');
+select public.mw_repair_add('mw_group_recruitment_posts', 'owner_id', 'uuid references auth.users(id) on delete cascade', 'uuid');
+select public.mw_repair_add('mw_group_recruitment_posts', 'category', 'text not null default ''''', 'text not null default ''''');
+select public.mw_repair_add('mw_group_recruitment_posts', 'description', 'text', 'text');
+select public.mw_repair_add('mw_group_recruitment_posts', 'tags', 'text[] not null default ''{}''::text[]', 'text[] not null default ''{}''::text[]');
+select public.mw_repair_add('mw_group_recruitment_posts', 'is_active', 'boolean not null default true', 'boolean not null default true');
+select public.mw_repair_add('mw_group_recruitment_posts', 'created_at', 'timestamptz not null default now()', 'timestamptz not null default now()');
+select public.mw_repair_add('mw_group_recruitment_posts', 'updated_at', 'timestamptz not null default now()', 'timestamptz not null default now()');
+select public.mw_repair_key('mw_group_recruitment_posts', array['id']);
+select public.mw_repair_key('mw_group_recruitment_posts', array['group_id']);
+-- group_join_requests
+select public.mw_repair_add('group_join_requests', 'id', 'uuid default gen_random_uuid()', 'uuid default gen_random_uuid()');
+select public.mw_repair_add('group_join_requests', 'group_id', 'uuid references public.mw_dm_groups(id) on delete cascade', 'uuid');
+select public.mw_repair_add('group_join_requests', 'post_id', 'uuid references public.mw_group_recruitment_posts(id) on delete cascade', 'uuid');
+select public.mw_repair_add('group_join_requests', 'applicant_id', 'uuid references auth.users(id) on delete cascade', 'uuid');
+select public.mw_repair_add('group_join_requests', 'message', 'text not null default ''''', 'text not null default ''''');
+select public.mw_repair_add('group_join_requests', 'status', 'text not null default ''pending'' constraint group_join_requests_status_check', 'text not null default ''pending'' constraint group_join_requests_status_check');
+select public.mw_repair_add('group_join_requests', 'created_at', 'timestamptz not null default now()', 'timestamptz not null default now()');
+select public.mw_repair_key('group_join_requests', array['id']);
+select public.mw_repair_key('group_join_requests', array['group_id', 'applicant_id']);
 -- The live-session table is provisioned separately from this migration set.
 select public.mw_repair_add('mw_video_live_sessions', 'host_name', 'text', 'text');
 select public.mw_repair_add('mw_video_live_sessions', 'is_live', 'boolean', 'boolean');
@@ -621,6 +643,8 @@ select public.mw_repair_relax('mw_dm_group_reads', array['group_id', 'user_id', 
 select public.mw_repair_relax('mw_follow_notifications', array['id', 'recipient_id', 'actor_id', 'actor_name', 'created_at']);
 select public.mw_repair_relax('mw_echoes', array['id', 'post_id', 'user_id', 'author_name', 'body', 'created_at']);
 select public.mw_repair_relax('mw_signals', array['post_id', 'user_id', 'kind', 'created_at']);
+select public.mw_repair_relax('mw_group_recruitment_posts', array['id', 'group_id', 'owner_id', 'category', 'description', 'tags', 'is_active', 'created_at', 'updated_at']);
+select public.mw_repair_relax('group_join_requests', array['id', 'group_id', 'post_id', 'applicant_id', 'message', 'status', 'created_at']);
 
 -- ===============================================================================================================
 -- supabase/migrations/20261001_milkyway_dm_core.sql
@@ -848,6 +872,7 @@ drop trigger if exists mw_guard_profile_privileges on public.mw_profiles;
 create trigger mw_guard_profile_privileges
 before insert or update on public.mw_profiles
 for each row execute function public.mw_guard_profile_privileges();
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -915,6 +940,7 @@ as $$
 $$;
 revoke all on function public.mw_privacy_capabilities() from public;
 grant execute on function public.mw_privacy_capabilities() to authenticated;
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -924,6 +950,7 @@ grant delete on public.mw_messages to authenticated;
 drop policy if exists mw_messages_delete_sender on public.mw_messages;
 create policy mw_messages_delete_sender on public.mw_messages
 for delete to authenticated using (sender_id = auth.uid());
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -959,6 +986,7 @@ grant execute on function public.mw_live_notification_recipients(uuid, uuid) to 
 -- ===============================================================================================================
 -- MilkyWay: owners always see their own posts; only owners can edit or delete them.
 -- Run once in the Supabase dashboard → SQL Editor (project fqruvgmwvxfqghuamdcq). Safe to run again.
+
 -- Gallery self-view fix: mw_profile_posts_visible() needs a matching mw_profiles row, so an owner whose profile row was
 -- missing, renamed or blocked by a stale check could not read their own posts. The author now always reads their own rows,
 -- and everyone else still goes through the private-account / block rules.
@@ -979,6 +1007,7 @@ with check (author_id::text = auth.uid()::text);
 drop policy if exists mw_posts_delete on public.mw_posts;
 create policy mw_posts_delete on public.mw_posts for delete to authenticated
 using (author_id::text = auth.uid()::text);
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -1070,6 +1099,7 @@ notify pgrst, 'reload schema';
 -- MilkyWay account API (api/milkyway-account.js): preferences, private account details, suspensions and appeals,
 -- advertising, story views, post watermarks and live-history archiving.
 -- Idempotent. Every function checks auth.uid() itself; administrator checks use public.mw_is_admin().
+
 create extension if not exists pgcrypto;
 
 -- Profile columns used by the privacy settings (already present on most projects).
@@ -1537,6 +1567,7 @@ grant select, insert, update, delete on public.mw_user_preferences, public.mw_ac
 grant select on public.mw_suspensions, public.mw_suspension_appeals, public.mw_ad_dismissals to authenticated;
 grant select on public.mw_post_watermarks to anon;
 grant select, insert, delete on public.mw_post_watermarks to authenticated;
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -2017,6 +2048,7 @@ create policy mw_documents_delete on storage.objects for delete to authenticated
 -- Clients have SELECT-only access to their own rows; no direct insert/update/delete is granted.
 -- Amounts are numeric(18,2) because gifts start at 0.1 coin and the creator share is net of the platform cut.
 -- Requires public.mw_is_admin() from 20261012_milkyway_admin_access.sql.
+
 create table if not exists public.mw_wallet_settings (
   id smallint primary key default 1 check (id = 1),
   payment_instructions text not null default '',
@@ -2599,6 +2631,7 @@ end;
 $$;
 -- The payment details shown before sign-in are public by design.
 grant execute on function public.mw_wallet_catalog() to anon;
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -2689,6 +2722,7 @@ create policy mw_live_messages_host on public.mw_live_room_messages for update t
 -- supabase/migrations/20261109_milkyway_message_delete_permissions.sql
 -- ===============================================================================================================
 -- Keep direct and group message deletion available only to the message sender.
+
 alter table public.mw_messages enable row level security;
 alter table public.mw_dm_group_messages enable row level security;
 
@@ -2701,6 +2735,7 @@ for delete to authenticated using (sender_id = auth.uid());
 drop policy if exists mw_dm_group_messages_delete on public.mw_dm_group_messages;
 create policy mw_dm_group_messages_delete on public.mw_dm_group_messages
 for delete to authenticated using (sender_id = auth.uid());
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -2783,6 +2818,7 @@ notify pgrst, 'reload schema';
 -- Saving a post inserts { post_id, user_id } as the signed-in user (upsert with "ignore duplicates"). The table had no
 -- usable INSERT policy for that, so every save was refused. This resets mw_saves to one clear set of rules:
 -- people read, add and remove only their own saves. Idempotent: safe to run more than once.
+
 create table if not exists public.mw_saves (
   post_id uuid not null,
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
@@ -2838,6 +2874,7 @@ notify pgrst, 'reload schema';
 -- ===============================================================================================================
 -- Public Orbit reads include all posts from public profiles while the existing privacy and audience policies still gate
 -- private accounts, blocked relationships, followers-only posts and only-me posts.
+
 alter table public.mw_posts enable row level security;
 grant select on public.mw_posts to anon, authenticated;
 drop policy if exists mw_posts_orbit_read on public.mw_posts;
@@ -2854,6 +2891,7 @@ begin
     alter publication supabase_realtime add table public.mw_posts;
   end if;
 end $$;
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -2861,6 +2899,7 @@ notify pgrst, 'reload schema';
 -- ===============================================================================================================
 -- MilkyWay owner dashboard: the app owner (mw_is_admin()) can remove any post and end any LIVE from the in-app Admin panel.
 -- Idempotent. Included in supabase/milkyway-schema-repair.sql.
+
 create or replace function public.mw_admin_delete_post(p_post uuid)
 returns void language plpgsql security definer set search_path = public as $$
 begin
@@ -2889,6 +2928,7 @@ grant execute on function public.mw_admin_end_live(text) to authenticated;
 -- supabase/migrations/20261117_milkyway_live_settings_and_post_notifications.sql
 -- ===============================================================================================================
 -- Repair drifted LIVE settings columns and publish per-follower post notifications over Supabase Realtime.
+
 alter table public.mw_live_room_settings
   add column if not exists host_id uuid,
   add column if not exists settings jsonb not null default '{}'::jsonb,
@@ -2993,12 +3033,14 @@ begin
     alter publication supabase_realtime add table public.mw_post_notifications;
   end if;
 end $$;
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261117_milkyway_live_settings_host_id.sql
 -- ===============================================================================================================
 -- Repair drifted LIVE settings schemas where host_id was missing.
+
 alter table public.mw_live_room_settings
   add column if not exists host_id uuid;
 
@@ -3022,12 +3064,14 @@ create policy mw_live_settings_host on public.mw_live_room_settings
   with check (public.mw_is_live_host(room_name) and host_id = auth.uid());
 
 grant select, insert, update, delete on public.mw_live_room_settings to authenticated;
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261117_milkyway_live_upsert_keys.sql
 -- ===============================================================================================================
 -- Repair uniqueness drift for LIVE room member and settings UPSERT conflict targets.
+
 -- A room has one current row per member. Keep the most recently updated state if an older
 -- deployment allowed duplicate rows before installing the composite uniqueness key.
 delete from public.mw_live_room_members as member
@@ -3060,12 +3104,14 @@ where setting.ctid = duplicate.ctid
 
 create unique index if not exists mw_live_room_settings_room_name_uidx
   on public.mw_live_room_settings (room_name);
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261117_milkyway_post_slideshows.sql
 -- ===============================================================================================================
 -- Optional slideshow and soundtrack metadata for posts. Existing single-media posts remain unchanged.
+
 alter table public.mw_posts
   add column if not exists media_items jsonb not null default '[]'::jsonb,
   add column if not exists audio_url text,
@@ -3095,12 +3141,14 @@ alter table public.mw_posts
 
 alter table public.mw_posts
   validate constraint mw_posts_slideshow_style_check;
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261118_milkyway_slideshow_transitions.sql
 -- ===============================================================================================================
 -- Add lightweight transition choices for photo slideshows.
+
 alter table public.mw_posts
   add column if not exists slideshow_style text not null default 'fade';
 
@@ -3122,12 +3170,14 @@ alter table public.mw_posts
 
 alter table public.mw_posts
   validate constraint mw_posts_slideshow_style_check;
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261119_milkyway_media_previews.sql
 -- ===============================================================================================================
 -- Store small feed/profile renditions separately from full-resolution post media.
+
 alter table public.mw_posts
   add column if not exists media_preview_items jsonb not null default '[]'::jsonb;
 
@@ -3139,6 +3189,7 @@ where media_preview_items is null
 alter table public.mw_posts
   alter column media_preview_items set default '[]'::jsonb,
   alter column media_preview_items set not null;
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -3260,6 +3311,7 @@ revoke all on function public.mw_wallet_credit_google_play(uuid, text, text, tex
   from public, anon, authenticated;
 grant execute on function public.mw_wallet_credit_google_play(uuid, text, text, text, numeric)
   to service_role;
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -3478,12 +3530,14 @@ create trigger mw_posts_notify_followers_on_publish
   for each row
   when (new.scheduled_at is null)
   execute function public.mw_notify_post_followers();
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261123_milkyway_dm_calls_schema.sql
 -- ===============================================================================================================
 -- Repair deployments where the DM calls table was created without the columns used by the call client.
+
 alter table public.mw_dm_calls
   add column if not exists caller_id uuid references auth.users(id) on delete cascade,
   add column if not exists callee_id uuid references auth.users(id) on delete cascade,
@@ -3501,6 +3555,7 @@ alter table public.mw_dm_calls
 
 create index if not exists mw_dm_calls_incoming_idx
   on public.mw_dm_calls (callee_id, status, created_at desc);
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -3573,6 +3628,7 @@ notify pgrst, 'reload schema';
 -- supabase/migrations/20261124_milkyway_live_member_updated_at.sql
 -- ===============================================================================================================
 -- Repair deployments where LIVE room members are missing the timestamp used by the API ordering and updates.
+
 alter table public.mw_live_room_members
   add column if not exists updated_at timestamptz default now();
 
@@ -3586,6 +3642,7 @@ alter table public.mw_live_room_members
 
 create index if not exists mw_live_room_members_updated_idx
   on public.mw_live_room_members (room_name, updated_at desc);
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -3819,6 +3876,7 @@ notify pgrst, 'reload schema';
 -- supabase/migrations/20261125_milkyway_live_room_rls.sql
 -- ===============================================================================================================
 -- Ensure authenticated LIVE participants have table privileges while RLS limits each operation to active rooms.
+
 create or replace function public.mw_live_room_is_active(room text)
 returns boolean
 language sql
@@ -3894,6 +3952,7 @@ drop policy if exists mw_live_messages_delete_host on public.mw_live_room_messag
 create policy mw_live_messages_delete_host on public.mw_live_room_messages
   for delete to authenticated
   using (public.mw_live_room_is_active(room_name) and public.mw_is_live_host(room_name));
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -4360,12 +4419,14 @@ end
 $$;
 revoke all on function public.mw_live_room_gift_status(uuid, text, uuid) from public, anon;
 grant execute on function public.mw_live_room_gift_status(uuid, text, uuid) to authenticated;
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261127_milkyway_creator_services_schema_cache.sql
 -- ===============================================================================================================
 -- Repair deployments where Creator Studio table creation was skipped or partially applied.
+
 create table if not exists public.mw_creator_services (
   id uuid primary key default gen_random_uuid(),
   creator_id uuid not null references auth.users(id) on delete cascade,
@@ -4404,12 +4465,14 @@ create policy mw_creator_services_owner on public.mw_creator_services for all to
 grant usage on schema public to anon, authenticated;
 grant select on public.mw_creator_services to anon, authenticated;
 grant insert, update, delete on public.mw_creator_services to authenticated;
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261127_milkyway_push_delivery.sql
 -- ===============================================================================================================
 -- Native FCM devices and server-side push relay for posts and incoming calls.
+
 create extension if not exists pg_net;
 create extension if not exists supabase_vault with schema vault;
 
@@ -4570,12 +4633,14 @@ drop trigger if exists mw_dm_calls_push on public.mw_dm_calls;
 create trigger mw_dm_calls_push
   after insert on public.mw_dm_calls
   for each row execute function public.mw_push_delivery_relay();
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261127_milkyway_room_cleanup_enqueue_schema_cache.sql
 -- ===============================================================================================================
 -- Repair deployments where the authenticated room cleanup RPC was not installed or cached.
+
 create table if not exists public.mw_room_cleanup_queue (
   room_name text primary key,
   requested_by uuid not null references auth.users(id) on delete cascade,
@@ -4635,12 +4700,14 @@ end
 $$;
 revoke all on function public.mw_room_cleanup_enqueue(text) from public, anon;
 grant execute on function public.mw_room_cleanup_enqueue(text) to authenticated;
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261128_milkyway_room_cleanup_enqueue_repair.sql
 -- ===============================================================================================================
 -- Reinstall the authenticated DM/live cleanup RPC and refresh PostgREST's function cache.
+
 create table if not exists public.mw_room_cleanup_queue (
   room_name text primary key,
   requested_by uuid not null references auth.users(id) on delete cascade,
@@ -4700,12 +4767,14 @@ end
 $$;
 revoke all on function public.mw_room_cleanup_enqueue(text) from public, anon;
 grant execute on function public.mw_room_cleanup_enqueue(text) to authenticated;
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261129_milkyway_post_publish_permissions.sql
 -- ===============================================================================================================
 -- Allow signed-in users to publish their own posts while keeping protected accounts unable to publish.
+
 grant insert (
   author_id, author_name, caption, media_url, media_type,
   media_items, media_preview_items, audio_url, slideshow_style, scheduled_at
@@ -4727,6 +4796,7 @@ create policy mw_posts_insert_own on public.mw_posts
         )
     )
   );
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -4734,6 +4804,7 @@ notify pgrst, 'reload schema';
 -- ===============================================================================================================
 -- Persist guest requests through a narrowly scoped RPC so old/conflicting member RLS rules
 -- cannot turn a valid authenticated request into an opaque PostgREST 403.
+
 create or replace function public.mw_live_room_request(
   p_room_name text,
   p_name text,
@@ -4820,12 +4891,14 @@ $$;
 
 revoke all on function public.mw_live_room_request(text, text, text) from public, anon;
 grant execute on function public.mw_live_room_request(text, text, text) to authenticated;
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261130_milkyway_live_member_request_rls.sql
 -- ===============================================================================================================
 -- Make LIVE request/approval access explicit and safe across deployments with stale member policies.
+
 alter table public.mw_live_room_members enable row level security;
 revoke all on public.mw_live_room_members from public, anon;
 grant select, insert, update, delete on public.mw_live_room_members to authenticated;
@@ -4888,6 +4961,7 @@ create policy mw_live_members_host_delete on public.mw_live_room_members
     public.mw_live_room_is_active(room_name)
     and public.mw_is_live_host(room_name)
   );
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -4895,6 +4969,7 @@ notify pgrst, 'reload schema';
 -- ===============================================================================================================
 -- Reinstall the guest-request RPC with text-normalized ID comparisons for databases
 -- where legacy member/session ID columns differ between text and uuid.
+
 create or replace function public.mw_live_room_request(
   p_room_name text,
   p_name text,
@@ -5005,12 +5080,14 @@ $$;
 
 revoke all on function public.mw_live_room_request(text, text, text) from public, anon;
 grant execute on function public.mw_live_room_request(text, text, text) to authenticated;
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261202_milkyway_live_member_realtime.sql
 -- ===============================================================================================================
 -- Publish LIVE member changes so hosts receive guest requests and decisions immediately.
+
 do $$
 begin
   if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
@@ -5030,6 +5107,7 @@ $$;
 -- supabase/migrations/20261205_milkyway_live_guest_seat_allocation.sql
 -- ===============================================================================================================
 -- Allocate a guest seat atomically so concurrent joins and host approvals cannot overbook the stage.
+
 create or replace function public.mw_live_room_allocate_guest_seat(
   p_room_name text,
   p_user_id text,
@@ -5153,12 +5231,14 @@ $$;
 
 revoke all on function public.mw_live_room_allocate_guest_seat(text, text, text, text) from public, anon;
 grant execute on function public.mw_live_room_allocate_guest_seat(text, text, text, text) to authenticated;
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261206_milkyway_profile_avatar_storage.sql
 -- ===============================================================================================================
 -- Profile photos use the public portfolio bucket but are isolated to the signed-in user's avatar folder.
+
 insert into storage.buckets(id, name, public)
 values ('portfolio', 'portfolio', true)
 on conflict (id) do update set public = true;
@@ -5842,6 +5922,7 @@ notify pgrst, 'reload schema';
 -- supabase/migrations/20261209_milkyway_watch_party.sql
 -- ===============================================================================================================
 -- Authorize private Watch Together Realtime channels only for current DM/group participants.
+
 create or replace function public.mw_watch_party_channel_access(p_topic text, p_user uuid)
 returns boolean
 language plpgsql
@@ -6125,6 +6206,7 @@ notify pgrst, 'reload schema';
 -- supabase/migrations/20261213_milkyway_dm_livekit_rooms.sql
 -- ===============================================================================================================
 -- Authorize cleanup for deterministic, participant-pair DM LiveKit rooms.
+
 create or replace function public.mw_room_cleanup_enqueue(p_room_name text)
 returns void
 language plpgsql security definer set search_path = ''
@@ -6172,12 +6254,14 @@ end
 $$;
 revoke all on function public.mw_room_cleanup_enqueue(text) from public, anon;
 grant execute on function public.mw_room_cleanup_enqueue(text) to authenticated;
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261214_milkyway_dm_message_push.sql
 -- ===============================================================================================================
 -- Send private, content-free push alerts for newly received direct messages.
+
 create or replace function public.mw_push_delivery_relay()
 returns trigger
 language plpgsql
@@ -6252,6 +6336,7 @@ drop trigger if exists mw_messages_push on public.mw_messages;
 create trigger mw_messages_push
   after insert on public.mw_messages
   for each row execute function public.mw_push_delivery_relay();
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -6497,6 +6582,7 @@ drop trigger if exists mw_follow_notifications_push on public.mw_follow_notifica
 create trigger mw_follow_notifications_push
   after insert on public.mw_follow_notifications
   for each row execute function public.mw_follow_push_relay();
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -6663,6 +6749,7 @@ drop trigger if exists mw_posts_cleanup_children on public.mw_posts;
 create trigger mw_posts_cleanup_children
 before delete on public.mw_posts
 for each row execute function public.mw_cleanup_post_children();
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -6747,6 +6834,7 @@ create policy mw_dm_calls_update on public.mw_dm_calls
 grant select, insert on public.mw_dm_calls to authenticated;
 revoke update on public.mw_dm_calls from authenticated;
 grant update (status, answer, ended_at) on public.mw_dm_calls to authenticated;
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -6821,6 +6909,7 @@ grant execute on function public.mw_dm_contact_allowed(uuid, uuid) to authentica
 drop policy if exists mw_messages_send on public.mw_messages;
 create policy mw_messages_send on public.mw_messages for insert to authenticated
   with check (sender_id = auth.uid() and public.mw_dm_contact_allowed(sender_id, receiver_id));
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -6828,6 +6917,7 @@ notify pgrst, 'reload schema';
 -- ===============================================================================================================
 -- Restore the LIVE member table when an earlier migration was not applied, and
 -- keep its indexes, permissions, policies, and realtime publication aligned.
+
 create table if not exists public.mw_live_room_members (
   room_id uuid,
   room_name text not null,
@@ -7067,12 +7157,14 @@ begin
   end if;
 end;
 $$;
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261222_milkyway_live_room_settings_columns.sql
 -- ===============================================================================================================
 -- Align multi-guest settings with the live session while preserving the JSON settings used by older clients.
+
 create table if not exists public.mw_live_room_settings (
   room_name text primary key,
   room_id uuid,
@@ -7246,6 +7338,7 @@ create policy mw_live_settings_host on public.mw_live_room_settings
   with check (public.mw_is_live_host(room_name) and host_id = auth.uid());
 revoke all on public.mw_live_room_settings from anon;
 grant select, insert, update, delete on public.mw_live_room_settings to authenticated;
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -7253,6 +7346,7 @@ notify pgrst, 'reload schema';
 -- ===============================================================================================================
 -- Delete a direct message through an authenticated, ownership-checked RPC instead of relying on
 -- PostgREST DELETE representation behavior and legacy nullable view_once values.
+
 alter table public.mw_messages
   add column if not exists view_once boolean not null default false;
 
@@ -7314,6 +7408,7 @@ $$;
 
 revoke all on function public.mw_message_delete_for_everyone(uuid) from public, anon;
 grant execute on function public.mw_message_delete_for_everyone(uuid) to authenticated;
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -7416,12 +7511,14 @@ begin
   end if;
 end
 $$;
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261225_milkyway_orbit_social_schema.sql
 -- ===============================================================================================================
 -- Repair the Orbit comments, likes and saved-post tables used by the web and API clients.
+
 create extension if not exists pgcrypto;
 
 create table if not exists public.mw_echoes (
@@ -7630,6 +7727,7 @@ drop trigger if exists mw_posts_cleanup_children on public.mw_posts;
 create trigger mw_posts_cleanup_children
 before delete on public.mw_posts
 for each row execute function public.mw_cleanup_post_children();
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -7712,6 +7810,7 @@ drop trigger if exists mw_posts_cleanup_children on public.mw_posts;
 create trigger mw_posts_cleanup_children
 before delete on public.mw_posts
 for each row execute function public.mw_cleanup_post_children();
+
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -7795,6 +7894,7 @@ notify pgrst, 'reload schema';
 -- supabase/migrations/20261228_milkyway_signup_phone_claim.sql
 -- ===============================================================================================================
 -- Claim required signup phone numbers privately and reject duplicates atomically.
+
 create or replace function public.mw_claim_signup_phone()
 returns trigger
 language plpgsql
@@ -7949,6 +8049,7 @@ notify pgrst, 'reload schema';
 -- supabase/migrations/20261231_milkyway_group_create_list_sync.sql
 -- ===============================================================================================================
 -- Keep the advanced group RPC aligned with the tables used by the group list and chat APIs.
+
 alter table public.mw_dm_groups
   add column if not exists caption text not null default '',
   add column if not exists description text not null default '',
@@ -8022,6 +8123,439 @@ revoke all on function public.mw_group_create_advanced(
 grant execute on function public.mw_group_create_advanced(
   text, text, text, text, text, boolean, uuid[]
 ) to authenticated;
+
+notify pgrst, 'reload schema';
+
+-- ===============================================================================================================
+-- supabase/migrations/20270101_milkyway_group_creator_leave.sql
+-- ===============================================================================================================
+create or replace function public.mw_group_leave(p_group uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := auth.uid();
+  group_exists boolean;
+  is_member boolean;
+  was_admin boolean;
+  was_creator boolean;
+  successor uuid;
+begin
+  if me is null then raise exception 'Sign in first.' using errcode = '28000'; end if;
+
+  select exists (
+    select 1 from public.mw_dm_groups where id = p_group
+  ), exists (
+    select 1 from public.mw_dm_groups where id = p_group and created_by = me
+  ) into group_exists, was_creator;
+  if not group_exists then raise exception 'Group not found.' using errcode = 'P0002'; end if;
+
+  select exists (
+    select 1 from public.mw_dm_group_members
+    where group_id = p_group and user_id = me
+      and (join_status in ('active', 'approved') or role in ('admin', 'owner'))
+  ), exists (
+    select 1 from public.mw_dm_group_members
+    where group_id = p_group and user_id = me
+      and role in ('admin', 'co_admin', 'owner')
+      and (join_status in ('active', 'approved') or role in ('admin', 'owner'))
+  ) into is_member, was_admin;
+
+  if not is_member and not was_creator then
+    raise exception 'You are not in this group.' using errcode = '42501';
+  end if;
+
+  delete from public.mw_dm_group_members where group_id = p_group and user_id = me;
+
+  if was_creator then
+    select user_id into successor
+    from public.mw_dm_group_members
+    where group_id = p_group
+      and (join_status in ('active', 'approved') or role in ('admin', 'owner'))
+    order by case when role in ('admin', 'co_admin', 'owner') then 0 else 1 end, joined_at, user_id
+    limit 1;
+  elsif was_admin and not exists (
+    select 1 from public.mw_dm_group_members
+    where group_id = p_group
+      and join_status in ('active', 'approved')
+      and role in ('admin', 'owner')
+  ) then
+    select user_id into successor
+    from public.mw_dm_group_members
+    where group_id = p_group
+      and (join_status in ('active', 'approved') or role in ('admin', 'owner'))
+    order by joined_at, user_id
+    limit 1;
+  end if;
+
+  if successor is not null then
+    update public.mw_dm_group_members set role = 'admin'
+    where group_id = p_group and user_id = successor;
+    if was_creator then
+      update public.mw_dm_groups set created_by = successor where id = p_group;
+    end if;
+  end if;
+
+  if not exists (
+    select 1 from public.mw_dm_group_members
+    where group_id = p_group
+      and (join_status in ('active', 'approved') or role in ('admin', 'owner'))
+  ) then
+    delete from public.mw_dm_groups where id = p_group;
+  end if;
+end
+$$;
+
+revoke all on function public.mw_group_leave(uuid) from public, anon;
+grant execute on function public.mw_group_leave(uuid) to authenticated;
+
+notify pgrst, 'reload schema';
+
+-- ===============================================================================================================
+-- supabase/migrations/20270102_milkyway_group_recruitment.sql
+-- ===============================================================================================================
+-- Recruitment requests join the existing DM groups; mw_dm_group_members is the app's membership table.
+create table if not exists public.mw_group_recruitment_posts (
+  id uuid primary key default gen_random_uuid(),
+  group_id uuid not null unique references public.mw_dm_groups(id) on delete cascade,
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  category text not null default '',
+  description text not null,
+  tags text[] not null default '{}'::text[],
+  is_active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint mw_group_recruitment_category_length check (char_length(category) <= 60),
+  constraint mw_group_recruitment_description_length check (char_length(description) between 1 and 700),
+  constraint mw_group_recruitment_tags_count check (cardinality(tags) <= 8)
+);
+
+create table if not exists public.group_join_requests (
+  id uuid primary key default gen_random_uuid(),
+  group_id uuid not null references public.mw_dm_groups(id) on delete cascade,
+  post_id uuid not null references public.mw_group_recruitment_posts(id) on delete cascade,
+  applicant_id uuid not null references auth.users(id) on delete cascade,
+  message text not null default '',
+  status text not null default 'pending'
+    constraint group_join_requests_status_check check (status in ('pending', 'approved', 'rejected')),
+  created_at timestamptz not null default now(),
+  constraint group_join_requests_message_length check (char_length(message) <= 1000),
+  constraint group_join_requests_group_applicant_unique unique (group_id, applicant_id)
+);
+
+create index if not exists mw_group_recruitment_active_created_idx
+  on public.mw_group_recruitment_posts(created_at desc) where is_active;
+create index if not exists group_join_requests_group_status_created_idx
+  on public.group_join_requests(group_id, status, created_at desc);
+create index if not exists group_join_requests_applicant_created_idx
+  on public.group_join_requests(applicant_id, created_at desc);
+
+alter table public.mw_group_recruitment_posts enable row level security;
+alter table public.group_join_requests enable row level security;
+
+revoke all on public.mw_group_recruitment_posts from anon, authenticated;
+grant select on public.mw_group_recruitment_posts to anon, authenticated;
+create or replace function public.mw_group_recruitment_is_visible(p_group uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.mw_dm_groups g
+    where g.id = p_group and g.join_mode in ('open', 'request_approval')
+  )
+$$;
+
+drop policy if exists mw_group_recruitment_posts_read on public.mw_group_recruitment_posts;
+drop policy if exists mw_group_recruitment_posts_admin_read on public.mw_group_recruitment_posts;
+create policy mw_group_recruitment_posts_read
+  on public.mw_group_recruitment_posts for select to anon, authenticated
+  using (is_active and public.mw_group_recruitment_is_visible(group_id));
+create policy mw_group_recruitment_posts_admin_read
+  on public.mw_group_recruitment_posts for select to authenticated
+  using (
+    owner_id = (select auth.uid())
+    or public.mw_dm_is_group_admin(group_id, (select auth.uid()))
+  );
+
+revoke all on public.group_join_requests from anon, authenticated;
+grant select on public.group_join_requests to authenticated;
+drop policy if exists group_join_requests_read_own_or_admin on public.group_join_requests;
+create policy group_join_requests_read_own_or_admin
+  on public.group_join_requests for select to authenticated
+  using (
+    applicant_id = (select auth.uid())
+    or public.mw_dm_is_group_admin(group_id, (select auth.uid()))
+  );
+
+create or replace function public.mw_group_recruitment_post_upsert(
+  p_group uuid,
+  p_category text,
+  p_description text,
+  p_tags text[]
+) returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := auth.uid();
+  group_mode text;
+  post_id uuid;
+  category text := btrim(coalesce(p_category, ''));
+  body text := btrim(coalesce(p_description, ''));
+  clean_tags text[];
+begin
+  if me is null then raise exception 'Sign in first.' using errcode = '28000'; end if;
+  if not public.mw_dm_is_group_admin(p_group, me) then
+    raise exception 'Only group admins can publish an invite.' using errcode = '42501';
+  end if;
+  select join_mode into group_mode from public.mw_dm_groups where id = p_group;
+  if group_mode is null then raise exception 'Group not found.' using errcode = 'P0002'; end if;
+  if group_mode not in ('open', 'request_approval') then
+    raise exception 'Set the group to Public or Approval Required before publishing.' using errcode = '22023';
+  end if;
+  if char_length(category) > 60 then raise exception 'Category must be 60 characters or fewer.' using errcode = '22023'; end if;
+  if char_length(body) not between 1 and 700 then
+    raise exception 'Description must be 1-700 characters.' using errcode = '22023';
+  end if;
+  select coalesce(array_agg(tag), '{}'::text[]) into clean_tags
+  from (
+    select distinct left(btrim(value), 32) as tag
+    from unnest(coalesce(p_tags, '{}'::text[])) as supplied(value)
+    where btrim(value) <> ''
+    limit 8
+  ) normalized;
+
+  insert into public.mw_group_recruitment_posts (group_id, owner_id, category, description, tags)
+  values (p_group, me, category, body, clean_tags)
+  on conflict (group_id) do update
+    set owner_id = excluded.owner_id,
+        category = excluded.category,
+        description = excluded.description,
+        tags = excluded.tags,
+        is_active = true,
+        updated_at = now()
+  returning id into post_id;
+  return post_id;
+end
+$$;
+
+create or replace function public.mw_group_recruitment_post_for_admin(p_group uuid)
+returns table (
+  id uuid, group_id uuid, category text, description text, tags text[], is_active boolean
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null then raise exception 'Sign in first.' using errcode = '28000'; end if;
+  if not public.mw_dm_is_group_admin(p_group, auth.uid()) then
+    raise exception 'Only group admins can view this invite.' using errcode = '42501';
+  end if;
+  return query
+    select p.id, p.group_id, p.category, p.description, p.tags, p.is_active
+    from public.mw_group_recruitment_posts p
+    where p.group_id = p_group;
+end
+$$;
+
+create or replace function public.mw_group_recruitment_feed(p_limit integer default 12)
+returns table (
+  post_id uuid,
+  group_id uuid,
+  group_name text,
+  category text,
+  description text,
+  tags text[],
+  avatar_url text,
+  join_mode text,
+  member_count bigint,
+  request_status text
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select p.id, g.id, g.name, p.category, p.description, p.tags,
+    coalesce(g.avatar_url, ''), g.join_mode, coalesce(members.member_count, 0),
+    join_request.status
+  from public.mw_group_recruitment_posts p
+  join public.mw_dm_groups g on g.id = p.group_id
+  left join lateral (
+    select count(*) as member_count
+    from public.mw_dm_group_members membership_row
+    where membership_row.group_id = g.id
+      and membership_row.join_status in ('active', 'approved')
+  ) members on true
+  left join public.group_join_requests join_request
+    on join_request.post_id = p.id and join_request.applicant_id = (select auth.uid())
+  where p.is_active and g.join_mode in ('open', 'request_approval')
+  order by p.created_at desc
+  limit greatest(1, least(coalesce(p_limit, 12), 30))
+$$;
+
+create or replace function public.mw_group_join_requests_for_group(p_group uuid)
+returns table (
+  id uuid, group_id uuid, post_id uuid, applicant_id uuid, message text, status text, created_at timestamptz
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null then raise exception 'Sign in first.' using errcode = '28000'; end if;
+  if not public.mw_dm_is_group_admin(p_group, auth.uid()) then
+    raise exception 'Only group admins can review join requests.' using errcode = '42501';
+  end if;
+  return query
+    select join_request.id, join_request.group_id, join_request.post_id, join_request.applicant_id,
+      join_request.message, join_request.status, join_request.created_at
+    from public.group_join_requests join_request
+    where join_request.group_id = p_group and join_request.status = 'pending'
+    order by join_request.created_at asc;
+end
+$$;
+
+create or replace function public.mw_group_join_request_submit(p_post uuid, p_message text default '')
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := auth.uid();
+  target_group uuid;
+  group_mode text;
+  request_id uuid;
+  request_status text;
+  note text := btrim(coalesce(p_message, ''));
+begin
+  if me is null then raise exception 'Sign in first.' using errcode = '28000'; end if;
+  if char_length(note) > 1000 then raise exception 'Note must be 1000 characters or fewer.' using errcode = '22023'; end if;
+  select post.group_id, group_row.join_mode into target_group, group_mode
+  from public.mw_group_recruitment_posts post
+  join public.mw_dm_groups group_row on group_row.id = post.group_id
+  where post.id = p_post and post.is_active
+  for update of post, group_row;
+  if target_group is null then raise exception 'This group invite is no longer available.' using errcode = 'P0002'; end if;
+  if group_mode not in ('open', 'request_approval') then
+    raise exception 'This group is not accepting join requests.' using errcode = '22023';
+  end if;
+  if exists (
+    select 1 from public.mw_dm_group_members member
+    where member.group_id = target_group and member.user_id = me
+      and (member.join_status in ('active', 'approved') or member.role in ('admin', 'owner'))
+  ) then raise exception 'You are already a group member.' using errcode = '23505'; end if;
+  if exists (select 1 from public.mw_dm_group_blocks b where b.group_id = target_group and b.user_id = me)
+    or exists (
+      select 1 from public.mw_blocks b
+      where (b.blocker_id = me and b.blocked_id = (select created_by from public.mw_dm_groups where id = target_group))
+         or (b.blocker_id = (select created_by from public.mw_dm_groups where id = target_group) and b.blocked_id = me)
+    ) then raise exception 'You cannot request to join this group.' using errcode = '42501'; end if;
+
+  request_status := case when group_mode = 'open' then 'approved' else 'pending' end;
+  if request_status = 'approved' and (
+    select count(*) from public.mw_dm_group_members member_count
+    where member_count.group_id = target_group
+      and member_count.join_status in ('active', 'approved')
+  ) >= 256 then
+    raise exception 'This group is full.' using errcode = '22023';
+  end if;
+  insert into public.group_join_requests (group_id, post_id, applicant_id, message, status)
+  values (target_group, p_post, me, note, request_status)
+  returning id into request_id;
+
+  if request_status = 'approved' then
+    insert into public.mw_dm_group_members (group_id, user_id, role, join_status)
+    values (target_group, me, 'member', 'active')
+    on conflict (group_id, user_id) do update set join_status = 'active';
+  end if;
+  return jsonb_build_object('id', request_id, 'group_id', target_group, 'post_id', p_post, 'status', request_status);
+end
+$$;
+
+create or replace function public.mw_group_join_request_decide(p_request uuid, p_approve boolean)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := auth.uid();
+  item public.group_join_requests%rowtype;
+  next_status text;
+begin
+  if me is null then raise exception 'Sign in first.' using errcode = '28000'; end if;
+  select * into item from public.group_join_requests where id = p_request for update;
+  if not found then raise exception 'Join request not found.' using errcode = 'P0002'; end if;
+  if not public.mw_dm_is_group_admin(item.group_id, me) then
+    raise exception 'Only group admins can review join requests.' using errcode = '42501';
+  end if;
+  if item.status <> 'pending' then raise exception 'This request has already been reviewed.' using errcode = '22023'; end if;
+  next_status := case when coalesce(p_approve, false) then 'approved' else 'rejected' end;
+  if next_status = 'approved' then
+    perform 1 from public.mw_dm_groups where id = item.group_id for update;
+    if exists (
+      select 1 from public.mw_dm_group_blocks blocked
+      where blocked.group_id = item.group_id and blocked.user_id = item.applicant_id
+    ) then raise exception 'This applicant is blocked from the group.' using errcode = '42501'; end if;
+    if exists (
+      select 1 from public.mw_blocks blocked
+      join public.mw_dm_groups group_row on group_row.id = item.group_id
+      where (blocked.blocker_id = item.applicant_id and blocked.blocked_id = group_row.created_by)
+         or (blocked.blocker_id = group_row.created_by and blocked.blocked_id = item.applicant_id)
+    ) then raise exception 'This applicant cannot join this group.' using errcode = '42501'; end if;
+    if (
+      select count(*) from public.mw_dm_group_members member_count
+      where member_count.group_id = item.group_id
+        and member_count.join_status in ('active', 'approved')
+    ) >= 256 then raise exception 'This group is full.' using errcode = '22023'; end if;
+    insert into public.mw_dm_group_members (group_id, user_id, role, join_status)
+    values (item.group_id, item.applicant_id, 'member', 'active')
+    on conflict (group_id, user_id) do update set join_status = 'active';
+  end if;
+  update public.group_join_requests set status = next_status where id = item.id;
+  return jsonb_build_object('id', item.id, 'group_id', item.group_id, 'applicant_id', item.applicant_id, 'status', next_status);
+end
+$$;
+
+revoke all on function public.mw_group_recruitment_post_upsert(uuid, text, text, text[]) from public, anon;
+revoke all on function public.mw_group_recruitment_is_visible(uuid) from public;
+revoke all on function public.mw_group_recruitment_post_for_admin(uuid) from public, anon;
+revoke all on function public.mw_group_recruitment_feed(integer) from public;
+revoke all on function public.mw_group_join_requests_for_group(uuid) from public, anon;
+revoke all on function public.mw_group_join_request_submit(uuid, text) from public, anon;
+revoke all on function public.mw_group_join_request_decide(uuid, boolean) from public, anon;
+grant execute on function public.mw_group_recruitment_post_upsert(uuid, text, text, text[]) to authenticated;
+grant execute on function public.mw_group_recruitment_is_visible(uuid) to anon, authenticated;
+grant execute on function public.mw_group_recruitment_post_for_admin(uuid) to authenticated;
+grant execute on function public.mw_group_recruitment_feed(integer) to anon, authenticated;
+grant execute on function public.mw_group_join_requests_for_group(uuid) to authenticated;
+grant execute on function public.mw_group_join_request_submit(uuid, text) to authenticated;
+grant execute on function public.mw_group_join_request_decide(uuid, boolean) to authenticated;
+
+do $$
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+    and not exists (
+      select 1 from pg_publication_tables
+      where pubname = 'supabase_realtime'
+        and schemaname = 'public'
+        and tablename = 'group_join_requests'
+    ) then
+    alter publication supabase_realtime add table public.group_join_requests;
+  end if;
+end
+$$;
 
 notify pgrst, 'reload schema';
 
