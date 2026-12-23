@@ -2,6 +2,7 @@ node_modules/
 dist/
 android/capacitor-web/
 *.apk
+!qunda/download/QUNDA.apk
 *.aab
 *.jks
 *.keystore
@@ -9,6 +10,11 @@ keystore.properties
 keystore.properties.*
 *.p12
 *.pfx
+*.pem
+*.key
+.env
+.env.*
+!.env.example
 local.properties
 android/capacitor/.gradle/
 android/capacitor/**/build/

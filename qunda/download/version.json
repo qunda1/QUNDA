@@ -1,7 +1,8 @@
 {
-  "versionCode": 35,
-  "versionName": "35.0.0",
-  "url": "/qunda/download/QUNDA-35.apk",
+  "versionCode": 36,
+  "versionName": "36.0.0",
+  "url": "/qunda/download/QUNDA-36.apk",
   "required": false,
-  "notes": "Native QUNDA Android app."
+  "notes": "Native QUNDA launcher that opens the canonical QUNDA web app.",
+  "apk": "/qunda/download/QUNDA-36.apk"
 }

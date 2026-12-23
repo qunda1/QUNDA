@@ -25,18 +25,24 @@ android {
         applicationId "com.masiyatunda.qunda"
         minSdk 24
         targetSdk 35
-        versionCode Integer.parseInt(System.getenv("QUNDA_VERSION_CODE") ?: "1")
-        versionName System.getenv("QUNDA_VERSION_NAME") ?: "1.0.0"
+        versionCode Integer.parseInt(System.getenv("QUNDA_VERSION_CODE") ?: "36")
+        versionName System.getenv("QUNDA_VERSION_NAME") ?: "36.0.0"
     }
 
-    def releaseStoreFile = envOrProperty("KEYSTORE_FILE")
-    def releaseStorePassword = envOrProperty("STORE_PASSWORD")
-    def releaseKeyAlias = envOrProperty("KEY_ALIAS")
-    def releaseKeyPassword = envOrProperty("KEY_PASSWORD")
+    def releaseStoreFile = envOrProperty("ANDROID_RELEASE_KEYSTORE_PATH") ?: envOrProperty("KEYSTORE_FILE")
+    def releaseStorePassword = envOrProperty("ANDROID_RELEASE_STORE_PASSWORD") ?: envOrProperty("STORE_PASSWORD")
+    def releaseKeyAlias = envOrProperty("ANDROID_RELEASE_KEY_ALIAS") ?: envOrProperty("KEY_ALIAS")
+    def releaseKeyPassword = envOrProperty("ANDROID_RELEASE_KEY_PASSWORD") ?: envOrProperty("KEY_PASSWORD")
+    def releaseSigningConfigured = releaseStoreFile && releaseStorePassword && releaseKeyAlias && releaseKeyPassword
+    def releaseTaskRequested = gradle.startParameter.taskNames.any { it.toLowerCase().contains("release") }
+
+    if (releaseTaskRequested && !releaseSigningConfigured) {
+        throw new GradleException("Release signing credentials are missing. Use assembleDebug or configure the ANDROID_RELEASE_* environment variables.")
+    }
 
     signingConfigs {
         release {
-            if (releaseStoreFile && releaseStorePassword && releaseKeyAlias && releaseKeyPassword) {
+            if (releaseSigningConfigured) {
                 storeFile rootProject.file(releaseStoreFile)
                 storePassword releaseStorePassword
                 keyAlias releaseKeyAlias

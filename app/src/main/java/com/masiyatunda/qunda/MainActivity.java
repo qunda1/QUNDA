@@ -22,7 +22,7 @@ public class MainActivity extends AppCompatActivity {
         websiteButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.masiyatunda.com/")));
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.masiyatunda.com/qunda/")));
             }
         });
     }

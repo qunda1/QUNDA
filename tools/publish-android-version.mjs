@@ -22,6 +22,6 @@ metadata.versionCode = versionCode;
 metadata.versionName = versionName;
 metadata.url = `/qunda/download/QUNDA-${versionCode}.apk`;
 metadata.apk = metadata.url;
-metadata.notes = 'QUNDA Android release with canonical HTTPS loading and Back/Exit controls.';
+metadata.notes = 'Native QUNDA launcher that opens the canonical QUNDA web app.';
 copyFileSync(releaseApk, 'qunda/download/QUNDA.apk');
 writeFileSync(versionPath, `${JSON.stringify(metadata, null, 2)}\n`);
