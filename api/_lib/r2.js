@@ -21,7 +21,7 @@ export function publicMediaUrl(request, key) {
 }
 
 export function publicMediaKey(request, value) {
-  const source = String(value || '').trim();
+  const source = String(value || '').trim().replace(/^(?:\.\/)+/, '');
   if (!source) return '';
   let path = source;
   if (/^https?:\/\//i.test(source)) {

@@ -10,7 +10,7 @@ const LEGACY_PORTFOLIO_PATH = /\/storage\/v1\/object\/(?:public|sign)\/portfolio
 const cleanPath = value => String(value || '').split(/[?#]/, 1)[0].replace(/^\/+/, '');
 
 export function publicMediaKey(value) {
-  const source = typeof value === 'string' ? value.trim() : '';
+  const source = typeof value === 'string' ? value.trim().replace(/^(?:\.\/)+/, '') : '';
   if (!source) return '';
   let path = source;
   if (/^https?:\/\//i.test(source)) {
@@ -47,6 +47,7 @@ export function publicMediaUrl(value) {
   if (/^(?:data:|blob:)/i.test(source)) return source;
   const key = publicMediaKey(source);
   if (key) return config.media.url ? `${config.media.url}/${key.split('/').map(encodeURIComponent).join('/')}` : '';
+  if (/\/storage\/v1\/object\//i.test(source)) return '';
   if (/^https:\/\//i.test(source) || source.startsWith('/') || source.startsWith('./') || source.startsWith('../')) return source;
   return source;
 }
@@ -60,6 +61,7 @@ export function setImage(img, url, width = 720, { quality = 72, onFail } = {}) {
     img.onload = null;
     img.onerror = null;
     img.removeAttribute('src');
+    onFail?.();
     return;
   }
   let loaded = false;
