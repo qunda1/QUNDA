@@ -100,12 +100,12 @@ if (!manifest.includes('android:pathPrefix="/qunda"')) {
   if (!manifest.includes('        </activity>')) throw new Error('Generated Android manifest has no activity closing tag.');
   manifest = manifest.replace('        </activity>', `${appLinkFilter}        </activity>`);
 }
-if (!manifest.includes('android:scheme="com.masiyatunda.milkyway"')) {
+if (!manifest.includes('android:scheme="com.masiyatunda.qunda"')) {
   const oauthFilter = `            <intent-filter android:label="QUNDA OAuth callback">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="com.masiyatunda.milkyway" android:host="auth" android:path="/callback" />
+                <data android:scheme="com.masiyatunda.qunda" android:host="auth" android:path="/callback" />
             </intent-filter>
 
 `;

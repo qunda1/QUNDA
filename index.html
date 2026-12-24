@@ -106,13 +106,13 @@ header { position: sticky; top: 0; z-index: 1000; background: rgba(5, 19, 41, 0.
   outline: none;
 }
 .tools { display: flex; align-items: center; gap: 10px; margin-left: auto; flex: 0 0 auto; }
-.admin-btn, .app-btn { padding: 9px 15px; border-radius: 7px; border: 1px solid var(--gold); background: var(--gold); color: var(--navy); font-weight: 800; cursor: pointer; transition: 0.3s; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+.admin-btn, .app-btn, .app-dl { padding: 8px 12px; border-radius: 7px; border: 1px solid var(--gold); background: var(--gold); color: var(--navy); font-weight: 800; cursor: pointer; transition: 0.3s; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; box-sizing: border-box; min-height: 40px; height: 40px; flex: 0 0 auto; }
 .admin-btn:hover, .app-btn:hover { background: #fff; color: var(--navy); }
-.app-btn { background: linear-gradient(135deg, #00d2ff, #d4af37); border-color: #00d2ff; gap: 8px; padding: 7px 12px; min-height: 42px; }
-.app-btn img { width: 28px; height: 28px; border-radius: 8px; object-fit: cover; background: #fff; box-shadow: 0 1px 5px rgba(0,0,0,.22); }
-.app-btn .app-label { font-size: 14px; font-weight: 900; letter-spacing: .1px; }
-.app-dl { display:inline-flex; align-items:center; justify-content:center; min-height:42px; flex:0 0 auto; padding:7px 12px; border:1px solid var(--cyan); border-radius:7px; background:#0b2945; color:#fff; font-weight:850; text-decoration:none; white-space:nowrap; }
-.app-dl:hover,.app-dl:focus-visible { background:var(--cyan); color:var(--navy); }
+.app-btn { background: linear-gradient(135deg, #00d2ff, #d4af37); border-color: #00d2ff; gap: 7px; padding: 6px 11px; }
+.app-btn img { width: 24px; height: 24px; flex: 0 0 24px; border-radius: 6px; object-fit: cover; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.22); }
+.app-btn .app-label { font-size: 13px; font-weight: 900; letter-spacing: .1px; white-space: nowrap; }
+.app-dl { border: 1px solid var(--cyan); background: #0b2945; color: #fff; font-size: 13px; font-weight: 850; padding: 6px 11px; gap: 6px; }
+.app-dl:hover, .app-dl:focus-visible { background: var(--cyan); color: var(--navy); }
 @media (max-width: 700px){ .app-btn { padding: 6px 8px; gap: 5px; } .app-btn img { width: 25px; height: 25px; flex: 0 0 25px; } .app-btn .app-label { font-size: 12px; } }
 @media (max-width: 440px){ .v3-lang { max-width: 74px; } }
 .menu {
@@ -221,13 +221,13 @@ footer { display: flex; flex-direction: column; align-items: center; gap: 14px; 
   .brand span { display:block; min-width:0; overflow-wrap:anywhere; font-size:.8rem; line-height:1.15; }
   .brand img { width:38px; height:38px; flex-basis:38px; }
   .menu { padding:7px 9px; font-size:1.1rem; }
-  .tools { flex:1 1 100%; justify-content:flex-start; flex-wrap:wrap; gap:8px; }
+  .tools { flex:1 1 100%; justify-content:flex-start; flex-wrap:wrap; gap:6px; margin-top:4px; }
   .links.open { top:calc(100% + 2px); }
   .v3-lang { max-width:82px; font-size:.78rem; }
-  .app-btn { padding:5px 7px; gap:5px; min-height:38px; }
-  .app-btn img { width:23px; height:23px; }
-  .app-btn .app-label { font-size:11px; }
-  .admin-btn { padding:7px 8px; font-size:.78rem; }
+  .app-btn, .app-dl, .admin-btn { padding:5px 8px; gap:5px; min-height:34px; height:34px; font-size:11px; border-radius:6px; }
+  .app-btn img { width:18px; height:18px; flex:0 0 18px; border-radius:4px; }
+  .app-btn .app-label, .app-dl span { font-size:11px; font-weight:850; }
+  .admin-btn { padding:5px 8px; font-size:11px; }
   .hero-content { width:100%; padding:45px 15px; }
   .hero h1 { font-size:clamp(2rem,9vw,3rem); line-height:1.08; }
   section { padding:55px 15px; }
@@ -236,12 +236,12 @@ footer { display: flex; flex-direction: column; align-items: center; gap: 14px; 
   .v3-form { padding:18px; }
 }
 @media(max-width:400px){
-  .app-btn img { display:none; }
+  .tools { gap:4px; }
+  .app-btn, .app-dl, .admin-btn { padding:4px 6px; min-height:32px; height:32px; font-size:10.5px; }
+  .app-btn img { width:16px; height:16px; flex:0 0 16px; }
+  .app-btn .app-label, .app-dl span { font-size:10.5px; }
   .menu-label { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
-  .app-btn { gap:4px; padding:5px 6px; }
-  .app-btn .app-label { font-size:10px; }
-  .admin-btn { padding:7px 6px; }
-  .menu { padding:7px 7px; }
+  .menu { padding:6px 7px; }
 }
 
 /* MASIYATUNDA V3 additions */

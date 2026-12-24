@@ -22,11 +22,6 @@ for (const file of requiredFiles) {
   if (!existsSync(path.join(source, file))) {
     throw new Error(`Android web source is missing ${file}.`);
   }
-  for (const file of brandImages) {
-    if (!existsSync(path.join(stagedImageDir, file))) {
-      throw new Error(`Android web staging did not produce img/${file}.`);
-    }
-  }
 }
 
 rmSync(webDir, { recursive: true, force: true });

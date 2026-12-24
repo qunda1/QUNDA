@@ -58,7 +58,7 @@ export const device = {
     return () => deviceListeners.delete(listener);
   },
   get saveData() { return Boolean(connection?.saveData) || /(^|-)2g$/.test(connection?.effectiveType || ''); },
-  get slowNetwork() { return this.saveData || /^3g$/.test(connection?.effectiveType || '') || (connection?.downlink && connection.downlink < 1.5); },
+  get slowNetwork() { return this.saveData || /^(?:2g|slow-2g)$/i.test(connection?.effectiveType || ''); },
   lowEnd: memory <= 2 || cores <= 4 && memory <= 3,
   reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
   /** Slides kept mounted on each side of the active one. */

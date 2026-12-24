@@ -487,7 +487,7 @@ function openNotificationUrl(value) {
   let target;
   try { target = new URL(value, location.href); }
   catch { return; }
-  if (target.origin !== location.origin || target.pathname !== '/milkyway/') return;
+  if (target.origin !== location.origin || (target.pathname !== '/qunda/' && target.pathname !== '/qunda' && target.pathname !== '/milkyway/')) return;
   const call = callLink(target.hash);
   if (call || target.hash.startsWith('#live')) {
     history.pushState(null, '', `${target.pathname}${target.search}${target.hash}`);
@@ -672,9 +672,8 @@ let reconnectInFlight = null;
 const reconnectDelays = [0, 1500, 4000, 10_000, 30_000];
 const networkConnection = navigator.connection;
 const isSlowNetwork = () => !!networkConnection && (
-  networkConnection.saveData
-  || /(^|-)2g$|^3g$/.test(networkConnection.effectiveType || '')
-  || (networkConnection.downlink > 0 && networkConnection.downlink < 1.5)
+  networkConnection.saveData === true
+  || /^(?:2g|slow-2g)$/i.test(networkConnection.effectiveType || '')
 );
 const updateNetworkBanner = () => {
   const online = isOnline();

@@ -36,8 +36,10 @@ export class WaitIndicator {
     this.cancel = h('button', { class: 'mw-wait-cancel', type: 'button', hidden: true, 'data-i18n': 'cancel' }, t('cancel'));
     this.overlay = h('div', { class: 'mw-wait-overlay', hidden: true },
       h('div', { class: 'mw-wait-card' },
-        h('div', { class: 'mw-wait-brand' }, brandMark('wait')),
-        h('span', { class: 'mw-wait-spinner', 'aria-hidden': 'true' }),
+        h('div', { class: 'mw-wait-brand' },
+          h('div', { class: 'mw-wait-brand-center', 'aria-hidden': 'true' }),
+          h('div', { class: 'mw-wait-brand-ring', 'aria-hidden': 'true' })
+        ),
         h('strong', { class: 'mw-wait-title', 'data-i18n': 'pleaseWait' }, t('pleaseWait')),
         this.status,
         h('span', { class: 'mw-wait-progress', 'aria-hidden': 'true' }),

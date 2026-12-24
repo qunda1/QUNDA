@@ -20,19 +20,26 @@ export function publicMediaKey(value) {
     if (legacy) path = legacy[1];
     else if (config.media.url) {
       const base = new URL(config.media.url);
-      if (address.origin !== base.origin || !address.pathname.startsWith(`${base.pathname.replace(/\/+$/, '')}/`)) return '';
-      path = address.pathname.slice(base.pathname.replace(/\/+$/, '').length + 1);
-    } else return '';
+      if (address.origin === base.origin && address.pathname.startsWith(`${base.pathname.replace(/\/+$/, '')}/`)) {
+        path = address.pathname.slice(base.pathname.replace(/\/+$/, '').length + 1);
+      } else {
+        path = address.pathname.replace(/^\/storage\/v1\/object\/(?:public|sign)\/[^/]+\//i, '');
+      }
+    } else {
+      path = address.pathname.replace(/^\/storage\/v1\/object\/(?:public|sign)\/[^/]+\//i, '');
+    }
   } else {
     const legacy = source.match(LEGACY_PORTFOLIO_PATH);
     if (legacy) path = legacy[1];
-    else path = source.replace(/^\/?storage\/v1\/object\/(?:public|sign)\/portfolio\//i, '');
+    else path = source.replace(/^\/?storage\/v1\/object\/(?:public|sign)\/[^/]+\//i, '');
   }
   path = cleanPath(path);
   const bucket = String(config.media.bucket || '').replace(/^\/+|\/+$/g, '');
   const isMediaKey = LEGACY_PORTFOLIO_PATH.test(source)
-    || /^(?:milkyway|uploads|portfolio|mw-dm-ephemeral|mw-group-walkie|mw-documents)\//i.test(path)
-    || Boolean(bucket && path.toLowerCase().startsWith(`${bucket.toLowerCase()}/`));
+    || /^(?:milkyway|milkyway-avatars|avatars|covers|uploads|portfolio|campaigns|news|leaders|arts|site-media|mw-dm-ephemeral|mw-group-walkie|mw-documents)\//i.test(path)
+    || Boolean(bucket && path.toLowerCase().startsWith(`${bucket.toLowerCase()}/`))
+    || /^[a-f0-9-]{36}\//i.test(path)
+    || /\.(?:jpe?g|png|webp|gif|avif|mp4|webm|mov|ogg|wav|mp3|aac|pdf)$/i.test(path);
   if (!isMediaKey) return '';
   if (bucket && path.toLowerCase().startsWith(`${bucket.toLowerCase()}/`)) path = path.slice(bucket.length + 1);
   if (/^(?:portfolio|mw-dm-ephemeral|mw-group-walkie|mw-documents)\//i.test(path)) {
@@ -46,8 +53,20 @@ export function publicMediaUrl(value) {
   if (!source) return '';
   if (/^(?:data:|blob:)/i.test(source)) return source;
   const key = publicMediaKey(source);
-  if (key) return config.media.url ? `${config.media.url}/${key.split('/').map(encodeURIComponent).join('/')}` : '';
-  if (/\/storage\/v1\/object\//i.test(source)) return '';
+  if (key) {
+    if (config.media.url) {
+      return `${config.media.url}/${key.split('/').map(encodeURIComponent).join('/')}`;
+    }
+    return `/api/milkyway-media?action=redirect&key=${encodeURIComponent(key)}`;
+  }
+  if (/\/storage\/v1\/object\//i.test(source)) {
+    const legacyPath = cleanPath(source.replace(/.*\/storage\/v1\/object\/(?:public|sign)\/[^/]+\//i, ''));
+    if (legacyPath) {
+      if (config.media.url) return `${config.media.url}/${legacyPath.split('/').map(encodeURIComponent).join('/')}`;
+      return `/api/milkyway-media?action=redirect&key=${encodeURIComponent(legacyPath)}`;
+    }
+    return '';
+  }
   if (/^https:\/\//i.test(source) || source.startsWith('/') || source.startsWith('./') || source.startsWith('../')) return source;
   return source;
 }
