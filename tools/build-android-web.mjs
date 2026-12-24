@@ -11,7 +11,9 @@ const requiredFiles = [
   'splash.js',
   'brand/qunda-icon.webp',
   'brand/qunda-lockup.webp',
+  'assets/qunda_watermark.png',
   'app/main.js',
+  'app/core/video-watermark.js',
 ];
 
 for (const file of requiredFiles) {

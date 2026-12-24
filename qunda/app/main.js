@@ -19,6 +19,7 @@ import { initPushNotifications } from './core/push.js';
 import { authMetadataDisplayName, registrationIdentity } from './data/usernames.js';
 import { emailOtpRequired } from './core/pending-email-otp.js';
 import { setBackgroundAppActive } from './core/background-audio.js';
+import { initializeVideoWatermark } from './core/video-watermark.js';
 
 // Conversation-room links belong to a screen that is not in this shell yet. Call links (#call=<id>) open the call screen.
 const comingSoon = hash => /^#live=mw-conversation-/.test(hash);
@@ -28,6 +29,7 @@ const soon = () => toast(t('soon'));
 
 const $ = id => document.getElementById(id);
 const shell = document.documentElement;
+initializeVideoWatermark();
 addEventListener('mw:auth-callback-error', event => {
   toast(authErrorMessage(event.detail || {}));
 });
