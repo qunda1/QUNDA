@@ -134,7 +134,7 @@ function isPasswordRecoveryAppLink(address) {
     || hash.has('error_description');
   const isRecoveryRoute = ['/qunda/', '/qunda', '/milkyway/', '/milkyway'].includes(address.pathname);
   return address.protocol === 'https:'
-    && address.hostname === 'www.masiyatunda.com'
+    && ['masiyatunda.com', 'www.masiyatunda.com'].includes(address.hostname.toLowerCase())
     && isRecoveryRoute
     && isRecoveryCallback
     && hasCallbackData;

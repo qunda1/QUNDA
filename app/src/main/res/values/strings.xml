@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">QUNDA</string>
-    <string name="qunda_tagline">FREEDOM. TRUTH. ONE VOICE.</string>
-    <string name="open_qunda">Open QUNDA</string>
+    <string name="external_link_unavailable">No app is available to open this link.</string>
 </resources>

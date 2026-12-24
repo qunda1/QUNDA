@@ -26,6 +26,8 @@ const comingSoon = hash => /^#live=mw-conversation-/.test(hash);
 const callLink = hash => /^#call=([a-f0-9-]{36})/i.exec(hash)?.[1] || null;
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const soon = () => toast(t('soon'));
+let nativeAppReady = false;
+let pendingNativeAppLink = '';
 
 const $ = id => document.getElementById(id);
 const shell = document.documentElement;
@@ -50,23 +52,28 @@ addEventListener('mw:password-recovery-complete', event => {
     toast(error?.message || t('authGenericError'));
   });
 });
-async function listenForRecoveryAppLinks() {
+async function listenForNativeAppLinks() {
   const capacitor = globalThis.Capacitor;
   if (!capacitor?.isNativePlatform?.()) return;
   const app = capacitor.Plugins?.App || capacitor.registerPlugin?.('App');
   if (!app?.addListener) throw new Error('The Capacitor App plugin is unavailable.');
 
   await app.addListener('appUrlOpen', event => {
-    if (event?.url) globalThis.__handleNativeAuthCallback?.(event.url);
+    if (!event?.url) return;
+    globalThis.__handleNativeAuthCallback?.(event.url);
+    openNativeAppLink(event.url);
   });
   await app.addListener('appStateChange', state => setBackgroundAppActive(Boolean(state?.isActive)));
   if (app.getLaunchUrl) {
     const launch = await app.getLaunchUrl();
-    if (launch?.url) globalThis.__handleNativeAuthCallback?.(launch.url);
+    if (launch?.url) {
+      globalThis.__handleNativeAuthCallback?.(launch.url);
+      openNativeAppLink(launch.url);
+    }
   }
 }
-listenForRecoveryAppLinks().catch(error => {
-  console.error('[auth] Android App Link listener could not be started', error);
+listenForNativeAppLinks().catch(error => {
+  console.error('[app-links] Android App Link listener could not be started', error);
 });
 const hasOpenSheet = () => [...document.querySelectorAll('.sheet-layer')].some(layer => !layer.hidden);
 const syncPlayback = () => playback.suspend(shell.dataset.view !== 'home'
@@ -487,7 +494,9 @@ function openNotificationUrl(value) {
   let target;
   try { target = new URL(value, location.href); }
   catch { return; }
-  if (target.origin !== location.origin || (target.pathname !== '/qunda/' && target.pathname !== '/qunda' && target.pathname !== '/milkyway/')) return;
+  const nativeShellRoot = globalThis.Capacitor?.isNativePlatform?.() && target.pathname === '/';
+  if (target.origin !== location.origin
+    || (!nativeShellRoot && target.pathname !== '/qunda/' && target.pathname !== '/qunda' && target.pathname !== '/milkyway/')) return;
   const call = callLink(target.hash);
   if (call || target.hash.startsWith('#live')) {
     history.pushState(null, '', `${target.pathname}${target.search}${target.hash}`);
@@ -513,6 +522,24 @@ function openNotificationUrl(value) {
   } else {
     openProfile({ id: profileId });
   }
+}
+
+function openNativeAppLink(value) {
+  let target;
+  try { target = new URL(String(value || '')); }
+  catch { return false; }
+  if (!globalThis.Capacitor?.isNativePlatform?.()
+    || target.protocol !== 'https:'
+    || !['masiyatunda.com', 'www.masiyatunda.com'].includes(target.hostname.toLowerCase())
+    || !/^\/qunda(?:\/|$)/.test(target.pathname)) return false;
+
+  if (!nativeAppReady) {
+    pendingNativeAppLink = target.href;
+    return true;
+  }
+  const localRoute = new URL(`/${target.search}${target.hash}`, location.origin);
+  openNotificationUrl(localRoute.href);
+  return true;
 }
 
 let swipeBackStart = null;
@@ -854,6 +881,12 @@ document.addEventListener('mw:languagechange', () => {
 setScope(scope);
 route();
 window.dispatchEvent(new Event('mw-app-ready'));
+nativeAppReady = true;
+if (pendingNativeAppLink) {
+  const appLink = pendingNativeAppLink;
+  pendingNativeAppLink = '';
+  openNativeAppLink(appLink);
+}
 const sharedPostId = new URLSearchParams(location.search).get('post');
 if (sharedPostId) fetchSharedPost(sharedPostId).then(openPost).catch(error => toast(error?.message || t('imageUnavailable')));
 

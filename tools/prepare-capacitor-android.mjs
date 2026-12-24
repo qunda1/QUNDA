@@ -88,8 +88,20 @@ for (const permission of ['android.permission.CAMERA', 'android.permission.RECOR
     manifest = manifest.replace('</manifest>', `    <uses-permission android:name="${permission}" />\n</manifest>`);
   }
 }
-if (!manifest.includes('android:pathPrefix="/qunda"')) {
-  const appLinkFilter = `            <intent-filter android:autoVerify="true">
+manifest = manifest.replace(/<intent-filter\b[\s\S]*?<\/intent-filter>/g, filter => {
+  const isHttpAppLink = /android:name="android\.intent\.action\.VIEW"/.test(filter)
+    && /android:scheme="https"/.test(filter);
+  const isAppRoute = /android:path(?:Prefix|Pattern)?="\/(?:qunda|milkyway)/.test(filter);
+  return isHttpAppLink && isAppRoute ? '' : filter;
+});
+const appLinkFilters = `            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="masiyatunda.com" android:pathPrefix="/qunda" />
+            </intent-filter>
+
+            <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
@@ -97,9 +109,8 @@ if (!manifest.includes('android:pathPrefix="/qunda"')) {
             </intent-filter>
 
 `;
-  if (!manifest.includes('        </activity>')) throw new Error('Generated Android manifest has no activity closing tag.');
-  manifest = manifest.replace('        </activity>', `${appLinkFilter}        </activity>`);
-}
+if (!manifest.includes('        </activity>')) throw new Error('Generated Android manifest has no activity closing tag.');
+manifest = manifest.replace('        </activity>', `${appLinkFilters}        </activity>`);
 if (!manifest.includes('android:scheme="com.masiyatunda.qunda"')) {
   const oauthFilter = `            <intent-filter android:label="QUNDA OAuth callback">
                 <action android:name="android.intent.action.VIEW" />

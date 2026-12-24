@@ -14,7 +14,7 @@ npm.cmd run android:sync
 
 Open `android\capacitor` in Android Studio. Run `npm.cmd run android:sync` after changing web assets or Capacitor plugins. The sync script stages the QUNDA web bundle, syncs Capacitor, configures the app version and manifest, and copies the QUNDA launcher icons. Android platform source is tracked; Gradle caches, local SDK settings, and build outputs are ignored.
 
-The app's HTTPS App Link filter keeps `https://www.masiyatunda.com/qunda...` routes associated with QUNDA. `server.allowNavigation` keeps the canonical Masiyatunda site in the app WebView without an address bar. `.well-known/assetlinks.json` already uses package ID `com.masiyatunda.qunda`; its SHA-256 certificate fingerprint must match the signing certificate used for the APK.
+The app's verified HTTPS App Link filters cover `https://masiyatunda.com/qunda...` and `https://www.masiyatunda.com/qunda...`. Native links are routed into the bundled QUNDA shell, and `server.allowNavigation` keeps both site hosts in the WebView without an address bar. The website publishes `.well-known/assetlinks.json` for package ID `com.masiyatunda.qunda`; replace its SHA-256 fingerprint if it differs from the APK's signing certificate.
 
 ## Debug build
 
@@ -58,7 +58,7 @@ npm.cmd run build:cloudflare
 
 The packaging step requires a version code greater than the current published version and copies the APK to `qunda\download\QUNDA.apk`, updating `qunda\download\version.json`. Cloudflare Pages publishes the direct download at `/qunda/download/QUNDA.apk`; its build rejects files over the 25 MiB per-file limit. If a future APK exceeds that limit, host it on a public R2 custom domain and configure the build variable `APK_DOWNLOAD_URL` to the HTTPS APK URL.
 
-After signing, update the fingerprint in `.well-known/assetlinks.json` if the signing certificate differs from the currently configured fingerprint. Publish the file at `https://www.masiyatunda.com/.well-known/assetlinks.json`, then verify Android App Links. Before testing, remove any old QUNDA browser/PWA shortcut and install the new APK so an existing browser shortcut does not mask app-link behavior.
+After signing, update the fingerprint in `.well-known/assetlinks.json` if the signing certificate differs from the currently configured fingerprint. Publish the file at both `https://masiyatunda.com/.well-known/assetlinks.json` and `https://www.masiyatunda.com/.well-known/assetlinks.json`, then verify Android App Links. Before testing, remove any old QUNDA browser/PWA shortcut and install the new APK so an existing browser shortcut does not mask app-link behavior.
 
 ## GitHub Actions
 
