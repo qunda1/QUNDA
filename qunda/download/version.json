@@ -3,6 +3,6 @@
   "versionName": "36.0.0",
   "url": "/qunda/download/QUNDA-36.apk",
   "required": false,
-  "notes": "Native QUNDA launcher that opens the canonical QUNDA web app.",
+  "notes": "Capacitor QUNDA app with bundled web assets.",
   "apk": "/qunda/download/QUNDA-36.apk"
 }

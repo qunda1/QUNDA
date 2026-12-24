@@ -675,9 +675,10 @@ const isSlowNetwork = () => !!networkConnection && (
   || (networkConnection.downlink > 0 && networkConnection.downlink < 1.5)
 );
 const updateNetworkBanner = () => {
-  const visible = !isOnline() || isSlowNetwork();
+  const online = isOnline();
+  const visible = !online || isSlowNetwork();
   $('netBanner').hidden = !visible;
-  $('netBannerMessage').textContent = t('slowOffline');
+  $('netBannerMessage').textContent = online ? t('slowConnection') : t('offline');
   $('netBannerRetry').textContent = t('networkRetry');
   return visible;
 };
@@ -841,7 +842,7 @@ $('friendsTab').setAttribute('aria-label', t('friends'));
 $('profileSearch').setAttribute('aria-label', t('searchPeople'));
 $('profileSearch').title = t('searchPeople');
 document.addEventListener('mw:languagechange', () => {
-  $('netBannerMessage').textContent = t('slowOffline');
+  updateNetworkBanner();
   $('netBannerRetry').textContent = t('networkRetry');
   paintAmbientControls();
   const inboxButton = document.querySelector('[data-nav="inbox"]');

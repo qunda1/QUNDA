@@ -44,28 +44,11 @@ export function publicPostMatchesProfile(post, profile = {}) {
   return postHandles.some(value => profileHandles.includes(value));
 }
 
-export function portfolioMediaUrl(sb, row) {
+export function portfolioMediaUrl(row) {
   const mediaUrl = text(row.media_url);
   let path = text(row.storage_path) || mediaUrl;
   if (!path) return '';
-  if (/^https?:\/\//i.test(path)) {
-    let address;
-    try { address = new URL(path); }
-    catch { return path; }
-    const publicStoragePath = address.pathname.match(/\/storage\/v1\/object\/(?:public|sign)\/portfolio\/(.+)$/i);
-    if (!publicStoragePath) return path;
-    path = publicStoragePath[1];
-  } else {
-    const publicStoragePath = path.match(/\/storage\/v1\/object\/(?:public|sign)\/portfolio\/(.+)$/i);
-    if (publicStoragePath) path = publicStoragePath[1];
-    path = path.replace(/^\/?storage\/v1\/object\/(?:public|sign)\/portfolio\//i, '')
-      .replace(/^\/?portfolio\//i, '').replace(/^\/+/, '').split(/[?#]/, 1)[0];
-  }
-  try { path = decodeURIComponent(path); } catch {}
-  if (!path) return '';
-
-  const url = sb.storage.from('portfolio').getPublicUrl(path)?.data?.publicUrl;
-  return /^https?:\/\//i.test(url || '') ? url : '';
+  return publicMediaUrl(path);
 }
 
 export async function loadPublicPosts(sb, {
@@ -116,7 +99,7 @@ export async function loadPublicPosts(sb, {
   }
 
   const posts = data.filter(row => row && row.id != null && !/^(?:null|undefined)$/i.test(String(row.id).trim())).map(row => {
-    const url = portfolioMediaUrl(sb, row);
+    const url = portfolioMediaUrl(row);
     const mediaType = text(row.media_type) || (/\.(mp4|m4v|mov|webm|ogv|3gp)(\?|#|$)/i.test(url) ? 'video' : url ? 'image' : '');
     const swahili = typeof document !== 'undefined' && document.documentElement.lang === 'sw';
     const title = (swahili ? text(row.title_sw) || text(row.title_en) : text(row.title_en) || text(row.title_sw)) || text(row.title);
@@ -143,3 +126,5 @@ export async function loadPublicPosts(sb, {
   });
   return includeCount ? { posts, count: totalCount } : posts;
 }
+import { publicMediaUrl } from '../core/media.js';
+

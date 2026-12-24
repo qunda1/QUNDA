@@ -10,6 +10,7 @@ import health from '../milkyway-health.js';
 import liveRoom from '../milkyway-live-room.js';
 import livekitToken from '../milkyway-livekit-token.js';
 import mediaAuthorize from '../milkyway-media-authorize.js';
+import media from '../milkyway-media.js';
 import message from '../milkyway-message.js';
 import notifications from '../milkyway-notifications.js';
 import social from '../milkyway-social.js';
@@ -27,6 +28,7 @@ export const handlers = {
   'milkyway-live-room': liveRoom,
   'milkyway-livekit-token': livekitToken,
   'milkyway-media-authorize': mediaAuthorize,
+  'milkyway-media': media,
   'milkyway-message': message,
   'milkyway-notifications': notifications,
   'milkyway-social': social,
@@ -114,6 +116,7 @@ export async function runApi(name, request, environment = null) {
   const req = {
     method: request.method, headers: { ...headers, 'x-request-id': id }, query, body, res, url: url.pathname + url.search,
     env: environment,
+    rawBody: raw,
     // Multipart uploads read the raw body as a stream, as with a Node request.
     async *[Symbol.asyncIterator]() { if (raw) for await (const chunk of raw) yield chunk; },
   };

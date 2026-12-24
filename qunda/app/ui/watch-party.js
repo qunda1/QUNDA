@@ -6,7 +6,7 @@ import { t } from '../core/i18n.js';
 import { h, toast } from './dom.js';
 import { Sheet } from './sheet.js';
 import { mediaInfo } from '../core/media-files.js';
-import { uploadStorageObject } from '../core/storage-upload.js';
+import { deleteMediaObjects, uploadMediaObject } from '../core/media-storage.js';
 import { setBackgroundMediaActive } from '../core/background-audio.js';
 
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
@@ -546,8 +546,7 @@ export class WatchParty {
       toast(t('watchUploadTooLarge'));
       return;
     }
-    const token = await accessToken();
-    if (!token) {
+    if (!await accessToken()) {
       toast(t('watchUploadSignIn'));
       return;
     }
@@ -564,18 +563,16 @@ export class WatchParty {
     this._setUploadProgress(0);
 
     try {
-      await this._uploadFile(path, file, info.type, token);
+      const uploaded = await this._uploadFile(path, file, info.type);
       if (generation !== this.roomGeneration || this.roomId !== roomId || this.roomType !== roomType) {
         try {
-          const client = await supabase();
-          await client.storage.from('portfolio').remove([path]);
+          await deleteMediaObjects([path]);
         } catch (error) {
           console.warn('[watch-party] stale upload cleanup failed', error);
         }
         return;
       }
-      const client = await supabase();
-      const publicUrl = client.storage.from('portfolio').getPublicUrl(path)?.data?.publicUrl;
+      const publicUrl = uploaded.url;
       if (!publicUrl) throw new Error(t('watchUploadFailed'));
       const title = this.titleInput.value.trim().slice(0, 120) || safeName;
       this.url.value = publicUrl;
@@ -601,14 +598,10 @@ export class WatchParty {
     }
   }
 
-  _uploadFile(path, file, contentType, token) {
-    return uploadStorageObject({
-      supabaseUrl: config.supabase.url,
-      anonKey: config.supabase.anonKey,
-      token,
-      bucket: 'portfolio',
-      path,
-      file,
+  _uploadFile(path, file, contentType) {
+    return uploadMediaObject(file, {
+      key: path,
+      scope: 'public',
       contentType,
       timeout: 180_000,
       onProgress: percent => {

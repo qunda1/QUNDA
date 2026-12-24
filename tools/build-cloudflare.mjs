@@ -11,6 +11,8 @@ const blocked = /\.(sql|bak|md|txt|map|gradle|java|ts)$/i;
 const maxBytes = 25 * 1024 * 1024; // Cloudflare Pages per-file limit
 const configuredSupabaseUrl = process.env.VITE_SUPABASE_URL?.trim() || process.env.SUPABASE_URL?.trim() || '';
 const configuredSupabaseAnonKey = process.env.VITE_SUPABASE_ANON_KEY?.trim() || '';
+const configuredMediaUrl = process.env.MEDIA_URL?.trim() || process.env.VITE_MEDIA_URL?.trim() || '';
+const configuredR2Bucket = process.env.R2_BUCKET?.trim() || process.env.VITE_R2_BUCKET?.trim() || '';
 const configuredQundaReleaseBaseUrl = process.env.QUNDA_RELEASE_BASE_URL?.trim() || '';
 const configuredApkDownloadUrl = process.env.APK_DOWNLOAD_URL?.trim() || '';
 let buildSupabaseUrl = '';
@@ -18,6 +20,15 @@ const buildId = String(process.env.CF_PAGES_COMMIT_SHA || process.env.BUILD_VERS
   .trim().replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 80);
 
 if (!buildId) throw new Error('Could not determine a valid deployment version.');
+
+if (configuredMediaUrl) {
+  let address;
+  try { address = new URL(configuredMediaUrl); }
+  catch { throw new Error('MEDIA_URL must be a public HTTPS URL.'); }
+  if (address.protocol !== 'https:' || !address.hostname || address.username || address.password || address.search || address.hash) {
+    throw new Error('MEDIA_URL must be a public HTTPS URL without credentials, query, or fragment.');
+  }
+}
 
 if (configuredSupabaseUrl) {
   let address;
@@ -184,7 +195,7 @@ const appVersion = { buildId, updatedAt: new Date().toISOString() };
 writeFileSync(join(out, 'qunda', 'app', 'app-version.json'), `${JSON.stringify(appVersion, null, 2)}\n`);
 const workerPath = join(out, 'qunda', 'sw.js');
 const workerSource = readFileSync(workerPath, 'utf8');
-if (!workerSource.includes("const CACHE='qunda-v273-brand';")) {
+if (!workerSource.includes("const CACHE='qunda-v274-r2';")) {
   throw new Error('The QUNDA service worker cache version must be explicitly updated when the app shell changes.');
 }
 
@@ -201,7 +212,14 @@ if (!workerSource.includes("const CACHE='qunda-v273-brand';")) {
   const supabaseConfig = supabaseOverrides.length
     ? `supabase:{...((window.MW_CONFIG||{}).supabase||{}),${supabaseOverrides.join(',')}},`
     : '';
-  const injection = `<script>window.MW_CONFIG={...(window.MW_CONFIG||{}),deploymentId:${deployment},${supabaseConfig}};</script>\n`;
+  const mediaOverrides = [
+    ...(configuredMediaUrl ? [`url:${JSON.stringify(configuredMediaUrl)}`] : []),
+    ...(configuredR2Bucket ? [`bucket:${JSON.stringify(configuredR2Bucket)}`] : []),
+  ];
+  const mediaConfig = mediaOverrides.length
+    ? `media:{...((window.MW_CONFIG||{}).media||{}),${mediaOverrides.join(',')}},`
+    : '';
+  const injection = `<script>window.MW_CONFIG={...(window.MW_CONFIG||{}),deploymentId:${deployment},${supabaseConfig}${mediaConfig}};</script>\n`;
   writeFileSync(appIndex, html.replace('<!-- Optional provider overrides', `${injection}<!-- Optional provider overrides`));
 }
 

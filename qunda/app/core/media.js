@@ -1,8 +1,54 @@
 import { offlineImageSource, saveViewedImage } from './offline-images.js';
+import { config } from '../config.js';
 
 /** Orbit media uses the canonical storage URL returned by its feed source. */
 export function image(url) {
-  return typeof url === 'string' ? url : '';
+  return publicMediaUrl(url);
+}
+
+const LEGACY_PORTFOLIO_PATH = /\/storage\/v1\/object\/(?:public|sign)\/portfolio\/(.+)$/i;
+const cleanPath = value => String(value || '').split(/[?#]/, 1)[0].replace(/^\/+/, '');
+
+export function publicMediaKey(value) {
+  const source = typeof value === 'string' ? value.trim() : '';
+  if (!source) return '';
+  let path = source;
+  if (/^https?:\/\//i.test(source)) {
+    let address;
+    try { address = new URL(source); } catch { return ''; }
+    const legacy = address.pathname.match(LEGACY_PORTFOLIO_PATH);
+    if (legacy) path = legacy[1];
+    else if (config.media.url) {
+      const base = new URL(config.media.url);
+      if (address.origin !== base.origin || !address.pathname.startsWith(`${base.pathname.replace(/\/+$/, '')}/`)) return '';
+      path = address.pathname.slice(base.pathname.replace(/\/+$/, '').length + 1);
+    } else return '';
+  } else {
+    const legacy = source.match(LEGACY_PORTFOLIO_PATH);
+    if (legacy) path = legacy[1];
+    else path = source.replace(/^\/?storage\/v1\/object\/(?:public|sign)\/portfolio\//i, '');
+  }
+  path = cleanPath(path);
+  const bucket = String(config.media.bucket || '').replace(/^\/+|\/+$/g, '');
+  const isMediaKey = LEGACY_PORTFOLIO_PATH.test(source)
+    || /^(?:milkyway|uploads|portfolio|mw-dm-ephemeral|mw-group-walkie|mw-documents)\//i.test(path)
+    || Boolean(bucket && path.toLowerCase().startsWith(`${bucket.toLowerCase()}/`));
+  if (!isMediaKey) return '';
+  if (bucket && path.toLowerCase().startsWith(`${bucket.toLowerCase()}/`)) path = path.slice(bucket.length + 1);
+  if (/^(?:portfolio|mw-dm-ephemeral|mw-group-walkie|mw-documents)\//i.test(path)) {
+    path = path.replace(/^(?:portfolio|mw-dm-ephemeral|mw-group-walkie|mw-documents)\//i, '');
+  }
+  try { return path.split('/').map(decodeURIComponent).join('/'); } catch { return ''; }
+}
+
+export function publicMediaUrl(value) {
+  const source = typeof value === 'string' ? value.trim() : '';
+  if (!source) return '';
+  if (/^(?:data:|blob:)/i.test(source)) return source;
+  const key = publicMediaKey(source);
+  if (key) return config.media.url ? `${config.media.url}/${key.split('/').map(encodeURIComponent).join('/')}` : '';
+  if (/^https:\/\//i.test(source) || source.startsWith('/') || source.startsWith('./') || source.startsWith('../')) return source;
+  return source;
 }
 
 /** Points an <img> at its canonical URL and reports a single failed load to its owner. */
@@ -72,12 +118,12 @@ export function setImage(img, url, width = 720, { quality = 72, onFail } = {}) {
 const imageRequests = new WeakMap();
 export const TRANSPARENT_VIDEO_POSTER = 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
 
-/** Poster for an uploaded video (the composer saves "<video>.poster.jpg" next to Supabase uploads). */
+/** Poster for an uploaded video stored beside its source object. */
 export function poster(videoUrl, width) {
   if (typeof videoUrl !== 'string' || !videoUrl) return '';
   try {
     const address = new URL(videoUrl);
-    if (!address.pathname.includes('/storage/v1/object/public/')) return '';
+    if (!config.media.url || address.origin !== new URL(config.media.url).origin) return '';
     address.pathname += '.poster.jpg';
     return address.href;
   } catch {

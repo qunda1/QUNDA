@@ -1,10 +1,9 @@
 // Create photo, slideshow, video or text posts. All slideshow assistance runs locally on the device.
-import { config } from '../config.js';
 import { t } from '../core/i18n.js';
 import { auth, supabase } from '../core/net.js';
 import { identifyMediaFile, openFilePicker } from '../core/media-files.js';
 import { createVideoPreview, optimizeImage, optimizeVideo, yieldToBrowser } from '../core/media-optimizer.js';
-import { uploadStorageObject } from '../core/storage-upload.js';
+import { deleteMediaObjects, uploadMediaObject } from '../core/media-storage.js';
 import { ensureUserProfile, profiles } from '../data/profiles.js';
 import { feed } from '../data/feed.js';
 import { Sheet } from './sheet.js';
@@ -158,25 +157,6 @@ function retryableStorageError(error) {
     || /failed to fetch|fetch failed|networkerror|network error|err_network|load failed|network request failed|timeout|timed out/i.test(message)
     || [408, 425, 429].includes(status)
     || (status >= 500 && status < 600);
-}
-
-async function uploadPostMedia(sb, path, file, contentType, onProgress) {
-  const { data, error } = await sb.auth.getSession();
-  if (error) throw error;
-  const token = data?.session?.access_token;
-  if (!token) throw new Error('A signed-in session is required to upload media.');
-  return uploadStorageObject({
-    supabaseUrl: config.supabase.url,
-    anonKey: config.supabase.anonKey,
-    token,
-    bucket: 'portfolio',
-    path,
-    file,
-    contentType,
-    cacheControl: '3600',
-    timeout: 600_000,
-    onProgress,
-  });
 }
 
 function publishError(error, phase) {
@@ -2037,7 +2017,7 @@ export class ComposeSheet {
     this.message.textContent = t('autoStyleApplied');
   }
 
-  async #upload(sb, file, storagePath = '', onProgress = null) {
+  async #upload(file, storagePath = '', onProgress = null) {
     let label = 'media';
     try {
       const info = await identifyMediaFile(file);
@@ -2045,15 +2025,12 @@ export class ComposeSheet {
       if (info.kind === 'video' && file.size > MAX_VIDEO) throw new Error(t('videoTooBig'));
       label = info.kind;
       const extension = safeMediaExtension(info);
-      const bucket = sb.storage.from('portfolio');
       const attempts = storagePath ? 1 : 3;
       const failedPaths = [];
       const cleanFailedAttempts = async () => {
         if (!failedPaths.length) return;
-        try {
-          const { error } = await bucket.remove(failedPaths);
-          if (error) console.warn('[compose] could not remove an interrupted media upload', error);
-        } catch (error) {
+        try { await deleteMediaObjects(failedPaths); }
+        catch (error) {
           console.warn('[compose] could not remove an interrupted media upload', error);
         }
       };
@@ -2061,9 +2038,11 @@ export class ComposeSheet {
         const path = storagePath || `milkyway/${auth.userId}/${Date.now()}-${crypto.randomUUID()}.${extension}`;
         try {
           onProgress?.(0);
-          await uploadPostMedia(sb, path, file, info.type, onProgress);
-          const publicUrl = bucket.getPublicUrl(path)?.data?.publicUrl;
-          if (!publicUrl) throw new Error('Supabase Storage did not return a public URL.');
+          const uploaded = await uploadMediaObject(file, {
+            key: path, scope: 'public', contentType: info.type, timeout: 600_000, onProgress,
+          });
+          const publicUrl = uploaded.url;
+          if (!publicUrl) throw new Error('R2 media configuration did not return a public URL. Set MEDIA_URL.');
           await cleanFailedAttempts();
           return { url: publicUrl, path };
         } catch (error) {
@@ -2154,7 +2133,7 @@ export class ComposeSheet {
           ? videoEntry.posterTask.then(posterFile => posterFile || createVideoPreview(videoFile))
           : createVideoPreview(videoFile);
         const [uploaded, posterFile] = await Promise.all([
-          this.#upload(sb, videoFile, '', progress => {
+          this.#upload(videoFile, '', progress => {
             const status = `${t('uploading')} - ${progress}%`;
             this.message.textContent = status;
             this.wait.update('publish', status);
@@ -2163,7 +2142,7 @@ export class ComposeSheet {
         ]);
         media_url = uploaded.url;
         if (posterFile) {
-          try { await this.#upload(sb, posterFile, `${uploaded.path}.poster.jpg`); }
+          try { await this.#upload(posterFile, `${uploaded.path}.poster.jpg`); }
           catch (error) {
             console.warn('[compose] video poster upload failed; the video will still publish', error);
             toast(readableError(error, t('postPublishFailed')));
@@ -2176,12 +2155,12 @@ export class ComposeSheet {
           await yieldToBrowser();
           const optimized = await optimizeImage(file);
           const [uploaded, preview] = await Promise.all([
-            this.#upload(sb, optimized.full, '', progress => {
+            this.#upload(optimized.full, '', progress => {
               const status = `${t('uploading')} ${index + 1}/${this.files.length} - ${progress}%`;
               this.message.textContent = status;
               this.wait.update('publish', status);
             }),
-            optimized.preview ? this.#upload(sb, optimized.preview).catch(error => {
+            optimized.preview ? this.#upload(optimized.preview).catch(error => {
               console.warn('[compose] photo preview upload failed; using the compressed photo in the feed', error);
               toast(readableError(error, t('postPublishFailed')));
               return null;
@@ -2197,7 +2176,7 @@ export class ComposeSheet {
       }
       phase = 'uploading background audio';
       this.wait.update('publish', t('uploading'));
-      const audioUpload = this.audioFile ? await this.#upload(sb, this.audioFile, '', progress => {
+      const audioUpload = this.audioFile ? await this.#upload(this.audioFile, '', progress => {
         const status = `${t('uploading')} - ${progress}%`;
         this.message.textContent = status;
         this.wait.update('publish', status);

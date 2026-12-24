@@ -28,7 +28,7 @@ export default async function handler(req, res) {
   let host = '';
   try { const address = new URL(supabaseUrl); host = address.host; add('SUPABASE_URL format', address.protocol === 'https:' && !address.pathname.replace(/\/$/, ''), rawUrl ? 'Valid https URL.' : `Not set; using ${EXPECTED_SUPABASE_HOST}.`, rawUrl ? 'fail' : 'warn'); }
   catch { add('SUPABASE_URL format', false, 'SUPABASE_URL is not a valid https URL.'); supabaseUrl = ''; }
-  if (host) add('SUPABASE_URL matches the project', host === EXPECTED_SUPABASE_HOST, host === EXPECTED_SUPABASE_HOST ? 'Matches the Live token function and storage project.' : `Expected ${EXPECTED_SUPABASE_HOST}, found ${host}. Live tokens and storage use the expected project.`);
+  if (host) add('SUPABASE_URL matches the project', host === EXPECTED_SUPABASE_HOST, host === EXPECTED_SUPABASE_HOST ? 'Matches the Supabase Auth and Database project.' : `Expected ${EXPECTED_SUPABASE_HOST}, found ${host}. Auth and Database use the expected project.`);
 
   add('SUPABASE_ANON_KEY set', !!anonKey, anonKey ? 'Present.' : 'Missing. Browser requests still work with their own key, but server routes cannot call Supabase on their own.', 'warn');
   if (anonKey) add('SUPABASE_ANON_KEY is a publishable key', /^(sb_publishable_|eyJ)/.test(anonKey) && !/^sb_secret_/.test(anonKey), 'Must be the publishable/anon key, never the service-role or secret key.');
@@ -59,6 +59,16 @@ export default async function handler(req, res) {
     const missing = livekitMissingVariables(environment);
     add('Site LiveKit settings', false, `Missing ${missing.join(', ')}. ${livekitConfigurationError(environment)}`, 'warn');
   }
+
+  const mediaUrl = first(environment, 'MEDIA_URL');
+  let validMediaUrl = false;
+  try {
+    const address = new URL(mediaUrl);
+    validMediaUrl = address.protocol === 'https:' && Boolean(address.hostname) && !address.username && !address.password && !address.search && !address.hash;
+  } catch {}
+  add('Cloudflare MEDIA_URL', validMediaUrl, validMediaUrl ? 'Public HTTPS media domain is configured.' : 'Set MEDIA_URL to the public HTTPS R2 custom domain.', 'warn');
+  add('Cloudflare R2_BUCKET', Boolean(environment?.R2_BUCKET), environment?.R2_BUCKET ? 'Public R2 binding is configured.' : 'Bind the public R2 bucket as R2_BUCKET.', 'warn');
+  add('Cloudflare R2_PRIVATE_BUCKET', Boolean(environment?.R2_PRIVATE_BUCKET), environment?.R2_PRIVATE_BUCKET ? 'Private R2 binding is configured.' : 'Bind the private R2 bucket as R2_PRIVATE_BUCKET.', 'warn');
 
   add('Gateway routes loaded', true, 'api/ handlers are mounted on this server.');
 

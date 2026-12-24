@@ -558,10 +558,27 @@ footer { display: flex; flex-direction: column; align-items: center; gap: 14px; 
 // Supabase project URL and publishable (anon) key for the website client.
 const SUPABASE_URL = "https://fqruvgmwvxfqghuamdcq.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_RjEVe_jsokQOJz1zeoPhcg_Gd5_TagL";
-
 const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.localStorage }
 });
+async function uploadPublicMedia(file, key, session) {
+  if (!session?.access_token) throw new Error('Sign in before attaching media.');
+  const response = await fetch('/api/milkyway-media?action=upload', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${session.access_token}`,
+      apikey: SUPABASE_ANON_KEY,
+      'Content-Type': file.type || 'application/octet-stream',
+      'X-Media-Key': key.split('/').map(encodeURIComponent).join('/'),
+      'X-Media-Scope': 'public',
+    },
+    body: file,
+    signal: AbortSignal.timeout(180000),
+  });
+  const result = await response.json().catch(() => null);
+  if (!response.ok || !result?.url) throw new Error(result?.error || 'Media upload failed.');
+  return result;
+}
 
 const feed = document.getElementById('feed');
 const input = document.getElementById('mediaInput');
@@ -750,18 +767,14 @@ document.getElementById('publishBtn').onclick = async () => {
   try {
     const fileExt = file.name.split('.').pop();
     const fileName = `${Date.now()}.${fileExt}`;
-    const filePath = `uploads/${fileName}`;
+    const { data: sessionData, error: sessionError } = await _supabase.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (!sessionData?.session?.user?.id) throw new Error('Sign in before publishing media.');
+    const filePath = `milkyway/${sessionData.session.user.id}/uploads/${fileName}`;
 
-    // 1. Upload to Supabase Storage Bucket ('portfolio')
-    const { data: storageData, error: uploadError } = await _supabase.storage
-      .from('portfolio')
-      .upload(filePath, file);
-
-    if (uploadError) throw uploadError;
-
-    // 2. Get Public URL
-    const { data: urlData } = _supabase.storage.from('portfolio').getPublicUrl(filePath);
-    const mediaUrl = urlData.publicUrl;
+    // Upload media through the authenticated Cloudflare R2 endpoint.
+    const uploaded = await uploadPublicMedia(file, filePath, sessionData.session);
+    const mediaUrl = uploaded.url;
 
     // 3. Insert record into Supabase Database ('posts')
     const { error: dbError } = await _supabase.from('posts').insert([
@@ -1085,10 +1098,13 @@ document.getElementById('jobRequestForm')?.addEventListener('submit',async e=>{
   try{
     let attachment_url=null, attachment_path=null;
     if(file){
-      const path=`job-requests/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'-')}`;
-      const up=await _supabase.storage.from('portfolio').upload(path,file);
-      if(up.error)throw up.error;
-      attachment_path=path;
+      const {data:authData,error:sessionError}=await _supabase.auth.getSession();
+      if(sessionError)throw sessionError;
+      const session=authData?.session;
+      if(!session?.user?.id)throw new Error('Sign in before attaching a file.');
+      const path=`milkyway/${session.user.id}/job-requests/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'-')}`;
+      const uploaded=await uploadPublicMedia(file,path,session);
+      attachment_path=uploaded.key;
     }
     const {data:authData}=await _supabase.auth.getSession(); const payload={full_name:fd.get('full_name'),company_name:fd.get('company_name'),phone:fd.get('phone'),email:fd.get('email'),service:fd.get('service'),location:fd.get('location'),description:fd.get('description'),language:V3.lang,user_id:authData.session?.user?.id||null};
     if(attachment_path) payload.attachment_path=attachment_path;

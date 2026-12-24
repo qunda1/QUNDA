@@ -7,7 +7,7 @@ import { config } from '../config.js';
 import { auth, isOnline, supabase } from '../core/net.js';
 import { bus, idle } from '../core/events.js';
 import { device } from '../core/device.js';
-import { setImage, poster, mediaKind, TRANSPARENT_VIDEO_POSTER } from '../core/media.js';
+import { setImage, poster, mediaKind, publicMediaUrl, TRANSPARENT_VIDEO_POSTER } from '../core/media.js';
 import { t } from '../core/i18n.js';
 import { feed, actions, deletedPosts, watchPosts } from '../data/feed.js';
 import { profiles } from '../data/profiles.js';
@@ -19,8 +19,8 @@ import { groupInviteCard, GroupJoinRequestSheet } from './group-recruitment.js';
 const DOUBLE_TAP_MS = 260;
 const downloadIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6V3zM4 19h16v2H4z"/></svg>';
 const downloadedIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.2 17.2-5-5 1.4-1.4 3.6 3.6 9.2-9.2 1.4 1.4z"/></svg>';
-const postMediaUrl = post => String(post?.media?.url || post?.media_url || '');
-const postPreviewUrl = post => String(post?.media?.previewItems?.[0] || post?.media_preview_items?.[0] || postMediaUrl(post));
+const postMediaUrl = post => publicMediaUrl(String(post?.media?.url || post?.media_url || ''));
+const postPreviewUrl = post => publicMediaUrl(String(post?.media?.previewItems?.[0] || post?.media_preview_items?.[0] || postMediaUrl(post)));
 const postActionMediaKind = (slide, post) => {
   const media = post?.media || {};
   const hints = [media.mediaType, media.type, media.kind, post?.mediaType, post?.media_type, post?.type, post?.kind]
@@ -706,7 +706,13 @@ export class FeedView {
       clearTimeout(videoWaitingTimer);
       setVideoState(false);
     });
-    video.addEventListener('error', () => setVideoState(true, t('networkRequestFailed') || t('feedLoadFailed') || t('retry')));
+    video.addEventListener('error', () => {
+      const code = video.error?.code;
+      const message = navigator.onLine === false
+        ? t('offline')
+        : code === 3 || code === 4 ? t('mediaPlaybackFailed') : t('mediaNetworkFailed');
+      setVideoState(true, message);
+    });
     videoState.querySelector('[data-act="video-retry"]').addEventListener('click', event => {
       event.stopPropagation();
       if (!video.getAttribute('src')) return;

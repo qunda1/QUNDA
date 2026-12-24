@@ -290,13 +290,23 @@ function requestAddress(input) {
   return new URL(String(input), location.origin);
 }
 
+function apiRequestAddress(input) {
+  const address = requestAddress(input);
+  const apiBase = new URL(config.api.base, location.origin);
+  if (address.origin === location.origin && address.pathname.startsWith('/api/')) {
+    address.protocol = apiBase.protocol;
+    address.host = apiBase.host;
+  }
+  return address;
+}
+
 function isProtectedMutation(address, method) {
   if (!MUTATING_METHODS.has(String(method || 'GET').toUpperCase())) return false;
-  if (address.origin === location.origin && address.pathname.startsWith('/api/')) return true;
+  const apiOrigin = new URL(config.api.base, location.origin).origin;
+  if ([location.origin, apiOrigin].includes(address.origin) && address.pathname.startsWith('/api/')) return true;
   if (address.origin !== new URL(config.supabase.url).origin) return false;
   if (address.pathname === '/rest/v1/mw_profiles') return false;
   return address.pathname.startsWith('/rest/v1/')
-    || address.pathname.startsWith('/storage/v1/object/')
     || address.pathname.startsWith('/functions/v1/');
 }
 
@@ -511,7 +521,8 @@ export class HttpError extends Error {
 
 async function send(url, options = {}, retried = false, networkRetries = 0) {
   const { method = 'GET', body, headers = {}, timeout = 10000, authed = true, signal, cache } = options;
-  enforceAuthenticatedMutation(url, method);
+  const address = apiRequestAddress(url);
+  enforceAuthenticatedMutation(address, method);
   const token = authed ? await accessToken() : null;
   const init = {
     method,
@@ -522,7 +533,7 @@ async function send(url, options = {}, retried = false, networkRetries = 0) {
   if (cache) init.cache = cache;
   if (token) init.headers.Authorization = `Bearer ${token}`;
   let response;
-  try { response = await fetch(url, init); }
+  try { response = await fetch(address.href, init); }
   catch (error) {
     if (signal?.aborted) throw error; // cancelled by the caller on purpose
     if (!isNetworkError(error)) throw error;

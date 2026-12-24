@@ -10,20 +10,12 @@ import {
 import { t } from '../core/i18n.js';
 import { formatDateTime, h, toast } from './dom.js';
 import { removeChatMedia, removeGroupWalkieMedia } from '../data/chat-media.js';
+import { publicMediaKey } from '../core/media.js';
 
 const micIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.93V21h2v-3.07A7 7 0 0 0 19 11z"/></svg>';
 const MAX_RECORDING_MS = 180_000;
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
-const directMediaPath = message => {
-  const marker = '/storage/v1/object/public/portfolio/';
-  try {
-    const url = new URL(message?.media_url);
-    const start = url.pathname.indexOf(marker);
-    return start < 0 ? '' : decodeURIComponent(url.pathname.slice(start + marker.length));
-  } catch {
-    return '';
-  }
-};
+const directMediaPath = message => publicMediaKey(message?.media_url);
 
 function audioMimeType() {
   if (typeof MediaRecorder !== 'function') return '';

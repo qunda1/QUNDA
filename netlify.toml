@@ -4,10 +4,6 @@
   publish = "dist/"
   functions = "netlify/functions"
 
-# QUNDA images and video posters are resized and converted by Netlify Image CDN.
-[images]
-  remote_images = ["https://fqruvgmwvxfqghuamdcq\\.supabase\\.co/storage/v1/.*"]
-
 # The app shell modules are revalidated on each visit (the service worker serves them instantly meanwhile).
 [[headers]]
   for = "/qunda/app/*"

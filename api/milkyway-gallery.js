@@ -1,9 +1,10 @@
 // MilkyWay gallery API: post audiences (Public / Followers only / Only me), post documents and the profile gallery.
 // Runs as the signed-in user; row-level security, SECURITY DEFINER functions and storage policies decide access.
-import { route, authenticate, ApiError, SUPABASE, requireUuid, isUuid, eq, inList } from './_lib/supa.js';
+import { route, authenticate, ApiError, requireUuid, isUuid, eq, inList } from './_lib/supa.js';
 import { randomUUID } from 'node:crypto';
+import { r2Bucket } from './_lib/r2.js';
 
-const BUCKET = 'mw-documents';
+const BUCKET_PREFIX = 'mw-documents/';
 const MAX_BYTES = 20 * 1024 * 1024;
 const MAX_FILES_PER_POST = 10;
 const MIME = {
@@ -20,11 +21,7 @@ const FILE_COLUMNS = 'id,post_id,key,name,size,mime,created_at';
 
 async function removeObjects(ctx, keys) {
   if (!keys.length) return;
-  const response = await fetch(`${SUPABASE}/storage/v1/object/${BUCKET}`, {
-    method: 'DELETE', headers: { apikey: ctx.key, Authorization: `Bearer ${ctx.token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ prefixes: keys }), signal: AbortSignal.timeout(15000),
-  });
-  if (!response.ok) throw new ApiError(502, `Storage cleanup failed (${response.status}).`);
+  await r2Bucket(ctx, 'R2_PRIVATE_BUCKET').delete(keys.map(key => `${BUCKET_PREFIX}${key}`));
 }
 
 const table = route({
@@ -150,12 +147,10 @@ async function upload(request, response) {
     if ((existing || []).length >= MAX_FILES_PER_POST) throw new ApiError(400, 'Too many documents on this post.');
 
     const key = `${ctx.user.id}/${postId}/${randomUUID().slice(0, 8)}-${name.replace(/[^a-zA-Z0-9._-]/g, '-').slice(-100) || `file.${extension}`}`;
-    const stored = await fetch(`${SUPABASE}/storage/v1/object/${BUCKET}/${key.split('/').map(encodeURIComponent).join('/')}`, {
-      method: 'POST', body: data, signal: AbortSignal.timeout(60000),
-      headers: { apikey: ctx.key, Authorization: `Bearer ${ctx.token}`, 'Content-Type': MIME[extension], 'x-upsert': 'false' },
-    }).catch(() => null);
-    if (!stored) throw new ApiError(503, 'Storage unavailable.');
-    if (!stored.ok) throw new ApiError(stored.status === 403 || stored.status === 401 ? 403 : 503, stored.status === 403 || stored.status === 401 ? 'Not allowed.' : 'Upload failed.');
+    await r2Bucket(ctx, 'R2_PRIVATE_BUCKET').put(`${BUCKET_PREFIX}${key}`, data, {
+      httpMetadata: { contentType: MIME[extension], cacheControl: 'private, no-store' },
+      customMetadata: { ownerId: ctx.user.id, postId },
+    });
     let rows;
     try {
       rows = await ctx.rest('mw_post_files', { method: 'POST', returning: true, body: { post_id: postId, owner_id: ctx.user.id, name, size: data.length, mime: MIME[extension], key } });
@@ -176,11 +171,8 @@ async function download(request, response) {
     if (!KEY.test(key)) throw new ApiError(400, 'Invalid file.');
     const rows = await ctx.rest(`mw_post_files?key=${eq(key)}&select=name,mime&limit=1`);
     if (!rows?.length) throw new ApiError(404, 'File not found.');
-    const stored = await fetch(`${SUPABASE}/storage/v1/object/${BUCKET}/${key.split('/').map(encodeURIComponent).join('/')}`, {
-      headers: { apikey: ctx.key, Authorization: `Bearer ${ctx.token || ctx.key}` }, signal: AbortSignal.timeout(60000),
-    }).catch(() => null);
-    if (!stored) throw new ApiError(503, 'Storage unavailable.');
-    if (!stored.ok) throw new ApiError(stored.status === 404 ? 404 : 503, stored.status === 404 ? 'File not found.' : 'Download failed.');
+    const stored = await r2Bucket(ctx, 'R2_PRIVATE_BUCKET').get(`${BUCKET_PREFIX}${key}`);
+    if (!stored) throw new ApiError(404, 'File not found.');
     const safeName = String(rows[0].name).replace(/[^\x20-\x7e]/g, '_').replace(/["\\]/g, '_');
     response.setHeader('Content-Type', rows[0].mime || 'application/octet-stream');
     response.setHeader('Content-Disposition', `inline; filename="${safeName}"; filename*=UTF-8''${encodeURIComponent(rows[0].name)}`);

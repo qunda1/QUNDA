@@ -31,7 +31,7 @@ function isPublicImageUrl(value) {
     if (!['https:', 'http:'].includes(url.protocol)) return false;
     if (url.protocol === 'http:' && !['localhost', '127.0.0.1'].includes(url.hostname)) return false;
     if (/\/storage\/v1\/object\/sign\//i.test(url.pathname)) return false;
-    if (url.origin === config.supabase.url && !url.pathname.startsWith('/storage/v1/object/public/')) return false;
+    if (url.origin === config.supabase.url) return false;
     return !['token', 'access_token', 'signature', 'sig'].some(key => url.searchParams.has(key));
   } catch {
     return false;

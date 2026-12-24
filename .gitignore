@@ -1,6 +1,9 @@
 node_modules/
 dist/
 android/capacitor-web/
+android/capacitor/app/src/main/assets/public/
+android/capacitor/app/src/main/assets/capacitor.config.json
+android/capacitor/app/src/main/assets/capacitor.plugins.json
 *.apk
 !qunda/download/QUNDA.apk
 *.aab
@@ -25,4 +28,6 @@ build/
 **/build/
 .gradle/
 captures/
+.idea/
+*.iml
 .gradle/

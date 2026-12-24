@@ -7,8 +7,9 @@
 //   → { posts: [{ id, author, caption, media, createdAt, likes, comments, liked, saved }], next: <ISO time> | null }
 //   POST /api/milkyway-feed?action=save { post, on }   (signed in) → { saved }
 //   GET  /api/milkyway-feed?action=saved               (signed in) → { saved: [{ postId, savedAt }] }
-import { route, isUuid, eq, inList, ApiError, isMissingSchema, requireUuid, SUPABASE } from './_lib/supa.js';
+import { route, isUuid, eq, inList, ApiError, isMissingSchema, requireUuid } from './_lib/supa.js';
 import { savedAmong, setSaved, savedList } from './_lib/saves.js';
+import { publicMediaKey, publicMediaUrl } from './_lib/r2.js';
 
 const FOLLOW_TABLES = ['mw_follows', 'follows'];
 const clamp = (value, min, max, fallback) => {
@@ -19,30 +20,15 @@ const validTime = value => typeof value === 'string' && value.length <= 40 && !N
 const quiet = promise => promise.catch(() => null);
 const POST_FIELDS = 'id,author_id,author_name,caption,media_url,media_type,media_items,media_preview_items,audio_url,slideshow_style,scheduled_at,created_at';
 const LEGACY_POST_FIELDS = 'id,author_id,author_name,caption,media_url,media_type,scheduled_at,created_at';
-const portfolioMediaUrl = value => {
+const portfolioMediaUrl = (request, value) => {
   const source = typeof value === 'string' ? value.trim() : '';
   if (!source) return '';
-  let path = source;
-  if (/^https?:\/\//i.test(source)) {
-    let address;
-    try { address = new URL(source); }
-    catch { return source; }
-    const storagePath = address.pathname.match(/\/storage\/v1\/object\/(?:public|sign)\/portfolio\/(.+)$/i);
-    if (!storagePath) return source;
-    path = storagePath[1];
-  } else {
-    const storagePath = path.match(/\/storage\/v1\/object\/(?:public|sign)\/portfolio\/(.+)$/i);
-    if (storagePath) path = storagePath[1];
-    path = path.replace(/^\/?storage\/v1\/object\/(?:public|sign)\/portfolio\//i, '')
-      .replace(/^\/?portfolio\//i, '').replace(/^\/+/, '').split(/[?#]/, 1)[0];
-  }
-  try { path = decodeURIComponent(path); } catch {}
-  if (!path) return '';
-  const encodedPath = path.split('/').map(segment => encodeURIComponent(segment)).join('/');
-  return `${SUPABASE}/storage/v1/object/public/portfolio/${encodedPath}`;
+  const key = publicMediaKey(request, source);
+  if (key) return publicMediaUrl(request, key);
+  return /^https:\/\//i.test(source) && !/\/storage\/v1\/object\/(?:public|sign)\//i.test(source) ? source : '';
 };
-const mediaItems = value => Array.isArray(value)
-  ? value.filter(item => typeof item === 'string').map(portfolioMediaUrl).filter(Boolean).slice(0, 8)
+const mediaItems = (request, value) => Array.isArray(value)
+  ? value.filter(item => typeof item === 'string').map(item => portfolioMediaUrl(request, item)).filter(Boolean).slice(0, 8)
   : [];
 // Posts store media_type as 'video' / 'image', a MIME type ('video/mp4', 'image/jpeg') or nothing at all (older posts),
 // so the file extension decides when the type is missing or unknown.
@@ -160,7 +146,7 @@ async function page({ ctx, query }) {
 
   const posts = visible.map(row => {
     const profile = profileById.get(String(row.author_id));
-    const url = portfolioMediaUrl(row.media_url);
+    const url = portfolioMediaUrl(ctx, row.media_url);
     return {
       id: row.id,
       author: {
@@ -172,9 +158,9 @@ async function page({ ctx, query }) {
       caption: row.caption || '',
       media: url ? {
         url, type: mediaKind(url, row.media_type),
-        items: mediaItems(row.media_items),
-        previewItems: mediaItems(row.media_preview_items),
-        audioUrl: typeof row.audio_url === 'string' && /^https:\/\//i.test(row.audio_url) ? row.audio_url : '',
+        items: mediaItems(ctx, row.media_items),
+        previewItems: mediaItems(ctx, row.media_preview_items),
+        audioUrl: portfolioMediaUrl(ctx, row.audio_url),
         style: ['fade', 'zoom', 'cinema', 'page', 'slide'].includes(row.slideshow_style) ? row.slideshow_style : 'fade',
       } : null,
       createdAt: row.created_at,
@@ -222,7 +208,7 @@ async function sharedPost({ ctx, query }) {
   if (privacy?.[authorId]?.private || (audiences || []).some(item => item.post_id === id && !item.can_see)) return { post: null };
 
   const profile = profiles?.[0];
-  const url = portfolioMediaUrl(row.media_url);
+  const url = portfolioMediaUrl(ctx, row.media_url);
   return {
     post: {
       id,
@@ -237,8 +223,8 @@ async function sharedPost({ ctx, query }) {
       media: url ? {
         url,
         type: mediaKind(url, row.media_type),
-        items: mediaItems(row.media_items),
-        previewItems: mediaItems(row.media_preview_items),
+        items: mediaItems(ctx, row.media_items),
+        previewItems: mediaItems(ctx, row.media_preview_items),
       } : null,
       createdAt: row.created_at,
       likes: 0,

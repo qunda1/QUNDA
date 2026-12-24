@@ -11,6 +11,12 @@ const DEFAULT_SUPABASE_URL = 'https://fqruvgmwvxfqghuamdcq.supabase.co';
 const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_RjEVe_jsokQOJz1zeoPhcg_Gd5_TagL';
 const envSupabaseUrl = import.meta.env?.VITE_SUPABASE_URL;
 const envSupabaseAnonKey = import.meta.env?.VITE_SUPABASE_ANON_KEY;
+const envMediaUrl = import.meta.env?.VITE_MEDIA_URL || import.meta.env?.MEDIA_URL;
+const envR2Bucket = import.meta.env?.VITE_R2_BUCKET || import.meta.env?.R2_BUCKET;
+const capacitorNative = globalThis.Capacitor?.isNativePlatform?.() === true;
+const nativeSiteOrigin = capacitorNative ? 'https://www.masiyatunda.com' : '';
+const configuredApiOrigin = String(import.meta.env?.VITE_API_ORIGIN || nativeSiteOrigin).trim().replace(/\/+$/, '');
+const apiBase = configuredApiOrigin ? `${configuredApiOrigin}/api` : '/api';
 const configuredSupabaseUrl = envSupabaseUrl || DEFAULT_SUPABASE_URL;
 const configuredSupabaseAnonKey = envSupabaseAnonKey || DEFAULT_SUPABASE_ANON_KEY;
 
@@ -32,10 +38,16 @@ const defaults = {
     // UMD bundle, loaded lazily after first paint (never blocks startup).
     sdkUrl: 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
   },
+  media: {
+    url: envMediaUrl || '',
+    bucket: envR2Bucket || '',
+    uploadEndpoint: `${apiBase}/milkyway-media?action=upload`,
+    deleteEndpoint: `${apiBase}/milkyway-media?action=delete`,
+  },
   livekit: {
     // Leave empty: the token endpoint returns the server URL. Set it to pre-warm the connection earlier.
     url: '',
-    tokenEndpoint: '/api/milkyway-livekit-token',
+    tokenEndpoint: `${apiBase}/milkyway-livekit-token`,
     // Used by LIVE sessions when the site API is unreachable (e.g. a static mirror).
     directTokenEndpoint: `${configuredSupabaseUrl.replace(/\/+$/, '')}/functions/v1/livekit-token`,
     sdkUrls: [
@@ -49,12 +61,13 @@ const defaults = {
     hostIdleGraceMs: 300_000,
   },
   api: {
-    base: '/api',
-    feed: '/api/milkyway-feed',
-    liveRoom: '/api/milkyway-live-room',
-    wallet: '/api/milkyway-wallet',
-    message: '/api/milkyway-message',
-    groups: '/api/milkyway-groups',
+    base: apiBase,
+    feed: `${apiBase}/milkyway-feed`,
+    liveRoom: `${apiBase}/milkyway-live-room`,
+    wallet: `${apiBase}/milkyway-wallet`,
+    message: `${apiBase}/milkyway-message`,
+    groups: `${apiBase}/milkyway-groups`,
+    media: `${apiBase}/milkyway-media`,
   },
   feed: {
     pageSize: 10,
@@ -74,6 +87,17 @@ const merge = (base, extra) => {
 const resolved = merge(defaults, globalThis.MW_CONFIG);
 resolved.supabase.url = normalizeSupabaseUrl(String(resolved.supabase.url || ''));
 resolved.supabase.anonKey = String(resolved.supabase.anonKey || '').trim();
+resolved.media.url = String(resolved.media.url || '').trim().replace(/\/+$/, '');
+if (resolved.media.url) {
+  let mediaAddress;
+  try { mediaAddress = new URL(resolved.media.url); }
+  catch { throw new Error('MEDIA_URL must be a public HTTPS origin or path.'); }
+  if (mediaAddress.protocol !== 'https:' || !mediaAddress.hostname || mediaAddress.username || mediaAddress.password || mediaAddress.search || mediaAddress.hash) {
+    throw new Error('MEDIA_URL must be a public HTTPS URL without credentials, query, or fragment.');
+  }
+  resolved.media.url = mediaAddress.href.replace(/\/+$/, '');
+}
+resolved.media.bucket = String(resolved.media.bucket || '').trim();
 if (!resolved.supabase.anonKey) {
   throw new Error('Supabase anon key is missing; configure VITE_SUPABASE_ANON_KEY or MW_CONFIG.supabase.anonKey.');
 }

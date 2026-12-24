@@ -1,5 +1,6 @@
 import { route, ApiError, SUPABASE, isUuid, requireUuid, eq, inList, isMissingColumn, isMissingSchema, isOwner, updateUserMetadata } from './_lib/supa.js';
 import { livekit } from './_lib/livekit.js';
+import { publicMediaKey, publicMediaUrl, r2Bucket } from './_lib/r2.js';
 
 const text = (value, max) => String(value ?? '').trim().slice(0, max);
 const uuidList = (value, max) => [...new Set((Array.isArray(value) ? value : String(value || '').split(',')).map(item => String(item).trim().toLowerCase()).filter(isUuid))].slice(0, max);
@@ -163,21 +164,13 @@ const campaignOut = row => ({
 });
 
 // ---------- storage ----------
-const PUBLIC_PREFIX = `${SUPABASE}/storage/v1/object/public/portfolio/`;
 const fileKeyAllowed = (userId, key) => typeof key === 'string' && key.length <= 300 && !key.includes('..') && !key.includes('\\')
   && [`milkyway/${userId}/`, `milkyway-avatars/${userId}/`, `avatars/${userId}/`].some(prefix => key.startsWith(prefix) && key.length > prefix.length);
-const keyFromPublicUrl = url => {
-  if (typeof url !== 'string' || !url.startsWith(PUBLIC_PREFIX)) return '';
-  try { return decodeURIComponent(url.slice(PUBLIC_PREFIX.length).split('?')[0]); } catch { return ''; }
-};
+const keyFromPublicUrl = (ctx, url) => publicMediaKey(ctx, url);
 async function removeObject(ctx, key) {
   try {
-    const response = await fetch(`${SUPABASE}/storage/v1/object/portfolio/${key.split('/').map(encodeURIComponent).join('/')}`, {
-      method: 'DELETE', headers: { apikey: ctx.key, Authorization: `Bearer ${ctx.token}` }, signal: AbortSignal.timeout(15000),
-    });
-    if (!response.ok) return false;
-    const data = await response.json().catch(() => null);
-    return Array.isArray(data) ? data.length > 0 : true;
+    await r2Bucket(ctx).delete(key);
+    return true;
   } catch { return false; }
 }
 
@@ -430,22 +423,24 @@ export default route({
     return { campaign: campaignOut(rows[0]) };
   },
 
-  // Files are uploaded straight to Supabase storage by the admin page; this action validates the stored file's address.
-  // The JSON body parser cannot receive multipart uploads.
+  // The upload endpoint stores campaign media in R2; this action validates its public address.
   'campaign-media': {
     auth: false,
     run: async ({ ctx, request, method, query, body }) => {
       if (method === 'GET') {
         const key = String(query.key || '');
         if (!/^milkyway\/[a-f0-9-]{36}\/campaigns\/[\w.-]{1,120}$/i.test(key)) throw new ApiError(400, 'Invalid media key.');
-        request.res.redirect(302, PUBLIC_PREFIX + key.split('/').map(encodeURIComponent).join('/'));
+        request.res.redirect(302, publicMediaUrl(request, key));
         return undefined;
       }
       needPost(method);
       if (!ctx.user) throw new ApiError(401, 'Sign in first.');
       await requireAdmin(ctx);
       const url = String(body.url || body.mediaUrl || '').trim();
-      if (!url.startsWith(`${PUBLIC_PREFIX}milkyway/`)) throw new ApiError(415, 'Upload the file to storage and send its public address as { "url": ... }.');
+      const key = publicMediaKey(request, url);
+      if (!/^milkyway\/[a-f0-9-]{36}\/campaigns\/[\w.-]{1,120}$/i.test(key)) {
+        throw new ApiError(415, 'Upload the file to R2 and send its public MEDIA_URL address as { "url": ... }.');
+      }
       const type = IMAGE_OR_VIDEO.includes(body.type) ? body.type : /\.(mp4|webm|mov|m4v)(\?|$)/i.test(url) ? 'video' : 'image';
       return { mediaUrl: httpsUrl(url), mediaType: type };
     },
@@ -524,8 +519,24 @@ export default route({
   },
 
   files: async ({ ctx }) => {
-    const files = await ctx.rpc('mw_my_files');
-    return { files: (Array.isArray(files) ? files : []).map(file => ({ ...file, retained: false })) };
+    const bucket = r2Bucket(ctx);
+    if (typeof bucket.list !== 'function') throw new ApiError(503, 'R2_BUCKET does not support listing.');
+    const prefixes = [`milkyway/${ctx.user.id}/`, `milkyway-avatars/${ctx.user.id}/`, `avatars/${ctx.user.id}/`];
+    const listings = await Promise.all(prefixes.map(prefix => bucket.list({ prefix, limit: 200 })));
+    const files = listings.flatMap(result => result.objects || [])
+      .filter(object => fileKeyAllowed(ctx.user.id, object.key)
+        && !object.key.includes('/campaigns/') && !object.key.endsWith('.poster.jpg'))
+      .sort((left, right) => String(right.uploaded || '').localeCompare(String(left.uploaded || '')))
+      .slice(0, 200)
+      .map(object => ({
+        key: object.key,
+        name: object.key.slice(object.key.lastIndexOf('/') + 1),
+        purpose: /(?:^|\/)(?:milkyway-)?avatars\//i.test(object.key) ? 'avatar' : 'message',
+        size: Number(object.size) || 0,
+        createdAt: object.uploaded || null,
+        retained: false,
+      }));
+    return { files };
   },
 
   file: async ({ ctx, method, query }) => {
@@ -534,7 +545,7 @@ export default route({
     if (!fileKeyAllowed(ctx.user.id, key)) throw new ApiError(400, 'Invalid file.');
     if (!(await removeObject(ctx, key))) throw new ApiError(403, 'This file could not be deleted.');
     const profile = (await ctx.rest(`mw_profiles?select=avatar_url&id=${eq(ctx.user.id)}&limit=1`))?.[0];
-    if (keyFromPublicUrl(profile?.avatar_url) === key) await ctx.rest(`mw_profiles?id=${eq(ctx.user.id)}`, { method: 'PATCH', body: { avatar_url: null } });
+    if (keyFromPublicUrl(ctx, profile?.avatar_url) === key) await ctx.rest(`mw_profiles?id=${eq(ctx.user.id)}`, { method: 'PATCH', body: { avatar_url: null } });
     return { ok: true };
   },
 
@@ -542,7 +553,7 @@ export default route({
     if (method !== 'DELETE') throw new ApiError(405, 'Use DELETE.');
     const profile = (await ctx.rest(`mw_profiles?select=avatar_url&id=${eq(ctx.user.id)}&limit=1`))?.[0];
     await ctx.rest(`mw_profiles?id=${eq(ctx.user.id)}`, { method: 'PATCH', body: { avatar_url: null } });
-    const key = keyFromPublicUrl(profile?.avatar_url);
+    const key = keyFromPublicUrl(ctx, profile?.avatar_url);
     const cleanupPending = fileKeyAllowed(ctx.user.id, key) ? !(await removeObject(ctx, key)) : false;
     return { ok: true, cleanupPending };
   },

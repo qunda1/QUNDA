@@ -232,35 +232,13 @@
       const address = new URL(request.url);
       const shellImage = address.origin === self.location.origin
         && /^\/(?:qunda|milkyway)\/(?:brand\/|icon-\d+\.png$|favicon\.ico$)/i.test(address.pathname);
-      const publicSupabaseImage = address.hostname.endsWith('.supabase.co')
-        && address.pathname.startsWith('/storage/v1/object/public/')
-        && (request.destination === 'image' || /\.(?:jpe?g|png|webp|gif|avif)$/i.test(address.pathname));
-      const publicSupabaseVideo = address.hostname.endsWith('.supabase.co')
-        && address.pathname.startsWith('/storage/v1/object/public/')
-        && (request.destination === 'video' || /\.(?:mp4|m4v|mov|webm|ogv|m3u8)$/i.test(address.pathname));
-      if (publicSupabaseVideo) {
-        event.respondWith((async () => {
-          const cache = await caches.open(`${options.prefix}videos-v1`);
-          const saved = await cache.match(request);
-          const refresh = fetch(request).then(async response => {
-            if (response.ok) await save(`${options.prefix}videos-v1`, keyFor(request), response.clone());
-            return response;
-          });
-          if (saved) { keep(event, refresh.catch(() => {})); return saved; }
-          try { return await refresh; }
-          catch { throw new TypeError('Video is not available offline.'); }
-        })());
-        return;
-      }
-      if (options.directMedia && !shellImage
-        && (request.destination === 'video' || (request.destination === 'image' && !publicSupabaseImage))) return;
+      if (options.directMedia && !shellImage && request.destination === 'video') return;
       const supabaseServiceRequest = address.hostname.endsWith('.supabase.co')
-        && /\/(?:auth|rest|functions|realtime|storage)\/v1\//.test(address.pathname)
-        && !publicSupabaseImage;
+        && /\/(?:auth|rest|functions|realtime|storage)\/v1\//.test(address.pathname);
       if (supabaseServiceRequest) return;
       const imageEndpoint = request.destination === 'image'
         && (/^\/cdn-cgi\/image\//.test(address.pathname) || /^\/\.netlify\/images$/.test(address.pathname));
-      if (publicSupabaseImage || imageEndpoint) {
+      if (imageEndpoint || (address.origin !== self.location.origin && request.destination === 'image')) {
         event.respondWith(optimizedImage(event));
         return;
       }

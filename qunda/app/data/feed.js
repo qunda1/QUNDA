@@ -8,6 +8,8 @@ import { profiles } from './profiles.js';
 import { loadPublicPosts } from './public-posts.js';
 import { t } from '../core/i18n.js';
 import { toast } from '../ui/dom.js';
+import { publicMediaKey } from '../core/media.js';
+import { deleteMediaObjects } from '../core/media-storage.js';
 
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const INITIAL_FEED_PAGE_SIZE = Math.min(config.feed.pageSize, 6);
@@ -231,11 +233,7 @@ const pruneStalePost = postId => {
     console.warn('[feed] refresh failed after pruning an unavailable post.', error);
   }));
 };
-const STORAGE_PREFIX = '/storage/v1/object/public/portfolio/';
-const storagePath = url => {
-  const at = String(url || '').indexOf(STORAGE_PREFIX);
-  return at === -1 ? '' : decodeURIComponent(String(url).slice(at + STORAGE_PREFIX.length).split('?')[0]);
-};
+const storagePath = publicMediaKey;
 const postDeleteContext = (post, userId) => ({
   postId: post?.id == null ? null : String(post.id),
   postIdType: typeof post?.id,
@@ -475,7 +473,11 @@ export const actions = {
     dropPost(postId);
     bus.emit('post-deleted', { id: postId });
     const path = storagePath(post.media_url || post.media?.url);
-    if (path.startsWith(`milkyway/${userId}/`)) sb.storage.from('portfolio').remove([path, `${path}.poster.jpg`]).catch(() => {});
+    if (path.startsWith(`milkyway/${userId}/`)) {
+      deleteMediaObjects([path, `${path}.poster.jpg`]).catch(error => {
+        console.warn('[feed] post media cleanup failed after deleting the post', error);
+      });
+    }
     return true;
   },
   commentAdded(postId) { updatePost(postId, current => ({ comments: current.comments + 1 })); },

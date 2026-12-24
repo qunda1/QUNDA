@@ -1,8 +1,9 @@
 // DM audio/video/image storage plus the authenticated one-view stream endpoint.
 import { config } from '../config.js';
-import { accessToken, api, auth, supabase } from '../core/net.js';
+import { accessToken, api, auth } from '../core/net.js';
 import { identifyMediaFile } from '../core/media-files.js';
 import { optimizeVideo } from '../core/media-optimizer.js';
+import { deleteMediaObjects, uploadMediaObject } from '../core/media-storage.js';
 
 const extension = name => String(name || '').split('.').pop()?.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10) || 'bin';
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
@@ -24,14 +25,13 @@ export async function uploadChatMedia(file, { id, viewOnce = false } = {}) {
   const path = viewOnce
     ? `${auth.userId}/${id}.${extension(info.extension || safeName)}`
     : `milkyway/${auth.userId}/dm/${id}-${safeName}`;
-  const client = await supabase();
-  const result = await client.storage.from(bucket).upload(path, uploadFile, {
-    contentType: info.type, cacheControl: viewOnce ? '0' : '3600', upsert: false,
+  const key = viewOnce ? `${bucket}/${path}` : path;
+  const result = await uploadMediaObject(uploadFile, {
+    key, scope: viewOnce ? 'private' : 'public', contentType: info.type,
   });
-  if (result.error) throw new Error(result.error.message || 'Media upload failed.');
-  const url = viewOnce ? '' : client.storage.from(bucket).getPublicUrl(path)?.data?.publicUrl;
+  const url = viewOnce ? '' : result.url;
   if (!viewOnce && !url) {
-    await client.storage.from(bucket).remove([path]).catch(error => console.warn('[dm-media] failed to remove unlinked upload', error));
+    await deleteMediaObjects([path]).catch(error => console.warn('[dm-media] failed to remove unlinked upload', error));
     throw new Error('Media storage did not return a URL.');
   }
   return { id, bucket, path, url: url || '', mediaType: info.type, messageType: info.kind };
@@ -39,9 +39,9 @@ export async function uploadChatMedia(file, { id, viewOnce = false } = {}) {
 
 export async function removeChatMedia(media) {
   if (!media?.bucket || !media?.path) return;
-  const client = await supabase();
-  const result = await client.storage.from(media.bucket).remove([media.path]);
-  if (result.error) throw new Error(result.error.message || 'Could not remove the uploaded media.');
+  const privateObject = media.bucket === 'mw-dm-ephemeral';
+  const key = privateObject ? `${media.bucket}/${media.path}` : media.path;
+  await deleteMediaObjects([key], { scope: privateObject ? 'private' : 'public' });
 }
 
 export async function uploadGroupWalkieMedia(group, file, id) {
@@ -54,27 +54,34 @@ export async function uploadGroupWalkieMedia(group, file, id) {
     throw new Error('Choose a supported audio recording.');
   }
   const path = `${group}/${auth.userId}/${id}`;
-  const client = await supabase();
-  const result = await client.storage.from('mw-group-walkie').upload(path, file, {
-    contentType: mediaType, cacheControl: '0', upsert: false,
+  await uploadMediaObject(file, {
+    key: `mw-group-walkie/${path}`, scope: 'private', contentType: mediaType,
   });
-  if (result.error) throw new Error(result.error.message || 'Walkie-Talkie upload failed.');
   return { path, mediaType };
 }
 
 export async function downloadGroupWalkieMedia(path) {
-  const client = await supabase();
-  const result = await client.storage.from('mw-group-walkie').download(path);
-  if (result.error) throw new Error(result.error.message || 'Could not load this group transmission.');
-  if (!result.data) throw new Error('The group transmission is unavailable.');
-  return result.data;
+  const [group, sender, id] = String(path || '').split('/');
+  if (!UUID.test(group || '') || !UUID.test(sender || '') || !UUID.test(id || '')) {
+    throw new Error('Invalid group transmission.');
+  }
+  const token = await accessToken();
+  if (!token) throw new Error('Sign in first.');
+  const query = new URLSearchParams({ action: 'group-walkie', group, sender, id });
+  const response = await fetch(`${config.api.media}?${query}`, {
+    headers: { apikey: config.supabase.anonKey, Authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (!response.ok) {
+    const data = await response.json().catch(() => null);
+    throw new Error(data?.error || 'Could not load this group transmission.');
+  }
+  return response.blob();
 }
 
 export async function removeGroupWalkieMedia(path) {
   if (!path) return;
-  const client = await supabase();
-  const result = await client.storage.from('mw-group-walkie').remove([path]);
-  if (result.error) throw new Error(result.error.message || 'Could not remove the unlinked transmission.');
+  await deleteMediaObjects([`mw-group-walkie/${path}`], { scope: 'private' });
 }
 
 export async function sendViewOnce(options) {

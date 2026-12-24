@@ -11,12 +11,20 @@
     "build:cloudflare": "node tools/build-cloudflare.mjs",
     "test": "node --test tools/core-architecture.test.mjs",
     "check:syntax": "node tools/check-syntax.mjs",
-    "android:assemble": "./gradlew assembleRelease",
+    "android:add": "cap add android",
+    "android:sync": "node tools/build-android-web.mjs && cap sync android && node tools/prepare-capacitor-android.mjs",
+    "android:assemble": "npm run android:sync && cd android/capacitor && gradlew.bat assembleRelease",
     "android:package": "node tools/publish-android-version.mjs",
     "release:check": "node tools/release-readiness.mjs"
   },
   "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/app": "^7.1.0",
+    "@capacitor/core": "^7.4.3",
     "@netlify/database": "^2.0.3",
     "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
   }
 }

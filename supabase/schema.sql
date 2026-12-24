@@ -18,7 +18,7 @@
 --   mw_wallets, news, posts, project_updates, site_media, visitor_events
 -- Views (1):
 --   follows
--- Functions/RPCs (106):
+-- Functions/RPCs (105):
 --   get_public_artist_profiles, mw_accept_follow_request, mw_account_status, mw_active_ads, mw_ad_event, mw_admin_appeals, mw_admin_delete_post, mw_admin_end_live
 --   mw_admin_resolve_appeal, mw_admin_restore, mw_admin_suspend, mw_admin_users, mw_claim_signup_phone, mw_cleanup_post_children, mw_create_auth_profile, mw_delete_post
 --   mw_dismiss_ad, mw_dm_call_notification_read, mw_dm_contact_allowed, mw_dm_ephemeral_media_allowed, mw_dm_group_mark_read, mw_dm_is_group_admin, mw_dm_is_group_member, mw_fcm_device_register
@@ -27,13 +27,13 @@
 --   mw_group_remove_member, mw_group_set_role, mw_group_unblock, mw_group_update, mw_group_update_settings, mw_guard_profile_privileges, mw_guard_profile_username, mw_is_admin
 --   mw_is_live_host, mw_live_announce, mw_live_notification_recipients, mw_live_room_allocate_guest_seat, mw_live_room_gift_status, mw_live_room_is_active, mw_live_room_like_status, mw_live_room_request
 --   mw_live_room_send_like, mw_live_room_send_message, mw_message_complete_once, mw_message_consume_once, mw_message_delete_for_everyone, mw_message_edit, mw_message_release_once, mw_message_send_once
---   mw_my_files, mw_notify_new_follower, mw_notify_post_followers, mw_owner_audiences, mw_post_audiences, mw_post_visible, mw_privacy_capabilities, mw_privacy_flags
---   mw_profile_posts_visible, mw_push_delivery_relay, mw_push_subscription_register, mw_repost, mw_room_cleanup_claim, mw_room_cleanup_complete, mw_room_cleanup_enqueue, mw_room_cleanup_retry
---   mw_set_post_audience, mw_set_preferences, mw_submit_appeal, mw_wallet_admin_settings, mw_wallet_admin_summary, mw_wallet_admin_topup, mw_wallet_admin_topups, mw_wallet_admin_withdrawal
---   mw_wallet_admin_withdrawals, mw_wallet_apply, mw_wallet_catalog, mw_wallet_clean_phone, mw_wallet_coins, mw_wallet_credit_google_play, mw_wallet_guard_ledger, mw_wallet_overview
---   mw_wallet_redeem_code, mw_wallet_request_topup, mw_wallet_request_withdrawal, mw_wallet_require_admin, mw_wallet_send_gift, mw_wallet_set_country, mw_wallet_uid, mw_watch_party_channel_access
---   q_public_group_is_admin, q_schema_touch_updated_at
--- Supabase Storage buckets: mw-dm-ephemeral, mw-documents, mw-group-walkie, portfolio.
+--   mw_notify_new_follower, mw_notify_post_followers, mw_owner_audiences, mw_post_audiences, mw_post_visible, mw_privacy_capabilities, mw_privacy_flags, mw_profile_posts_visible
+--   mw_push_delivery_relay, mw_push_subscription_register, mw_repost, mw_room_cleanup_claim, mw_room_cleanup_complete, mw_room_cleanup_enqueue, mw_room_cleanup_retry, mw_set_post_audience
+--   mw_set_preferences, mw_submit_appeal, mw_wallet_admin_settings, mw_wallet_admin_summary, mw_wallet_admin_topup, mw_wallet_admin_topups, mw_wallet_admin_withdrawal, mw_wallet_admin_withdrawals
+--   mw_wallet_apply, mw_wallet_catalog, mw_wallet_clean_phone, mw_wallet_coins, mw_wallet_credit_google_play, mw_wallet_guard_ledger, mw_wallet_overview, mw_wallet_redeem_code
+--   mw_wallet_request_topup, mw_wallet_request_withdrawal, mw_wallet_require_admin, mw_wallet_send_gift, mw_wallet_set_country, mw_wallet_uid, mw_watch_party_channel_access, q_public_group_is_admin
+--   q_schema_touch_updated_at
+-- Media: Cloudflare R2 bindings (R2_BUCKET, R2_PRIVATE_BUCKET); no Supabase Storage buckets.
 
 
 
@@ -1354,25 +1354,6 @@ create policy mw_live_history_archive_owner on public.mw_live_history_archive fo
   using (user_id = auth.uid()) with check (user_id = auth.uid());
 
 -- Files the signed-in user uploaded (profile photos and message attachments).
-create or replace function public.mw_my_files()
-returns jsonb language plpgsql stable security definer set search_path = public as $$
-declare me uuid := auth.uid(); result jsonb;
-begin
-  if me is null then raise exception 'Sign in first.' using errcode = '28000'; end if;
-  select coalesce(jsonb_agg(jsonb_build_object('key', o.name, 'name', regexp_replace(o.name, '^.*/', ''),
-    'purpose', case when o.name like 'milkyway-avatars/%' or o.name like 'avatars/%' then 'avatar' else 'message' end)
-    order by o.created_at desc), '[]'::jsonb)
-  into result
-  from (
-    select name, created_at from storage.objects
-    where bucket_id = 'portfolio' and owner_id = me::text
-      and (name like 'milkyway/' || me::text || '/%' or name like 'milkyway-avatars/' || me::text || '/%' or name like 'avatars/' || me::text || '/%')
-      and name not like '%/campaigns/%' and name not like '%.poster.jpg'
-    order by created_at desc limit 200
-  ) o;
-  return result;
-end $$;
-
 -- ---------------------------------------------------------------------------
 -- Grants
 -- ---------------------------------------------------------------------------
@@ -1390,8 +1371,6 @@ revoke all on function public.mw_admin_appeals(text) from public;
 revoke all on function public.mw_active_ads(text, text) from public;
 revoke all on function public.mw_ad_event(uuid, text) from public;
 revoke all on function public.mw_dismiss_ad(uuid) from public;
-revoke all on function public.mw_my_files() from public;
-
 grant execute on function public.mw_get_preferences() to authenticated;
 grant execute on function public.mw_set_preferences(jsonb) to authenticated;
 grant execute on function public.mw_privacy_flags(uuid[]) to anon, authenticated;
@@ -1406,8 +1385,6 @@ grant execute on function public.mw_admin_appeals(text) to authenticated;
 grant execute on function public.mw_active_ads(text, text) to anon, authenticated;
 grant execute on function public.mw_ad_event(uuid, text) to anon, authenticated;
 grant execute on function public.mw_dismiss_ad(uuid) to authenticated;
-grant execute on function public.mw_my_files() to authenticated;
-
 grant select, insert, update, delete on public.mw_user_preferences, public.mw_account_private, public.mw_story_views, public.mw_live_history_archive to authenticated;
 grant select on public.mw_suspensions, public.mw_suspension_appeals, public.mw_ad_dismissals to authenticated;
 grant select on public.mw_post_watermarks to anon;
@@ -1870,20 +1847,6 @@ drop policy if exists mw_post_files_delete on public.mw_post_files;
 create policy mw_post_files_delete on public.mw_post_files for delete to authenticated using (owner_id = auth.uid());
 grant select on public.mw_post_files to anon;
 grant select, insert, delete on public.mw_post_files to authenticated;
-
-insert into storage.buckets(id, name, public, file_size_limit)
-values ('mw-documents', 'mw-documents', false, 20971520)
-on conflict (id) do nothing;
-
-drop policy if exists mw_documents_insert on storage.objects;
-create policy mw_documents_insert on storage.objects for insert to authenticated
-  with check (bucket_id = 'mw-documents' and (storage.foldername(name))[1] = auth.uid()::text);
-drop policy if exists mw_documents_select on storage.objects;
-create policy mw_documents_select on storage.objects for select to anon, authenticated
-  using (bucket_id = 'mw-documents' and exists (select 1 from public.mw_post_files f where f.key = objects.name));
-drop policy if exists mw_documents_delete on storage.objects;
-create policy mw_documents_delete on storage.objects for delete to authenticated
-  using (bucket_id = 'mw-documents' and (storage.foldername(name))[1] = auth.uid()::text);
 
 -- ===============================================================================================================
 -- supabase/migrations/20261105_milkyway_api_wallet.sql
@@ -3496,28 +3459,6 @@ notify pgrst, 'reload schema';
 alter table public.mw_profiles
   add column if not exists cover_url text;
 
-insert into storage.buckets(id, name, public)
-values ('portfolio', 'portfolio', true)
-on conflict (id) do update set public = true;
-
-drop policy if exists mw_profile_cover_insert on storage.objects;
-create policy mw_profile_cover_insert on storage.objects for insert to authenticated
-  with check (
-    bucket_id = 'portfolio'
-    and (storage.foldername(name))[1] = 'milkyway'
-    and (storage.foldername(name))[2] = auth.uid()::text
-    and (storage.foldername(name))[3] = 'covers'
-  );
-
-drop policy if exists mw_profile_cover_delete on storage.objects;
-create policy mw_profile_cover_delete on storage.objects for delete to authenticated
-  using (
-    bucket_id = 'portfolio'
-    and (storage.foldername(name))[1] = 'milkyway'
-    and (storage.foldername(name))[2] = auth.uid()::text
-    and (storage.foldername(name))[3] = 'covers'
-  );
-
 -- ===============================================================================================================
 -- supabase/migrations/20261124_milkyway_username_privacy_onboarding.sql
 -- ===============================================================================================================
@@ -5082,29 +5023,7 @@ notify pgrst, 'reload schema';
 -- ===============================================================================================================
 -- supabase/migrations/20261206_milkyway_profile_avatar_storage.sql
 -- ===============================================================================================================
--- Profile photos use the public portfolio bucket but are isolated to the signed-in user's avatar folder.
-
-insert into storage.buckets(id, name, public)
-values ('portfolio', 'portfolio', true)
-on conflict (id) do update set public = true;
-
-drop policy if exists mw_profile_avatar_insert on storage.objects;
-create policy mw_profile_avatar_insert on storage.objects for insert to authenticated
-  with check (
-    bucket_id = 'portfolio'
-    and (storage.foldername(name))[1] = 'milkyway'
-    and (storage.foldername(name))[2] = auth.uid()::text
-    and (storage.foldername(name))[3] = 'avatars'
-  );
-
-drop policy if exists mw_profile_avatar_delete on storage.objects;
-create policy mw_profile_avatar_delete on storage.objects for delete to authenticated
-  using (
-    bucket_id = 'portfolio'
-    and (storage.foldername(name))[1] = 'milkyway'
-    and (storage.foldername(name))[2] = auth.uid()::text
-    and (storage.foldername(name))[3] = 'avatars'
-  );
+-- Profile media is served from R2 using configured media URLs.
 
 -- ===============================================================================================================
 -- supabase/migrations/20261207_milkyway_dm_group_management.sql
@@ -5549,17 +5468,6 @@ create table if not exists public.mw_dm_ephemeral_payloads (
 alter table public.mw_dm_ephemeral_payloads enable row level security;
 revoke all on public.mw_dm_ephemeral_payloads from public, anon, authenticated;
 
-insert into storage.buckets(id, name, public, file_size_limit, allowed_mime_types)
-values (
-  'mw-dm-ephemeral', 'mw-dm-ephemeral', false, 52428800,
-  array[
-    'image/jpeg','image/png','image/webp','image/gif','image/heic','image/heif',
-    'video/mp4','video/x-m4v','video/webm','video/quicktime','video/3gpp','video/3gpp2',
-    'audio/webm','audio/ogg','audio/mp4','audio/mpeg','audio/aac','audio/wav'
-  ]
-)
-on conflict (id) do update set public = false, file_size_limit = 52428800, allowed_mime_types = excluded.allowed_mime_types;
-
 create or replace function public.mw_dm_ephemeral_media_allowed(p_bucket text, p_path text)
 returns boolean language sql stable security definer set search_path = ''
 as $$
@@ -5582,25 +5490,6 @@ as $$
 $$;
 revoke all on function public.mw_dm_ephemeral_media_allowed(text, text) from public, anon;
 grant execute on function public.mw_dm_ephemeral_media_allowed(text, text) to authenticated;
-
-drop policy if exists mw_dm_ephemeral_upload on storage.objects;
-create policy mw_dm_ephemeral_upload on storage.objects for insert to authenticated
-  with check (
-    bucket_id = 'mw-dm-ephemeral'
-    and (storage.foldername(name))[1] = auth.uid()::text
-  );
-drop policy if exists mw_dm_ephemeral_read on storage.objects;
-create policy mw_dm_ephemeral_read on storage.objects for select to authenticated
-  using (
-    public.mw_dm_ephemeral_media_allowed(bucket_id, name)
-  );
-drop policy if exists mw_dm_ephemeral_delete on storage.objects;
-create policy mw_dm_ephemeral_delete on storage.objects for delete to authenticated
-  using (
-    bucket_id = 'mw-dm-ephemeral'
-    and (storage.foldername(name))[1] = auth.uid()::text
-    or public.mw_dm_ephemeral_media_allowed(bucket_id, name)
-  );
 
 drop policy if exists mw_messages_delete_sender on public.mw_messages;
 create policy mw_messages_delete_sender on public.mw_messages for delete to authenticated
@@ -5835,55 +5724,6 @@ create policy mw_watch_party_write on realtime.messages
 -- ===============================================================================================================
 -- supabase/migrations/20261210_milkyway_group_walkie.sql
 -- ===============================================================================================================
-insert into storage.buckets(id, name, public, file_size_limit, allowed_mime_types)
-values (
-  'mw-group-walkie', 'mw-group-walkie', false, 26214400,
-  array['audio/webm', 'audio/ogg', 'audio/mp4', 'audio/mpeg', 'audio/aac', 'audio/wav']
-)
-on conflict (id) do update set
-  name = excluded.name,
-  public = false,
-  file_size_limit = excluded.file_size_limit,
-  allowed_mime_types = excluded.allowed_mime_types;
-
-drop policy if exists mw_group_walkie_upload on storage.objects;
-create policy mw_group_walkie_upload on storage.objects for insert to authenticated
-  with check (
-    bucket_id = 'mw-group-walkie'
-    and array_length(storage.foldername(name), 1) = 2
-    and (storage.foldername(name))[2] = auth.uid()::text
-    and storage.filename(name) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-    and case
-      when (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-      then public.mw_dm_is_group_member(((storage.foldername(name))[1])::uuid, auth.uid())
-      else false
-    end
-  );
-
-drop policy if exists mw_group_walkie_read on storage.objects;
-create policy mw_group_walkie_read on storage.objects for select to authenticated
-  using (
-    bucket_id = 'mw-group-walkie'
-    and array_length(storage.foldername(name), 1) = 2
-    and (storage.foldername(name))[2] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-    and storage.filename(name) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-    and case
-      when (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-      then public.mw_dm_is_group_member(((storage.foldername(name))[1])::uuid, auth.uid())
-      else false
-    end
-  );
-
-drop policy if exists mw_group_walkie_delete on storage.objects;
-create policy mw_group_walkie_delete on storage.objects for delete to authenticated
-  using (
-    bucket_id = 'mw-group-walkie'
-    and array_length(storage.foldername(name), 1) = 2
-    and (storage.foldername(name))[1] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-    and (storage.foldername(name))[2] = auth.uid()::text
-    and storage.filename(name) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-  );
-
 -- ===============================================================================================================
 -- supabase/migrations/20261211_milkyway_group_approved_owner.sql
 -- ===============================================================================================================
@@ -6497,61 +6337,6 @@ for update
 to authenticated
 using (id::text = (select auth.uid())::text)
 with check (id::text = (select auth.uid())::text);
-
-insert into storage.buckets(id, name, public)
-values ('portfolio', 'portfolio', true)
-on conflict (id) do update set public = true;
-
-grant select, insert, update, delete on table storage.objects to authenticated;
-
-drop policy if exists mw_portfolio_owner_select on storage.objects;
-create policy mw_portfolio_owner_select
-on storage.objects
-for select
-to authenticated
-using (
-  bucket_id = 'portfolio'
-  and (storage.foldername(name))[1] = 'milkyway'
-  and (storage.foldername(name))[2] = auth.uid()::text
-);
-
-drop policy if exists mw_portfolio_owner_insert on storage.objects;
-create policy mw_portfolio_owner_insert
-on storage.objects
-for insert
-to authenticated
-with check (
-  bucket_id = 'portfolio'
-  and (storage.foldername(name))[1] = 'milkyway'
-  and (storage.foldername(name))[2] = auth.uid()::text
-);
-
-drop policy if exists mw_portfolio_owner_update on storage.objects;
-create policy mw_portfolio_owner_update
-on storage.objects
-for update
-to authenticated
-using (
-  bucket_id = 'portfolio'
-  and (storage.foldername(name))[1] = 'milkyway'
-  and (storage.foldername(name))[2] = auth.uid()::text
-)
-with check (
-  bucket_id = 'portfolio'
-  and (storage.foldername(name))[1] = 'milkyway'
-  and (storage.foldername(name))[2] = auth.uid()::text
-);
-
-drop policy if exists mw_portfolio_owner_delete on storage.objects;
-create policy mw_portfolio_owner_delete
-on storage.objects
-for delete
-to authenticated
-using (
-  bucket_id = 'portfolio'
-  and (storage.foldername(name))[1] = 'milkyway'
-  and (storage.foldername(name))[2] = auth.uid()::text
-);
 
 grant select, delete on table public.mw_posts to authenticated;
 alter table public.mw_posts enable row level security;
@@ -7804,26 +7589,6 @@ create trigger mw_claim_signup_phone
 -- ===============================================================================================================
 -- supabase/migrations/20261229_milkyway_post_video_storage_limit.sql
 -- ===============================================================================================================
-insert into storage.buckets(id, name, public, file_size_limit, allowed_mime_types)
-values (
-  'portfolio',
-  'portfolio',
-  true,
-  104857600,
-  array[
-    'image/jpeg','image/png','image/webp','image/gif','image/heic','image/heif','image/avif',
-    'video/mp4','video/x-m4v','video/webm','video/quicktime','video/3gpp','video/3gpp2',
-    'video/x-matroska','video/x-msvideo','video/mpeg','video/mp2t','video/x-flv',
-    'video/x-ms-wmv','video/x-ms-asf','video/ogg',
-    'audio/mpeg','audio/mp4','audio/aac','audio/wav','audio/ogg','audio/webm'
-  ]
-)
-on conflict (id) do update
-set
-  public = true,
-  file_size_limit = 104857600,
-  allowed_mime_types = excluded.allowed_mime_types;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -8440,33 +8205,6 @@ drop policy if exists mw_video_live_sessions_admin_all on public.mw_video_live_s
 create policy mw_video_live_sessions_admin_all on public.mw_video_live_sessions for all to authenticated
 using (public.mw_is_admin()) with check (public.mw_is_admin());
 
-drop policy if exists q_portfolio_admin_content_insert on storage.objects;
-create policy q_portfolio_admin_content_insert on storage.objects for insert to authenticated
-with check (
-  bucket_id = 'portfolio'
-  and public.mw_is_admin()
-  and (storage.foldername(name))[1] in ('uploads', 'news', 'leaders', 'arts', 'site-media', 'artists')
-);
-drop policy if exists q_portfolio_admin_content_update on storage.objects;
-create policy q_portfolio_admin_content_update on storage.objects for update to authenticated
-using (
-  bucket_id = 'portfolio'
-  and public.mw_is_admin()
-  and (storage.foldername(name))[1] in ('uploads', 'news', 'leaders', 'arts', 'site-media', 'artists')
-)
-with check (
-  bucket_id = 'portfolio'
-  and public.mw_is_admin()
-  and (storage.foldername(name))[1] in ('uploads', 'news', 'leaders', 'arts', 'site-media', 'artists')
-);
-drop policy if exists q_portfolio_admin_content_delete on storage.objects;
-create policy q_portfolio_admin_content_delete on storage.objects for delete to authenticated
-using (
-  bucket_id = 'portfolio'
-  and public.mw_is_admin()
-  and (storage.foldername(name))[1] in ('uploads', 'news', 'leaders', 'arts', 'site-media', 'artists', 'campaigns')
-);
-
 drop policy if exists groups_public_read on public.groups;
 create policy groups_public_read on public.groups for select to authenticated
 using (join_mode in ('open', 'request_approval') or created_by = (select auth.uid()));
@@ -8597,13 +8335,10 @@ revoke all on function public.get_public_artist_profiles(uuid) from public;
 grant execute on function public.get_public_artist_profiles(uuid) to anon, authenticated;
 
 -- Storage/media audit:
--- Current code still uses Supabase Storage buckets portfolio (public media/profile assets),
--- mw-documents, mw-group-walkie, and mw-dm-ephemeral (private/social and ephemeral media).
--- Their bucket and object policies are installed by the migration bundle above. R2 is not a SQL bucket:
--- a cutover needs public MEDIA_URL + R2_BUCKET runtime configuration and a Worker upload/read path;
--- keep R2_ACCESS_KEY_ID/R2_SECRET_ACCESS_KEY only in Cloudflare Worker secrets. Do not store credentials here.
--- Public job-request attachments currently target portfolio/job-requests; no anonymous bucket-write policy is granted.
--- Route those uploads through a validated Worker endpoint before enabling them for unauthenticated visitors.
+-- Media objects are stored in Cloudflare R2 through authenticated Worker endpoints, not Supabase Storage.
+-- Bind R2_BUCKET for public media and R2_PRIVATE_BUCKET for private media; set MEDIA_URL to the public custom domain.
+-- This clean bootstrap omits historical Supabase Storage bucket/policy statements from migrations.
+-- Never place R2 access keys or service-role credentials in this SQL or client configuration.
 -- artist_registrations and fcm_devices are in Netlify's separate database migrations, not Supabase tables.
 -- Deprecated 20261016_milkyway_fcm_event_relay.sql is intentionally omitted; the later push-delivery migration uses Vault.
 

@@ -2,6 +2,7 @@
 import { config } from '../config.js';
 import { api, auth, supabase } from '../core/net.js';
 import { t } from '../core/i18n.js';
+import { deleteMediaObjects, uploadMediaObject } from '../core/media-storage.js';
 import { identifyMediaFile } from '../core/media-files.js';
 import { resource } from '../core/sync.js';
 import { bus } from '../core/events.js';
@@ -50,31 +51,21 @@ export async function validateGroupAvatarFile(file) {
   return info;
 }
 
-async function removeUnlinkedGroupAvatar(client, path) {
-  try {
-    const { error } = await client.storage.from('portfolio').remove([path]);
-    if (error) console.error('[groups] failed to clean up an unlinked avatar upload', error);
-  } catch (error) {
+async function removeUnlinkedGroupAvatar(path) {
+  try { await deleteMediaObjects([path]); }
+  catch (error) {
     console.error('[groups] failed to clean up an unlinked avatar upload', error);
   }
 }
 
-async function uploadGroupAvatar(client, file) {
+async function uploadGroupAvatar(file) {
   if (!auth.userId) throw new Error('Sign in before uploading a group avatar.');
   const info = await validateGroupAvatarFile(file);
   const extension = GROUP_AVATAR_TYPES.get(info.type);
   const path = `milkyway/${auth.userId}/group-avatars/${crypto.randomUUID()}.${extension}`;
-  const bucket = client.storage.from('portfolio');
-  const { error } = await bucket.upload(path, file, {
-    contentType: info.type,
-    cacheControl: '3600',
-    upsert: false,
-  });
-  if (error) throw error;
-
-  const url = bucket.getPublicUrl(path)?.data?.publicUrl;
+  const { url } = await uploadMediaObject(file, { key: path, scope: 'public', contentType: info.type });
   if (!url) {
-    await removeUnlinkedGroupAvatar(client, path);
+    await removeUnlinkedGroupAvatar(path);
     throw new Error(t('photoUploadFailed'));
   }
   return { path, url };
@@ -203,7 +194,7 @@ export async function createGroup(options, requestOptions = {}) {
     : AbortSignal.timeout(timeout);
   let uploadedAvatar = null;
   try {
-    if (options.avatarFile) uploadedAvatar = await uploadGroupAvatar(client, options.avatarFile);
+    if (options.avatarFile) uploadedAvatar = await uploadGroupAvatar(options.avatarFile);
     const members = Array.isArray(options.members)
       ? [...new Set(options.members.filter(id => typeof id === 'string' && UUID.test(id)).map(id => id.toLowerCase()))]
       : [];
@@ -229,7 +220,7 @@ export async function createGroup(options, requestOptions = {}) {
       role: 'admin',
     } };
   } catch (error) {
-    if (uploadedAvatar) await removeUnlinkedGroupAvatar(client, uploadedAvatar.path);
+    if (uploadedAvatar) await removeUnlinkedGroupAvatar(uploadedAvatar.path);
     throw error;
   }
 }
@@ -239,7 +230,7 @@ export async function updateGroup(options) {
   let uploadedAvatar = null;
   if (options.avatarFile) {
     client = await supabase();
-    uploadedAvatar = await uploadGroupAvatar(client, options.avatarFile);
+    uploadedAvatar = await uploadGroupAvatar(options.avatarFile);
   }
   try {
     const { avatarFile, ...settings } = options;
@@ -248,7 +239,7 @@ export async function updateGroup(options) {
       body: { ...settings, ...(uploadedAvatar ? { avatarUrl: uploadedAvatar.url } : {}) },
     });
   } catch (error) {
-    if (uploadedAvatar && client) await removeUnlinkedGroupAvatar(client, uploadedAvatar.path);
+    if (uploadedAvatar && client) await removeUnlinkedGroupAvatar(uploadedAvatar.path);
     throw error;
   }
 }

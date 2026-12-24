@@ -13,6 +13,7 @@ import { actions, feed } from '../data/feed.js';
 import { Sheet } from './sheet.js';
 import { h, icon, avatar, count, toast } from './dom.js';
 import { setImage } from '../core/media.js';
+import { deleteMediaObjects, uploadMediaObject } from '../core/media-storage.js';
 import { PostViewer, postKind } from './post-viewer.js';
 import { calculateCropSourceRect } from './profile-crop-math.js';
 import { presence } from '../data/presence.js';
@@ -531,7 +532,7 @@ function normalizeProfilePost(row, ownerId = '', sb = null) {
   const media = row.media && typeof row.media === 'object' ? row.media : {};
   const normalizeMediaPath = value => {
     const path = profileText(value);
-    return sb ? portfolioMediaUrl(sb, { storage_path: path }) || path : path;
+    return sb ? portfolioMediaUrl({ storage_path: path }) : path;
   };
   const mediaItems = (Array.isArray(row.media_items) ? row.media_items.filter(item => typeof item === 'string')
     : Array.isArray(media.items) ? media.items.filter(item => typeof item === 'string') : []);
@@ -541,7 +542,7 @@ function normalizeProfilePost(row, ownerId = '', sb = null) {
   const normalizedPreviews = previews.map(normalizeMediaPath);
   const rowMediaUrl = profileText(row.media_url);
   const objectMediaUrl = profileText(media.url);
-  const mediaUrl = (sb ? portfolioMediaUrl(sb, { ...row, media_url: rowMediaUrl || objectMediaUrl || normalizedMediaItems[0] || '' }) : '')
+  const mediaUrl = (sb ? portfolioMediaUrl({ ...row, media_url: rowMediaUrl || objectMediaUrl || normalizedMediaItems[0] || '' }) : '')
     || rowMediaUrl || objectMediaUrl || normalizedMediaItems[0] || '';
   const mediaTypeValue = profileText(row.media_type) || profileText(media.type);
   const mediaType = mediaTypeValue
@@ -1310,13 +1311,9 @@ export class ProfileView {
       if (croppedFile.size > PROFILE_PHOTO_MAX_BYTES) throw new Error(t('photoTooLarge'));
       const folder = mode === 'cover' ? 'covers' : 'avatars';
       uploadedPath = `milkyway/${auth.userId}/${folder}/${crypto.randomUUID()}.${info.extension}`;
-      const { error: uploadError } = await sb.storage.from('portfolio').upload(uploadedPath, croppedFile, {
-        contentType: info.type,
-        cacheControl: '3600',
-        upsert: false,
+      const { url: publicUrl } = await uploadMediaObject(croppedFile, {
+        key: uploadedPath, scope: 'public', contentType: info.type,
       });
-      if (uploadError) throw uploadError;
-      const publicUrl = sb.storage.from('portfolio').getPublicUrl(uploadedPath)?.data?.publicUrl;
       if (!publicUrl) throw new Error(t('photoUploadFailed'));
       const url = cacheBustedProfileImage(publicUrl);
 
@@ -1363,11 +1360,8 @@ export class ProfileView {
       toast('✓');
     } catch (error) {
       if (uploadedPath) {
-        try {
-          const client = await supabase();
-          const { error: cleanupError } = await client.storage.from('portfolio').remove([uploadedPath]);
-          if (cleanupError) console.error('[profile] failed to clean up an unlinked photo upload', cleanupError);
-        } catch (cleanupError) {
+        try { await deleteMediaObjects([uploadedPath]); }
+        catch (cleanupError) {
           console.error('[profile] failed to clean up an unlinked photo upload', cleanupError);
         }
       }
@@ -2063,14 +2057,11 @@ export class ProfileView {
           if (selectedPhoto.size > PROFILE_PHOTO_MAX_BYTES) throw new Error(t('photoTooLarge'));
           const extension = photoInfo.extension;
           const uploadedPath = `milkyway/${auth.userId}/avatars/${crypto.randomUUID()}.${extension}`;
-          const { error: uploadError } = await sb.storage.from('portfolio').upload(uploadedPath, selectedPhoto, {
-            contentType: photoInfo.type,
-            cacheControl: '3600',
-            upsert: false,
+          const uploaded = await uploadMediaObject(selectedPhoto, {
+            key: uploadedPath, scope: 'public', contentType: photoInfo.type,
           });
-          if (uploadError) throw uploadError;
           uploadedPaths.push(uploadedPath);
-          const publicUrl = sb.storage.from('portfolio').getPublicUrl(uploadedPath)?.data?.publicUrl;
+          const publicUrl = uploaded.url;
           if (!publicUrl) throw new Error(t('photoUploadFailed'));
           avatarUrl = cacheBustedProfileImage(publicUrl);
         }
@@ -2081,14 +2072,11 @@ export class ProfileView {
           if (coverInfo.kind !== 'image') throw new Error(t('photoUnsupported'));
           if (selectedCover.size > PROFILE_PHOTO_MAX_BYTES) throw new Error(t('photoTooLarge'));
           const coverPath = `milkyway/${auth.userId}/covers/${crypto.randomUUID()}.${coverInfo.extension}`;
-          const { error: uploadError } = await sb.storage.from('portfolio').upload(coverPath, selectedCover, {
-            contentType: coverInfo.type,
-            cacheControl: '3600',
-            upsert: false,
+          const uploaded = await uploadMediaObject(selectedCover, {
+            key: coverPath, scope: 'public', contentType: coverInfo.type,
           });
-          if (uploadError) throw uploadError;
           uploadedPaths.push(coverPath);
-          const publicUrl = sb.storage.from('portfolio').getPublicUrl(coverPath)?.data?.publicUrl;
+          const publicUrl = uploaded.url;
           if (!publicUrl) throw new Error(t('photoUploadFailed'));
           coverUrl = cacheBustedProfileImage(publicUrl);
         }
@@ -2153,11 +2141,8 @@ export class ProfileView {
           error,
         });
         if (uploadedPaths.length) {
-          try {
-            const client = await supabase();
-            const { error: cleanupError } = await client.storage.from('portfolio').remove(uploadedPaths);
-            if (cleanupError) console.error('[profile] failed to clean up an unlinked photo upload', cleanupError);
-          } catch (cleanupError) {
+          try { await deleteMediaObjects(uploadedPaths); }
+          catch (cleanupError) {
             console.error('[profile] failed to clean up an unlinked photo upload', cleanupError);
           }
         }

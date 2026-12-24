@@ -1,0 +1,16 @@
+{
+  "appId": "com.masiyatunda.qunda",
+  "appName": "QUNDA",
+  "webDir": "android/capacitor-web",
+  "android": {
+    "path": "android/capacitor"
+  },
+  "server": {
+    "androidScheme": "https",
+    "hostname": "localhost",
+    "allowNavigation": [
+      "www.masiyatunda.com",
+      "masiyatunda.com"
+    ]
+  }
+}

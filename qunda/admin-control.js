@@ -190,12 +190,25 @@
       const file = event.target.files[0];if (!file) return;
       status.textContent = 'Inapakia faili… / Uploading…';
       try {
-        const owner = (await session()).user.id;
+        const current = await session();
+        const owner = current.user.id;
         const extension = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8) || 'bin';
         const path = `milkyway/${owner}/campaigns/${crypto.randomUUID()}.${extension}`;
-        const { error: uploadError } = await sb.storage.from('portfolio').upload(path, file, { contentType: file.type || undefined, cacheControl: '3600', upsert: false });
-        if (uploadError) throw new Error(uploadError.message || 'Upload failed.');
-        const result = await api('campaign-media', { method: 'POST', body: { url: sb.storage.from('portfolio').getPublicUrl(path).data.publicUrl, type: file.type.startsWith('video/') ? 'video' : 'image' } });
+        const uploadResponse = await fetch('/api/milkyway-media?action=upload', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${current.access_token}`,
+            apikey: sb.supabaseKey || '',
+            'Content-Type': file.type || 'application/octet-stream',
+            'X-Media-Key': path.split('/').map(encodeURIComponent).join('/'),
+            'X-Media-Scope': 'public',
+          },
+          body: file,
+          signal: AbortSignal.timeout(180000),
+        });
+        const uploaded = await uploadResponse.json().catch(() => null);
+        if (!uploadResponse.ok || !uploaded?.url) throw new Error(uploaded?.error || 'Upload failed.');
+        const result = await api('campaign-media', { method: 'POST', body: { url: uploaded.url, type: file.type.startsWith('video/') ? 'video' : 'image' } });
         form.elements.mediaUrl.value = result.mediaUrl;form.elements.mediaType.value = result.mediaType;
         status.textContent = 'Faili limepakiwa / File uploaded.';preview(result.mediaUrl, result.mediaType, el('mwaAdPreview'));
       } catch (error) { status.textContent = error.message;event.target.value = ''; }

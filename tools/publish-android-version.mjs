@@ -4,7 +4,7 @@ const versionPath = 'qunda/download/version.json';
 const metadata = JSON.parse(readFileSync(versionPath, 'utf8'));
 const versionCode = Number(process.env.ANDROID_RELEASE_VERSION_CODE);
 const versionName = process.env.ANDROID_RELEASE_VERSION_NAME;
-const releaseApk = 'app/build/outputs/apk/release/app-release.apk';
+const releaseApk = 'android/capacitor/app/build/outputs/apk/release/app-release.apk';
 
 if (!Number.isInteger(versionCode) || versionCode <= metadata.versionCode
   || typeof versionName !== 'string'
@@ -22,6 +22,6 @@ metadata.versionCode = versionCode;
 metadata.versionName = versionName;
 metadata.url = `/qunda/download/QUNDA-${versionCode}.apk`;
 metadata.apk = metadata.url;
-metadata.notes = 'Native QUNDA launcher that opens the canonical QUNDA web app.';
+metadata.notes = 'Capacitor QUNDA app with bundled web assets.';
 copyFileSync(releaseApk, 'qunda/download/QUNDA.apk');
 writeFileSync(versionPath, `${JSON.stringify(metadata, null, 2)}\n`);

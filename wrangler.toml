@@ -13,6 +13,9 @@ compatibility_flags = ["nodejs_compat"]
 # Without it (and without local release artifacts), the web build succeeds without publishing APK files.
 # Set VITE_SUPABASE_URL (and optionally VITE_SUPABASE_ANON_KEY) in the Pages build environment.
 # Without those overrides, the app uses the public Supabase defaults in qunda/app/config.js.
+# Set VITE_MEDIA_URL for the public R2 custom domain and optionally VITE_R2_BUCKET for legacy key normalization.
+# Bind the public R2 bucket as R2_BUCKET and a separate private bucket as R2_PRIVATE_BUCKET in Pages Settings.
+# Set MEDIA_URL as a Pages Function variable to the same public HTTPS custom-domain base URL.
 # Set credentials as Pages secrets, never as vars in this file:
 #   wrangler pages secret put LIVEKIT_API_KEY --project-name qunda-project
 #   wrangler pages secret put LIVEKIT_API_SECRET --project-name qunda-project

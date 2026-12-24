@@ -1,0 +1,27 @@
+[
+  {
+    "AllowedOrigins": [
+      "https://masiyatunda.com",
+      "https://www.masiyatunda.com"
+    ],
+    "AllowedMethods": [
+      "GET",
+      "HEAD"
+    ],
+    "AllowedHeaders": [
+      "Range",
+      "If-Range",
+      "Content-Type",
+      "Origin",
+      "Accept"
+    ],
+    "ExposeHeaders": [
+      "Accept-Ranges",
+      "Content-Range",
+      "Content-Length",
+      "ETag",
+      "Last-Modified"
+    ],
+    "MaxAgeSeconds": 86400
+  }
+]

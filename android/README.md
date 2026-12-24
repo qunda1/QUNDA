@@ -1,67 +1,65 @@
 # QUNDA Android app
 
-## Project layout
+QUNDA's Android wrapper uses Capacitor and Android Studio. The WebView loads the packaged files staged from `qunda/`; it does not open a browser tab or use a remote `server.url`. App/API requests use the production QUNDA API, while Supabase remains the Auth and Database provider. The application ID is `com.masiyatunda.qunda`, the label is `QUNDA`, Internet access is enabled, and cleartext HTTP traffic is disabled.
 
-The Android app is a native Android launcher in the root Gradle project (`app/`). It is not a Capacitor, TWA, or WebView app. The `android/` directory contains this guide; use the root `gradlew.bat` wrapper to build.
+## Generate and open the Android project
 
-The app label is `QUNDA` and the production application ID is `com.masiyatunda.qunda`. Its launcher screen opens `https://www.masiyatunda.com/qunda/` in the user's browser. The QUNDA web app reads its Supabase URL and publishable key from its web configuration; the Android APK contains no Supabase or signing secrets.
-
-The native manifest only requests Internet access. Launcher icons and the QUNDA splash artwork are in `app/src/main/res/`. Debug builds use the separate `com.masiyatunda.qunda.debug` application ID.
-
-## Build a debug APK
-
-Install JDK 21 and the Android SDK, and ensure `local.properties` points to the local SDK. Then run from the repository root:
+Install Node.js 22+, Android Studio, Android SDK Platform 35, and JDK 21. From the repository root, install the locked dependencies and generate the Capacitor platform once:
 
 ```powershell
-.\gradlew.bat clean assembleDebug
+npm.cmd ci
+npm.cmd run android:add
+npm.cmd run android:sync
 ```
 
-The debug APK is written to `app\build\outputs\apk\debug\app-debug.apk`.
+Open `android\capacitor` in Android Studio. Run `npm.cmd run android:sync` after changing web assets or Capacitor plugins. The sync script stages the QUNDA web bundle, syncs Capacitor, configures the app version and manifest, and copies the QUNDA launcher icons. Android platform source is tracked; Gradle caches, local SDK settings, and build outputs are ignored.
 
-## Build and publish a signed release APK
+The app's HTTPS App Link filter keeps `https://www.masiyatunda.com/qunda...` routes associated with QUNDA. `server.allowNavigation` keeps the canonical Masiyatunda site in the app WebView without an address bar. `.well-known/assetlinks.json` already uses package ID `com.masiyatunda.qunda`; its SHA-256 certificate fingerprint must match the signing certificate used for the APK.
 
-The release build uses a keystore kept outside the repository. Set these environment variables in the current user's local environment; never put their values in source files or commit keystore/property files:
+## Debug build
+
+With the Android SDK installed, build a local debug APK:
+
+```powershell
+npm.cmd run android:sync
+.\android\capacitor\gradlew.bat assembleDebug
+```
+
+Output: `android\capacitor\app\build\outputs\apk\debug\app-debug.apk`.
+
+## Signed release APK
+
+Keep the keystore outside the repository. For command-line signing, set these local environment variables (never add their values to source, Gradle files, or committed property files):
 
 - `ANDROID_RELEASE_KEYSTORE_PATH`
 - `ANDROID_RELEASE_STORE_PASSWORD`
 - `ANDROID_RELEASE_KEY_ALIAS`
 - `ANDROID_RELEASE_KEY_PASSWORD`
+- `ANDROID_RELEASE_VERSION_CODE` (must exceed the published `36`)
+- `ANDROID_RELEASE_VERSION_NAME`
 
-The Gradle build also accepts the legacy `KEYSTORE_FILE`, `STORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` names and a local, ignored `keystore.properties` file. A release build fails if signing credentials are missing; use `assembleDebug` when no release keystore is available.
-
-The currently published version code is `35`; the next release must use a higher code. Example for version `36.0.0`:
+Then run:
 
 ```powershell
-$env:QUNDA_VERSION_CODE = '36'
-$env:QUNDA_VERSION_NAME = '36.0.0'
-.\gradlew.bat clean assembleRelease
-if ($LASTEXITCODE -ne 0) { throw 'Signed release build failed.' }
-
-$env:ANDROID_RELEASE_VERSION_CODE = $env:QUNDA_VERSION_CODE
-$env:ANDROID_RELEASE_VERSION_NAME = $env:QUNDA_VERSION_NAME
-npm.cmd run android:package
-if ($LASTEXITCODE -ne 0) { throw 'Publishing the release APK locally failed.' }
+npm.cmd run android:sync
+.\android\capacitor\gradlew.bat assembleRelease
 ```
 
-The release APK is built at `app\build\outputs\apk\release\app-release.apk`. Packaging copies it to `qunda\download\QUNDA.apk`, updates `qunda\download\version.json`, and creates the versioned download during the Cloudflare Pages build. The canonical APK is intentionally allowed through `.gitignore`; keystores, signing properties, environment files, and build outputs remain ignored.
+Alternatively, open the project in Android Studio and choose **Build > Generate Signed Bundle / APK > APK**. Select the QUNDA release variant, use an existing keystore or create one outside the repository, and keep the passwords local. A debug APK can be used if signing credentials are not available.
 
-Run the Cloudflare Pages build to verify and stage the website download:
+Release output: `android\capacitor\app\build\outputs\apk\release\app-release.apk`. To publish a verified release into the website download path, set the two release version variables and run:
 
 ```powershell
+$env:ANDROID_RELEASE_VERSION_CODE = '37'
+$env:ANDROID_RELEASE_VERSION_NAME = '37.0.0'
+npm.cmd run android:package
 npm.cmd run build:cloudflare
 ```
 
-The Pages build rejects APKs larger than 25 MiB, checks the APK ZIP signature, and places the download at `dist\qunda\download\QUNDA.apk`. For this small native launcher, the expected APK should fit the Pages per-file limit. If a future APK exceeds that limit, host it on a public R2 custom domain and configure `APK_DOWNLOAD_URL` in the Cloudflare Pages build environment to its HTTPS `.apk` URL.
+The packaging step requires a version code greater than the current published version and copies the APK to `qunda\download\QUNDA.apk`, updating `qunda\download\version.json`. Cloudflare Pages publishes the direct download at `/qunda/download/QUNDA.apk`; its build rejects files over the 25 MiB per-file limit. If a future APK exceeds that limit, host it on a public R2 custom domain and configure the build variable `APK_DOWNLOAD_URL` to the HTTPS APK URL.
 
-The website's home download button links to `/qunda-apk.html`. When the verified APK is present during the Pages build, the build publishes the direct `/qunda/download/QUNDA.apk` link and release version details. Push the updated source and APK, then redeploy Cloudflare Pages.
+After signing, update the fingerprint in `.well-known/assetlinks.json` if the signing certificate differs from the currently configured fingerprint. Publish the file at `https://www.masiyatunda.com/.well-known/assetlinks.json`, then verify Android App Links. Before testing, remove any old QUNDA browser/PWA shortcut and install the new APK so an existing browser shortcut does not mask app-link behavior.
 
-## GitHub Actions release
+## GitHub Actions
 
-The `Build and publish QUNDA APK` workflow can also create a signed GitHub Release. Configure these GitHub Actions repository secrets before running it:
-
-- `QUNDA_KEYSTORE_BASE64`
-- `QUNDA_STORE_PASSWORD`
-- `QUNDA_KEY_ALIAS`
-- `QUNDA_KEY_PASSWORD`
-
-Supply a version code greater than the currently published code and a corresponding version name. The workflow publishes `QUNDA.apk` and `version.json` as release assets. Configure Cloudflare Pages with `APK_DOWNLOAD_URL` pointing to the public release asset if the APK should be fetched during its build instead of committed at `qunda/download/QUNDA.apk`.
+The existing Android release workflow still targets the legacy root Gradle launcher. Build Capacitor releases locally with the steps above until that workflow is migrated. The repository ignores `*.jks`, `*.keystore`, signing properties, `.env` files, local SDK configuration, and generated build output.

@@ -6,8 +6,6 @@ const MESSAGE_TYPES = new Set(['text', 'image', 'video', 'audio', 'voice_note', 
 
 class HttpError extends Error { constructor(status, message) { super(message); this.status = status; } }
 
-const storagePath = value => String(value || '').split('/').map(encodeURIComponent).join('/');
-
 export default async function handler(req, res) {
   const auth = req.headers.authorization || '';
   if (!auth.startsWith('Bearer ')) return res.status(401).json({ error: 'Sign in first' });
@@ -102,26 +100,26 @@ export default async function handler(req, res) {
         await rpc('mw_message_release_once', args);
         throw new HttpError(503, 'Private media reference is invalid.');
       }
-      const objectUrl = `${SUPABASE}/storage/v1/object/${encodeURIComponent(payload.bucket)}/${storagePath(payload.object_path)}`;
-      let mediaResponse;
+      const objectKey = `mw-dm-ephemeral/${payload.object_path}`;
+      const privateBucket = req.env?.R2_PRIVATE_BUCKET;
+      if (!privateBucket || typeof privateBucket.get !== 'function' || typeof privateBucket.delete !== 'function') {
+        await rpc('mw_message_release_once', args);
+        throw new HttpError(503, 'Private R2 media storage is not configured.');
+      }
+      let mediaObject;
       try {
-        mediaResponse = await fetch(objectUrl, { headers: { Authorization: auth, apikey: key }, signal: AbortSignal.timeout(45000) });
+        mediaObject = await privateBucket.get(objectKey);
       } catch {
         await rpc('mw_message_release_once', args);
         throw new HttpError(503, 'Could not load the one-view media. You can try again.');
       }
-      if (!mediaResponse.ok) {
+      if (!mediaObject) {
         await rpc('mw_message_release_once', args);
-        throw new HttpError(mediaResponse.status === 404 ? 404 : 503, mediaResponse.status === 404 ? 'One-view media is no longer available.' : 'Could not load the one-view media. You can try again.');
+        throw new HttpError(404, 'One-view media is no longer available.');
       }
-      const mediaBytes = new Uint8Array(await mediaResponse.arrayBuffer());
-      const removeResponse = await fetch(`${SUPABASE}/storage/v1/object/${encodeURIComponent(payload.bucket)}`, {
-        method: 'DELETE',
-        headers: { Authorization: auth, apikey: key, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prefixes: [payload.object_path] }),
-        signal: AbortSignal.timeout(20000),
-      });
-      if (!removeResponse.ok) {
+      const mediaBytes = new Uint8Array(await mediaObject.arrayBuffer());
+      try { await privateBucket.delete(objectKey); }
+      catch {
         await rpc('mw_message_release_once', args);
         throw new HttpError(503, 'Could not securely delete the viewed media. Please try again.');
       }
