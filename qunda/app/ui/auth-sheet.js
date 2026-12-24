@@ -9,6 +9,7 @@ import { displayNameFromEmail, registrationIdentity, uniqueUsername } from '../d
 import { ensureUserProfile } from '../data/profiles.js';
 import { EmailActionSheet } from './email-action-sheet.js';
 import { ForgotPasswordSheet } from './forgot-password-sheet.js';
+import { PhoneOtpSheet } from './phone-otp-sheet.js';
 import { clearPendingEmailOtp, savePendingEmailOtp, updatePendingEmailOtp } from '../core/pending-email-otp.js';
 
 let nextAuthNoticeId = 0;
@@ -167,6 +168,7 @@ export class AuthSheet {
     const authDivider = h('div', { class: 'auth-divider', 'aria-hidden': 'true' }, h('span'), h('b', {}, t('or')), h('span'));
     const emailActionSheet = new EmailActionSheet();
     const forgotPasswordSheet = new ForgotPasswordSheet();
+    const phoneOtpSheet = new PhoneOtpSheet();
     const authNoticeSheet = new AuthNoticeSheet();
     const showAuthNotice = (notice, onAccept, acceptLabel = 'authTryAgain') => {
       message.textContent = '';
@@ -259,6 +261,10 @@ export class AuthSheet {
         }
       },
     }, h('span', { class: 'auth-google-mark', 'aria-hidden': 'true' }, 'G'), t('continueWithGoogle'));
+    const phoneOtp = h('button', {
+      class: 'link center auth-phone-otp', type: 'button',
+      onclick: () => phoneOtpSheet.open(),
+    }, t('phoneOtpContinue'));
     bus.on('auth', () => {
       if (!auth.signedIn()) return;
       google.disabled = false;
@@ -326,6 +332,7 @@ export class AuthSheet {
       magicLink.hidden = mode === 'signup';
       magicLink.disabled = mode === 'signup';
       google.hidden = stepTwo;
+      phoneOtp.hidden = creating;
       authDivider.hidden = stepTwo;
       policyLink.hidden = stepTwo;
       submit.textContent = mode === 'signup'
@@ -586,6 +593,7 @@ export class AuthSheet {
     message,
     authDivider,
     google,
+    phoneOtp,
     policyLink);
     this.sheet.panel.append(close);
     const languageSheet = new Sheet({ title: t('language'), className: 'language-sheet' });

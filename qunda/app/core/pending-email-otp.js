@@ -65,6 +65,9 @@ export function clearPendingEmailOtp() {
 export function emailOtpRequired(user) {
   const pending = getPendingEmailOtp();
   if (!pending) return false;
+  if (user?.phone_confirmed_at || user?.email_confirmed_at || user?.confirmed_at) return false;
+  const provider = String(user?.app_metadata?.provider || user?.identities?.[0]?.provider || '').toLowerCase();
+  if (provider && provider !== 'email') return false;
   const email = normalizeAuthEmail(user?.email);
-  return !email || email === pending.email;
+  return Boolean(email && email === pending.email);
 }
