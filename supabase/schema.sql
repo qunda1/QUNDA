@@ -92,6 +92,28 @@ create table if not exists public.mw_posts (
   updated_at timestamptz not null default now()
 );
 
+create table if not exists public.mw_echoes (
+  id uuid primary key default gen_random_uuid(),
+  post_id uuid not null references public.mw_posts(id) on delete cascade,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  author_name text not null default 'MilkyWay',
+  body text not null default '',
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.mw_signals (
+  post_id uuid not null references public.mw_posts(id) on delete cascade,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  kind text not null default 'light',
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.mw_saves (
+  post_id uuid not null references public.mw_posts(id) on delete cascade,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
 create table if not exists public.mw_follows (
   follower_id uuid not null references auth.users(id) on delete cascade,
   following_id uuid not null references auth.users(id) on delete cascade,

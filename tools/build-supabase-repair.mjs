@@ -1,5 +1,5 @@
-// Builds supabase/milkyway-schema-repair.sql: ONE idempotent script that brings an older (drifted) Supabase database up
-// to the layout the API expects, then (re)creates every function from supabase/migrations.
+// Builds an idempotent repair script for older databases and a clean-project bootstrap from the
+// code-audited baseline plus migrations.
 //
 // Why it is needed: the live project still has an older table layout (for example mw_message_hides.owner_id instead
 // of user_id, mw_dm_calls without callee_id/offer/answer/ended_at, no wallet tables), and the files in
@@ -14,7 +14,7 @@
 //   4. runs all migrations in order (their own begin/commit removed),
 //   5. locks direct messages away from the anonymous role and reloads the PostgREST schema cache.
 //
-// Usage: node tools/build-supabase-repair.mjs   → paste the generated repair or bootstrap SQL into Supabase.
+// Usage: node tools/build-supabase-repair.mjs   → generates the repair, clean bootstrap, and schema SQL files.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -79,6 +79,28 @@ create table if not exists public.mw_posts (
   scheduled_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
+);
+
+create table if not exists public.mw_echoes (
+  id uuid primary key default gen_random_uuid(),
+  post_id uuid not null references public.mw_posts(id) on delete cascade,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  author_name text not null default 'MilkyWay',
+  body text not null default '',
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.mw_signals (
+  post_id uuid not null references public.mw_posts(id) on delete cascade,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  kind text not null default 'light',
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.mw_saves (
+  post_id uuid not null references public.mw_posts(id) on delete cascade,
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now()
 );
 
 create table if not exists public.mw_follows (
@@ -888,7 +910,6 @@ const bootstrapTarget = join(root, 'supabase', 'milkyway-new-project-bootstrap.s
 const schemaTarget = join(root, 'supabase', 'schema.sql');
 const sql = out.join('\n');
 writeFileSync(target, sql);
-writeFileSync(bootstrapTarget, sql);
 const schemaFunctions = new Set([
   ...[...BASE_SCHEMA.matchAll(/create or replace function public\.(\w+)/gi)].map(match => match[1]),
   ...[...CODE_AUDIT_TAIL.matchAll(/create or replace function public\.(\w+)/gi)].map(match => match[1]),
@@ -943,5 +964,6 @@ const schema = generatedSchema
   .replace(/drop\s+policy\s+if\s+exists\s+[^;]*?\bon\s+storage\.objects\s*;\s*/gi, '')
   .replace(/create\s+policy\s+[^;]*?\bon\s+storage\.objects\b[\s\S]*?;\s*/gi, '')
   .replace(/(?:grant|revoke)\s+[^;]*?\bon\s+table\s+storage\.objects\b[^;]*;\s*/gi, '');
+writeFileSync(bootstrapTarget, schema);
 writeFileSync(schemaTarget, schema);
 console.log(`Wrote ${target}, ${bootstrapTarget}, and ${schemaTarget} (${tables.size} migration tables, ${files.length} migrations).`);
