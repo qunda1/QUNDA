@@ -1,0 +1,114 @@
+.feed-status[data-state="offline"] .empty-card {
+  background-image:
+    linear-gradient(rgba(5, 6, 26, .78), rgba(5, 6, 26, .88)),
+    url("../../img/47264.webp");
+  background-position: center, center;
+  background-repeat: no-repeat;
+  background-size: cover, cover;
+}
+
+.feed-status[data-state="loading"] .skeleton-slide {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(rgba(5, 6, 26, .28), rgba(5, 6, 26, .42));
+}
+
+.feed-status[data-state="loading"] .skeleton-slide::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../../img/47263.webp") center / 100% 100% no-repeat;
+  -webkit-mask-image: radial-gradient(ellipse 32% 14.5% at 50% 26%, #000 0 96%, transparent 97% 100%, #000 101%);
+  mask-image: radial-gradient(ellipse 32% 14.5% at 50% 26%, #000 0 96%, transparent 97% 100%, #000 101%);
+  pointer-events: none;
+}
+
+.feed-status[data-state="loading"] .skeleton-slide::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../../img/47263.webp") center / 100% 100% no-repeat;
+  -webkit-mask-image: radial-gradient(ellipse 32% 14.5% at 50% 26%, transparent 0 96%, #000 97% 100%, transparent 101%);
+  mask-image: radial-gradient(ellipse 32% 14.5% at 50% 26%, transparent 0 96%, #000 97% 100%, transparent 101%);
+  transform-origin: 50% 26%;
+  pointer-events: none;
+  animation: qunda-orbit 1.7s linear infinite;
+}
+
+.feed-status[data-state="loading"] .skeleton-slide > i,
+.feed-status[data-state="loading"] .skeleton-slide > b,
+.feed-status[data-state="loading"] .skeleton-slide > span {
+  display: none;
+}
+
+.feed-status[data-state="loading"] .loading-label {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #fff;
+  font-weight: 800;
+  text-shadow: 0 2px 12px #000;
+}
+
+.feed-status[data-state="empty"] .empty-card {
+  position: relative;
+  display: flex;
+  min-height: min(72svh, 680px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  text-align: center;
+  background-image:
+    linear-gradient(rgba(5, 6, 26, .74), rgba(5, 6, 26, .88)),
+    url("../../img/47262.webp");
+  background-position: center, center;
+  background-repeat: no-repeat;
+  background-size: cover, cover;
+}
+
+.feed-status[data-state="empty"] .empty-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 48%;
+  background: url("../../img/47261.webp") center top / 100% 210% no-repeat;
+  opacity: .48;
+  pointer-events: none;
+}
+
+.feed-status[data-state="empty"] .empty-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.feed-status[data-state="empty"] .empty-brand {
+  display: block;
+  margin-top: 1rem;
+  color: #f3cb58;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+
+.sheet-layer,
+.pv-layer,
+.modal,
+.install-guide-sheet {
+  background-image:
+    linear-gradient(rgba(5, 6, 26, .88), rgba(5, 6, 26, .88)),
+    url("../../img/47262.webp");
+  background-position: center, center;
+  background-repeat: no-repeat;
+  background-size: cover, min(76vw, 540px) auto;
+}
+
+@keyframes qunda-orbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feed-status[data-state="loading"] .skeleton-slide::after { animation-duration: 12s; }
+}

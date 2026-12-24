@@ -487,6 +487,7 @@ export class FeedView {
     clearTimeout(this.initialLoadTimer);
     this.initialLoadTimer = null;
     this.statusKind = kind;
+    this.status.dataset.state = kind || 'ready';
     this.status.hidden = this.statusSuppressed || !kind;
     if (!kind) return;
     if (kind === 'feedLoadFailed' && (hasFeedPosts(this.source?.source?.value)
@@ -503,7 +504,7 @@ export class FeedView {
           this.#setStatus('feedLoadFailed');
         }
       }, 8000);
-      this.status.replaceChildren(h('div', { class: 'skeleton-slide', 'aria-busy': 'true', 'aria-label': t('loading') }, h('i'), h('b'), h('span')));
+      this.status.replaceChildren(h('div', { class: 'skeleton-slide', 'aria-busy': 'true', 'aria-label': t('loading') }, h('i'), h('b'), h('span'), h('strong', { class: 'loading-label' }, t('loading'))));
       return;
     }
     const retryable = kind === 'offline' || kind === 'feedLoadFailed';
@@ -512,7 +513,9 @@ export class FeedView {
       : '';
     this.status.replaceChildren(h('div', { class: 'empty-card' },
       h('p', {}, message || (kind === 'offline' ? t('offline') : t(kind))),
-      retryable ? h('button', { class: 'pill-btn', type: 'button', onclick: () => { this.#setStatus('loading'); this.reload(); } }, t('retry')) : null));
+      retryable ? h('button', { class: 'pill-btn', type: 'button', onclick: () => { this.#setStatus('loading'); this.reload(); } }, t('retry'))
+        : kind === 'empty' ? h('button', { class: 'pill-btn hot', type: 'button', 'data-nav': 'create' }, t('create')) : null,
+      kind === 'empty' ? h('small', { class: 'empty-brand' }, 'QUNDA — FREEDOM. TRUTH. ONE VOICE.') : null));
   }
 
   // ---- Slides ----------------------------------------------------------------------------------------------

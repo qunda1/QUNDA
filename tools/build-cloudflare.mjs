@@ -177,9 +177,14 @@ const qundaAppAssets = [
   'qunda/splash.css',
   'qunda/splash.js',
   'qunda/app/app.css',
+  'qunda/app/brand-scenes.css',
   'qunda/app/main.js',
   'qunda/app/core/video-watermark.js',
   'qunda/assets/qunda_watermark.png',
+  'img/47261.webp',
+  'img/47262.webp',
+  'img/47263.webp',
+  'img/47264.webp',
   'qunda/brand/qunda-icon.webp',
   'qunda/brand/qunda-lockup.webp',
 ];
@@ -189,7 +194,7 @@ for (const file of qundaAppAssets) {
   }
 }
 const qundaHtml = readFileSync(join(out, 'qunda', 'index.html'), 'utf8');
-for (const asset of ['splash.css', 'splash.js', 'app/app.css', 'app/main.js', 'manifest.json']) {
+for (const asset of ['splash.css', 'splash.js', 'app/app.css', 'app/brand-scenes.css', 'app/main.js', 'manifest.json']) {
   if (!qundaHtml.includes(asset)) throw new Error(`QUNDA app shell does not reference its expected asset: ${asset}`);
 }
 
@@ -197,7 +202,7 @@ const appVersion = { buildId, updatedAt: new Date().toISOString() };
 writeFileSync(join(out, 'qunda', 'app', 'app-version.json'), `${JSON.stringify(appVersion, null, 2)}\n`);
 const workerPath = join(out, 'qunda', 'sw.js');
 const workerSource = readFileSync(workerPath, 'utf8');
-if (!workerSource.includes("const CACHE='qunda-v276-r2-video-watermark';")) {
+if (!workerSource.includes("const CACHE='qunda-v277-r2-brand-scenes';")) {
   throw new Error('The QUNDA service worker cache version must be explicitly updated when the app shell changes.');
 }
 

@@ -1,11 +1,11 @@
-// Shared caching for the site and MilkyWay service workers (loaded with importScripts).
+// Shared caching for the site and QUNDA service workers (loaded with importScripts).
 // Pages are served from the saved shell and refreshed quietly; scripts and styles prefer the network with an offline fallback.
 // The app entry and Messages modules prefer a fresh response but fall back to their saved copy offline.
 // Viewed pictures stay in Cache Storage for offline use, including cross-origin opaque responses.
 // When a page arrives from the network with new content (a new deploy), its scripts and styles are fetched
 // fresh for a short window so a new page never runs with old code.
 // Never cached here: non-GET requests, signed-in API calls, functions, uploads, video ranges and app downloads.
-// (Saved feed videos are played from the device by the MilkyWay worker; the feed itself lives in IndexedDB.)
+// (Saved feed videos are played from the device by the QUNDA worker; the feed itself lives in IndexedDB.)
 (() => {
   const PAGE_TIMEOUT = 3500;
   const ASSET_TIMEOUT = 2500;

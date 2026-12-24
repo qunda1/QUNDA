@@ -25,6 +25,7 @@
 <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="splash.css?v=4">
 <link rel="stylesheet" href="app/app.css?v=45">
+<link rel="stylesheet" href="app/brand-scenes.css?v=1">
 <link rel="modulepreload" href="app/main.js">
 <link rel="modulepreload" href="app/config.js">
 <link rel="modulepreload" href="app/core/store.js">
@@ -40,11 +41,11 @@
 <script src="install-prompt.js" defer></script>
 </head>
 <body>
-<section id="mwStartupFallback" class="mw-startup-fallback" role="alert" hidden>
+<section id="qundaStartupFallback" class="qunda-startup-fallback" role="alert" hidden>
   <img src="brand/qunda-icon.webp" width="72" height="72" alt="">
   <h1>QUNDA</h1>
-  <p>The app could not finish starting. Check your connection and try again.</p>
-  <button id="mwStartupRetry" type="button">Retry</button>
+  <p data-i18n="offline">No internet connection.</p>
+  <button id="qundaStartupRetry" type="button" data-i18n="retry">Retry</button>
 </section>
 <script type="module" src="splash.js?v=4"></script>
 
@@ -86,7 +87,7 @@
   </button>
 </header>
 
-<div id="netBanner" class="net-banner" role="status" hidden><span id="netBannerMessage" class="net-banner-message" data-i18n="slowOffline">Slow or no internet connection — showing saved data / retrying...</span><button id="netBannerRetry" type="button" data-i18n="networkRetry">Try again</button></div>
+<div id="netBanner" class="net-banner" role="status" hidden><span id="netBannerMessage" class="net-banner-message" data-i18n="offline">No internet connection.</span><button id="netBannerRetry" type="button" data-i18n="networkRetry">Try again</button></div>
 
 <main id="feedView" class="view feed-view">
   <div class="sound-hint" data-i18n="tapForSound" aria-hidden="true">Tap for sound</div>
