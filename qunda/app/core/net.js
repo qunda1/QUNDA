@@ -57,7 +57,7 @@ const projectRef = new URL(config.supabase.url).hostname.split('.')[0];
 const SESSION_KEY = `sb-${projectRef}-auth-token`;
 const PASSWORD_RECOVERY_PENDING_KEY = 'mw_password_recovery_pending';
 const PASSWORD_RECOVERY_PENDING_TTL = 24 * 60 * 60 * 1000;
-const NATIVE_OAUTH_CALLBACK = 'com.masiyatunda.milkyway://auth/callback';
+const NATIVE_OAUTH_CALLBACK = 'com.masiyatunda.qunda://auth/callback';
 let passwordRecoveryNotified = false;
 const receivedNativeOAuthCallbacks = new Set();
 
@@ -132,9 +132,10 @@ function isPasswordRecoveryAppLink(address) {
     || address.searchParams.has('error_description')
     || hash.has('error')
     || hash.has('error_description');
+  const isRecoveryRoute = ['/qunda/', '/qunda', '/milkyway/', '/milkyway'].includes(address.pathname);
   return address.protocol === 'https:'
     && address.hostname === 'www.masiyatunda.com'
-    && (address.pathname === '/milkyway/' || address.pathname === '/milkyway')
+    && isRecoveryRoute
     && isRecoveryCallback
     && hasCallbackData;
 }
@@ -143,7 +144,7 @@ async function completeNativeOAuthCallback(value) {
   let address;
   try { address = new URL(String(value || '')); }
   catch { throw new Error('The Android sign-in callback URL is invalid.'); }
-  const isCustomSchemeCallback = address.protocol === 'com.masiyatunda.milkyway:'
+  const isCustomSchemeCallback = address.protocol === 'com.masiyatunda.qunda:'
     && address.host === 'auth' && address.pathname === '/callback';
   const isRecoveryAppLink = isPasswordRecoveryAppLink(address);
   if (!isCustomSchemeCallback && !isRecoveryAppLink) {
@@ -194,7 +195,7 @@ function receiveNativeOAuthCallback(value) {
   let address;
   try { address = new URL(callbackUrl); }
   catch { return false; }
-  const isCustomSchemeCallback = address.protocol === 'com.masiyatunda.milkyway:'
+  const isCustomSchemeCallback = address.protocol === 'com.masiyatunda.qunda:'
     && address.host === 'auth' && address.pathname === '/callback';
   if (!isCustomSchemeCallback && !isPasswordRecoveryAppLink(address)) return false;
   if (receivedNativeOAuthCallbacks.has(callbackUrl)) return true;
@@ -374,19 +375,19 @@ export function supabase() {
 }
 
 export function passwordRecoveryRedirectTo() {
-  return new URL('/milkyway/?flow=recovery', 'https://www.masiyatunda.com').href;
+  return new URL('/qunda/?flow=recovery', 'https://www.masiyatunda.com').href;
 }
 
 export function authCallbackRedirectTo() {
   return nativeOAuthBridge()
     ? NATIVE_OAUTH_CALLBACK
-    : new URL('/milkyway/', location.origin).href;
+    : new URL('/qunda/', location.origin).href;
 }
 
 export async function beginGoogleOAuth() {
   const sb = await supabase();
   const bridge = nativeOAuthBridge();
-  const redirectTo = bridge ? NATIVE_OAUTH_CALLBACK : new URL('/milkyway/', location.origin).href;
+  const redirectTo = authCallbackRedirectTo();
   console.info('[auth] Google OAuth starting', {
     platform: bridge ? 'android' : 'web',
     redirectTo,

@@ -33,7 +33,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="com.masiyatunda.milkyway" android:host="auth" android:path="/callback" />
+                <data android:scheme="com.masiyatunda.qunda" android:host="auth" android:path="/callback" />
             </intent-filter>
 
         </activity>
