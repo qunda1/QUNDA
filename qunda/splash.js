@@ -1,20 +1,20 @@
-// Keep the branded launch screen until the app shell initializes; show a retry screen if startup fails.
+// Keep the feed visible during startup; show a retry screen only if boot fails.
 (() => {
   const splash = document.getElementById('mwSplash');
   const fallback = document.getElementById('mwStartupFallback');
-  if (!splash || !fallback) return;
+  if (!fallback) return;
   let finished = false;
   const ready = () => {
     if (finished) return;
     finished = true;
-    splash.remove();
+    splash?.remove();
     fallback.hidden = true;
     window.dispatchEvent(new Event('mw-splash-hidden'));
   };
   const fail = () => {
     if (finished) return;
     finished = true;
-    splash.remove();
+    splash?.remove();
     fallback.hidden = false;
     window.dispatchEvent(new Event('mw-splash-failed'));
   };

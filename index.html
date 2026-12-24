@@ -14,15 +14,15 @@
 <meta property="og:site_name" content="Masiyatunda Co. Ltd">
 <meta property="og:title" content="Masiyatunda Co. Ltd — Global Technology &amp; Security Solutions">
 <meta property="og:description" content="Technology, security, energy, mining, and logistics solutions from Masiyatunda Co. Ltd.">
-<meta property="og:image" content="https://www.masiyatunda.com/img/qunda-icon.webp">
+<meta property="og:image" content="https://www.masiyatunda.com/img/masiyatunda-logo-192.webp">
 <meta property="og:image:alt" content="Masiyatunda Co. Ltd">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Masiyatunda Co. Ltd — Global Technology &amp; Security Solutions">
 <meta name="twitter:description" content="Technology, security, energy, mining, and logistics solutions from Masiyatunda Co. Ltd.">
-<meta name="twitter:image" content="https://www.masiyatunda.com/img/qunda-icon.webp">
-<link rel="icon" type="image/webp" href="/img/qunda-icon.webp" sizes="192x192">
-<link rel="shortcut icon" type="image/webp" href="/img/qunda-icon.webp">
-<link rel="apple-touch-icon" href="/img/qunda-icon.webp" sizes="192x192">
+<meta name="twitter:image" content="https://www.masiyatunda.com/img/masiyatunda-logo-192.webp">
+<link rel="icon" type="image/webp" href="/img/masiyatunda-logo-192.webp" sizes="192x192">
+<link rel="shortcut icon" type="image/webp" href="/img/masiyatunda-logo-192.webp">
+<link rel="apple-touch-icon" href="/img/masiyatunda-logo-192.webp" sizes="192x192">
 <meta property="og:url" content="https://www.masiyatunda.com/">
 <link rel="canonical" href="https://www.masiyatunda.com/">
 <script type="application/ld+json">{
@@ -30,6 +30,7 @@
   "@type":"Organization",
   "name":"Masiyatunda Co. Ltd",
   "url":"https://www.masiyatunda.com/",
+  "logo":"https://www.masiyatunda.com/img/masiyatunda-logo-192.webp",
   "email":"mailto:masiyatunda@gmail.com",
   "telephone":"+255719570554",
   "description":"Global Technology & Security Solutions",
@@ -110,6 +111,8 @@ header { position: sticky; top: 0; z-index: 1000; background: rgba(5, 19, 41, 0.
 .app-btn { background: linear-gradient(135deg, #00d2ff, #d4af37); border-color: #00d2ff; gap: 8px; padding: 7px 12px; min-height: 42px; }
 .app-btn img { width: 28px; height: 28px; border-radius: 8px; object-fit: cover; background: #fff; box-shadow: 0 1px 5px rgba(0,0,0,.22); }
 .app-btn .app-label { font-size: 14px; font-weight: 900; letter-spacing: .1px; }
+.app-dl { display:inline-flex; align-items:center; justify-content:center; min-height:42px; flex:0 0 auto; padding:7px 12px; border:1px solid var(--cyan); border-radius:7px; background:#0b2945; color:#fff; font-weight:850; text-decoration:none; white-space:nowrap; }
+.app-dl:hover,.app-dl:focus-visible { background:var(--cyan); color:var(--navy); }
 @media (max-width: 700px){ .app-btn { padding: 6px 8px; gap: 5px; } .app-btn img { width: 25px; height: 25px; flex: 0 0 25px; } .app-btn .app-label { font-size: 12px; } }
 @media (max-width: 440px){ .v3-lang { max-width: 74px; } }
 .menu {
@@ -205,7 +208,7 @@ footer { display: flex; flex-direction: column; align-items: center; gap: 14px; 
   .brand { gap:8px; font-size:.88rem; flex:1 1 auto; min-width:0; }
   .brand img { width:42px; height:42px; flex:0 0 42px; }
   .menu { flex:0 0 auto; }
-  .tools { gap:6px; flex:0 0 auto; }
+  .tools { gap:8px; flex:0 0 auto; flex-wrap:wrap; }
   .primary-nav { width:100%; max-width:none; overflow-x:auto; padding:0 12px 8px; scrollbar-width:thin; }
   .primary-links { width:max-content; justify-content:flex-start; }
   .v3-lang { padding:7px 8px; }
@@ -218,7 +221,7 @@ footer { display: flex; flex-direction: column; align-items: center; gap: 14px; 
   .brand span { display:block; min-width:0; overflow-wrap:anywhere; font-size:.8rem; line-height:1.15; }
   .brand img { width:38px; height:38px; flex-basis:38px; }
   .menu { padding:7px 9px; font-size:1.1rem; }
-  .tools { flex:1 1 100%; justify-content:flex-start; }
+  .tools { flex:1 1 100%; justify-content:flex-start; flex-wrap:wrap; gap:8px; }
   .links.open { top:calc(100% + 2px); }
   .v3-lang { max-width:82px; font-size:.78rem; }
   .app-btn { padding:5px 7px; gap:5px; min-height:38px; }
@@ -321,7 +324,7 @@ footer { display: flex; flex-direction: column; align-items: center; gap: 14px; 
 <header>
   <nav class="nav">
     <a class="brand" href="#home">
-      <img src="/img/qunda-icon.webp" width="48" height="48" decoding="async" alt="Masiyatunda Co. Ltd">
+      <img src="/img/masiyatunda-logo-192.webp" width="48" height="48" decoding="async" alt="Masiyatunda Co. Ltd company logo">
       <span>Masiyatunda Co. Ltd</span>
     </a>
     <button class="menu" id="menuBtn" type="button" aria-expanded="false" aria-controls="navLinks">
@@ -330,7 +333,7 @@ footer { display: flex; flex-direction: column; align-items: center; gap: 14px; 
     </button>
     <div class="tools">
       <a class="app-btn" id="appOpen" href="/qunda/" aria-label="Open QUNDA app" title="Open QUNDA app"><img src="/img/qunda-icon.webp" alt=""><span class="app-label">QUNDA App</span></a>
-      <a class="app-dl" id="appDownload" href="/qunda-apk.html" aria-label="Download QUNDA APK" title="Download QUNDA APK"><img src="/img/qunda-icon.webp" alt="" width="28" height="28"><span>QUNDA APK</span></a>
+      <a class="app-dl" id="appDownload" href="/qunda/download/QUNDA.apk" download="QUNDA.apk" type="application/vnd.android.package-archive" aria-label="Download QUNDA APK" title="Download QUNDA APK"><span>QUNDA APK</span></a>
       <button class="admin-btn" id="adminOpen" type="button" aria-label="Open Masiyatunda Admin" data-i18n="adminBtn">Admin</button>
     </div>
     <ul class="links" id="navLinks" aria-label="More navigation">
