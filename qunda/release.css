@@ -42,7 +42,7 @@ html[data-mw-appearance="galaxy"] :is(.danger,.btn.danger){background:rgba(244,6
 /* App and Live wallpapers */
 html:is([data-mw-appearance="galaxy"],[data-mw-appearance="milkyway"]){background:#0F172A}
 html:is([data-mw-appearance="galaxy"],[data-mw-appearance="milkyway"])[data-mw-appearance] body{background:transparent!important}
-html:is([data-mw-appearance="galaxy"],[data-mw-appearance="milkyway"]) body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(2,6,23,.3),rgba(2,6,23,.5)),url('backgrounds/app-background.webp') center/cover no-repeat #0F172A}
+html:is([data-mw-appearance="galaxy"],[data-mw-appearance="milkyway"]) body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(2,6,23,.3),rgba(2,6,23,.5)),url('assets/safi-je-tengeza-nyingine-itumike-wakati-inasubiri.webp') center/cover no-repeat #0F172A}
 #mwLivePage.mw-live-page{background:linear-gradient(180deg,rgba(2,6,23,.25),rgba(2,6,23,.5)),url('backgrounds/live-background.webp') center/cover no-repeat #0F172A!important}
 #mwLivePage .mw-live-audio-stage{background:radial-gradient(circle at 50% 38%,rgba(30,41,59,.3),rgba(15,23,42,.55) 70%)!important}
 html .mw-live-launch#composeBtn{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.55)}

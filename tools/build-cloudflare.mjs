@@ -179,6 +179,7 @@ const qundaAppAssets = [
   'qunda/app/main.js',
   'qunda/app/core/video-watermark.js',
   'qunda/assets/qunda_watermark.png',
+  'qunda/assets/safi-je-tengeza-nyingine-itumike-wakati-inasubiri.webp',
   'img/47261.webp',
   'img/47262.webp',
   'img/47263.webp',
@@ -200,7 +201,7 @@ const appVersion = { buildId, updatedAt: new Date().toISOString() };
 writeFileSync(join(out, 'qunda', 'app', 'app-version.json'), `${JSON.stringify(appVersion, null, 2)}\n`);
 const workerPath = join(out, 'qunda', 'sw.js');
 const workerSource = readFileSync(workerPath, 'utf8');
-if (!workerSource.includes("const CACHE='qunda-v279-auth-connectivity';")) {
+if (!workerSource.includes("const CACHE='qunda-v280-background-assets';")) {
   throw new Error('The QUNDA service worker cache version must be explicitly updated when the app shell changes.');
 }
 

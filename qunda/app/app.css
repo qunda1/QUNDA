@@ -221,10 +221,8 @@ html[data-view="walkie"] .topbar { display: none; }
 /* ---- QUNDA atmosphere & watermark ------------------------------------------------------------------------ */
 .cosmos-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
-    url("../galaxy-starfield.svg") 0 0 / 480px 560px repeat,
-    radial-gradient(60% 40% at 15% 20%, rgba(155,92,255,.22), transparent 70%),
-    radial-gradient(55% 35% at 85% 70%, rgba(61,139,255,.18), transparent 70%),
-    radial-gradient(120% 30% at 50% 50%, rgba(255,231,163,.05), transparent 70%); }
+    linear-gradient(180deg, rgba(5,6,26,.42), rgba(5,6,26,.68)),
+    url("../assets/safi-je-tengeza-nyingine-itumike-wakati-inasubiri.webp") center / cover no-repeat; }
 /* Signature wordmark resting in the background, above the nav */
 .cosmos-bg::after { content: "QUNDA"; position: absolute; left: 0; right: 0; bottom: calc(var(--nav-h) + 22px); text-align: center;
   font: italic 400 clamp(26px, 8vw, 40px)/1 Georgia, "Times New Roman", serif; letter-spacing: .14em; color: rgba(214, 200, 255, .1);
