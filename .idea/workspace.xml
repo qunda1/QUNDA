@@ -4,9 +4,7 @@
     <option name="autoReloadType" value="NONE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="f4971aae-4a7c-4eb0-995a-8e2d2f9e3df6" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/tools/build-cloudflare.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tools/build-cloudflare.mjs" afterDir="false" />
-    </list>
+    <list default="true" id="f4971aae-4a7c-4eb0-995a-8e2d2f9e3df6" name="Changes" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -146,7 +144,7 @@
       <list>
         <HostState>
           <option name="agentId" value="android-studio-agent-v2" />
-          <option name="conversationId" value="d6355608-bf47-4489-aade-b0e34b22b57b" />
+          <option name="conversationId" value="855fd474-b90b-4d7a-968d-925918a5df81" />
           <option name="hostId" value="TOOL_WINDOW" />
         </HostState>
       </list>
