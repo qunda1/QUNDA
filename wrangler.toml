@@ -5,44 +5,10 @@ compatibility_date = "2025-09-01"
 # node:crypto and Buffer are provided by nodejs_compat.
 compatibility_flags = ["nodejs_compat"]
 
+# www.masiyatunda.com is the canonical Pages domain. The Pages and Workers hostnames
+# are supported fallbacks for web auth redirects and in-app navigation.
+# Configure the Pages build command in Cloudflare Dashboard: npm run build
+# Bind R2 buckets (R2_BUCKET, R2_PRIVATE_BUCKET, R2_RECORDINGS_BUCKET) in Cloudflare Pages Settings > Functions.
 [vars]
 SUPABASE_URL = "https://fqruvgmwvxfqghuamdcq.supabase.co"
 VITE_SUPABASE_URL = "https://fqruvgmwvxfqghuamdcq.supabase.co"
-
-[[r2_buckets]]
-binding = "R2_BUCKET"
-bucket_name = "qunda-media"
-
-[[r2_buckets]]
-binding = "R2_PRIVATE_BUCKET"
-bucket_name = "qunda-media-private"
-
-[[r2_buckets]]
-binding = "R2_RECORDINGS_BUCKET"
-bucket_name = "qunda-live-recordings"
-
-[env.production]
-[[env.production.r2_buckets]]
-binding = "R2_BUCKET"
-bucket_name = "qunda-media"
-
-[[env.production.r2_buckets]]
-binding = "R2_PRIVATE_BUCKET"
-bucket_name = "qunda-media-private"
-
-[[env.production.r2_buckets]]
-binding = "R2_RECORDINGS_BUCKET"
-bucket_name = "qunda-live-recordings"
-
-[env.preview]
-[[env.preview.r2_buckets]]
-binding = "R2_BUCKET"
-bucket_name = "qunda-media"
-
-[[env.preview.r2_buckets]]
-binding = "R2_PRIVATE_BUCKET"
-bucket_name = "qunda-media-private"
-
-[[env.preview.r2_buckets]]
-binding = "R2_RECORDINGS_BUCKET"
-bucket_name = "qunda-live-recordings"
