@@ -201,7 +201,7 @@ const appVersion = { buildId, updatedAt: new Date().toISOString() };
 writeFileSync(join(out, 'qunda', 'app', 'app-version.json'), `${JSON.stringify(appVersion, null, 2)}\n`);
 const workerPath = join(out, 'qunda', 'sw.js');
 const workerSource = readFileSync(workerPath, 'utf8');
-if (!workerSource.includes("const CACHE='qunda-v281-direct-entry';")) {
+if (!workerSource.includes("const CACHE='qunda-v282-direct-entry';")) {
   throw new Error('The QUNDA service worker cache version must be explicitly updated when the app shell changes.');
 }
 

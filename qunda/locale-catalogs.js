@@ -1637,7 +1637,7 @@ window.MilkyWayLocales.ar = Object.fromEntries([
     "بشأن QUNDA"
   ],
   [
-    "QUNDA — FREEDOM. TRUTH. ONE VOICE. — is the social network of Masiyatunda Company Limited for posts, stories, messages and live conversations.",
+    "QUNDA is the social network of Masiyatunda Company Limited for posts, stories, messages and live conversations.",
     "QUNDA - الحرية، الحقيقة، الضوء - الشبكة الاجتماعية لشركة ماسياتوندا المحدودة للمناصب والقصص والرسائل والمحادثات الحية."
   ],
   [
@@ -5095,8 +5095,8 @@ window.MilkyWayLocales.pt = Object.fromEntries([
     "Sobre QUNDA"
   ],
   [
-    "QUNDA — FREEDOM. TRUTH. ONE VOICE. — is the social network of Masiyatunda Company Limited for posts, stories, messages and live conversations.",
-    "QUNDA — FREEDOM. TRUTH. ONE VOICE. — é a rede social de Masiyatunda Company Limited para posts, histórias, mensagens e conversas ao vivo."
+    "QUNDA is the social network of Masiyatunda Company Limited for posts, stories, messages and live conversations.",
+    "QUNDA é a rede social de Masiyatunda Company Limited para posts, histórias, mensagens e conversas ao vivo."
   ],
   [
     "Sponsored · Tangazo",
@@ -8553,7 +8553,7 @@ window.MilkyWayLocales.hi = Object.fromEntries([
     "के बारे में QUNDA"
   ],
   [
-    "QUNDA — FREEDOM. TRUTH. ONE VOICE. — is the social network of Masiyatunda Company Limited for posts, stories, messages and live conversations.",
+    "QUNDA is the social network of Masiyatunda Company Limited for posts, stories, messages and live conversations.",
     "QUNDA - फ्रीडम। ट्रुथ। लाइट। - पोस्ट, कहानियों, संदेशों और लाइव वार्तालापों के लिए Masiyatunda कंपनी लिमिटेड का सामाजिक नेटवर्क है।"
   ],
   [

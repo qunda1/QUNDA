@@ -514,8 +514,7 @@ export class FeedView {
     this.status.replaceChildren(h('div', { class: 'empty-card' },
       h('p', {}, message || (kind === 'offline' ? t('offline') : t(kind))),
       retryable ? h('button', { class: 'pill-btn', type: 'button', onclick: () => { this.#setStatus('loading'); this.reload(); } }, t('retry'))
-        : kind === 'empty' ? h('button', { class: 'pill-btn hot', type: 'button', 'data-nav': 'create' }, t('create')) : null,
-      kind === 'empty' ? h('small', { class: 'empty-brand' }, 'QUNDA — FREEDOM. TRUTH. ONE VOICE.') : null));
+        : kind === 'empty' ? h('button', { class: 'pill-btn hot', type: 'button', 'data-nav': 'create' }, t('create')) : null));
   }
 
   // ---- Slides ----------------------------------------------------------------------------------------------

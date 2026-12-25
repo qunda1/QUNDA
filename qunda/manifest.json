@@ -1,7 +1,7 @@
 {
   "name": "QUNDA",
   "short_name": "QUNDA",
-  "description": "FREEDOM. TRUTH. ONE VOICE.",
+  "description": "Short videos and LIVE on QUNDA.",
   "start_url": "./",
   "display": "standalone",
   "orientation": "any",

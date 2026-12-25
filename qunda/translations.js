@@ -574,7 +574,7 @@
     contactSupport: ['Email support', 'Tuma email kwa msaada', 'Contacter l’assistance', '邮件联系支持'],
     visitMasiyatunda: ['Masiyatunda website', 'Tovuti ya Masiyatunda', 'Site Masiyatunda', 'Masiyatunda网站'],
     aboutMilkyWay: ['About QUNDA', 'Kuhusu QUNDA', 'À propos de QUNDA', '关于QUNDA'],
-    aboutText: ['QUNDA — FREEDOM. TRUTH. ONE VOICE. — is the social network of Masiyatunda Company Limited for posts, stories, messages and live conversations.', 'QUNDA — FREEDOM. TRUTH. ONE VOICE. — ni mtandao wa kijamii wa Masiyatunda Company Limited kwa posts, stories, ujumbe na mazungumzo ya Live.', 'QUNDA — FREEDOM. TRUTH. ONE VOICE. — est le réseau social de Masiyatunda Company Limited.', 'QUNDA — FREEDOM. TRUTH. ONE VOICE.——是Masiyatunda公司的社交网络，用于帖子、动态、消息和直播。'],
+    aboutText: ['QUNDA is the social network of Masiyatunda Company Limited for posts, stories, messages and live conversations.', 'QUNDA ni mtandao wa kijamii wa Masiyatunda Company Limited kwa posts, stories, ujumbe na mazungumzo ya Live.', 'QUNDA est le réseau social de Masiyatunda Company Limited.', 'QUNDA是Masiyatunda公司的社交网络，用于帖子、动态、消息和直播。'],
     sponsoredLabel: ['Sponsored · Tangazo', 'Tangazo · Sponsored', 'Sponsorisé · Tangazo', '赞助 · Tangazo'],
     dismissAd: ['Hide this advertisement', 'Ficha tangazo hili', 'Masquer cette publicité', '隐藏此广告'],
     adDismissed: ['Advertisement hidden.', 'Tangazo limefichwa.', 'Publicité masquée.', '广告已隐藏。'],

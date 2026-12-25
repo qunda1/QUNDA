@@ -1,7 +1,7 @@
 // QUNDA Android and web app service worker.
 // Precaches the new app shell (index.html + app/ modules) so startup never waits for the network; the feed itself
 // comes from IndexedDB (app/core/store.js). Other assets are cached on first use by the shared stale-while-revalidate rule.
-const CACHE='qunda-v281-direct-entry';
+const CACHE='qunda-v282-direct-entry';
 const SHELL=['./','./index.html','./manifest.json','./assets/qunda_watermark.png','./assets/safi-je-tengeza-nyingine-itumike-wakati-inasubiri.webp','./img/47261.webp','./img/47262.webp','./img/47263.webp','./img/47264.webp','./brand/qunda-icon.webp','./brand/qunda-lockup.webp','./brand-rebrand.js',
   './app/brand-scenes.css?v=1',
   './app/app.css?v=46','./install-prompt.js','./app/main.js','./app/config.js',
@@ -19,7 +19,7 @@ if (self.MWCache) self.MWCache.install({
   skipWaiting: true,
   startingHtml: '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QUNDA</title>'
     + '<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#030A20;color:#eef4ff;font:16px/1.5 system-ui,sans-serif;text-align:center;padding:24px">'
-    + '<main><h1 style="color:#d4af37;font-size:1.5rem;margin:0">QUNDA</h1><p>FREEDOM. TRUTH. ONE VOICE.</p><p>Reconnecting to the app...</p></main>'
+    + '<main><h1 style="color:#d4af37;font-size:1.5rem;margin:0">QUNDA</h1><p>Reconnecting to the app...</p></main>'
     + '<script>(()=>{let d=2000;const go=()=>fetch(location.href,{cache:"no-store"}).then(()=>location.reload(),()=>{setTimeout(go,d);d=Math.min(d*2,30000)});'
     + 'addEventListener("online",()=>{d=2000;go()});setTimeout(go,d)})()</script></body></html>',
   legacy: [key => ['mw-media-v1', 'mw-feed-videos', 'mw-offline-videos', 'Offline videos'].includes(key)],

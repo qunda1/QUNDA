@@ -412,7 +412,7 @@ Object.assign(window.MilkyWayLocales.de ||= {}, {
   "Email support": "Support per E-Mail",
   "Masiyatunda website": "Masiyatunda Webseite",
   "About QUNDA": "Über QUNDA",
-  "QUNDA — FREEDOM. TRUTH. ONE VOICE. — is the social network of Masiyatunda Company Limited for posts, stories, messages and live conversations.": "QUNDA — FREEDOM. TRUTH. ONE VOICE. — ist das soziale Netzwerk der Masiyatunda Company Limited für Beiträge, Stories, Nachrichten und Live-Gespräche.",
+  "QUNDA is the social network of Masiyatunda Company Limited for posts, stories, messages and live conversations.": "QUNDA ist das soziale Netzwerk der Masiyatunda Company Limited für Beiträge, Stories, Nachrichten und Live-Gespräche.",
   "Sponsored · Tangazo": "Gesponsert · Tangazo",
   "Hide this advertisement": "Diese Werbung ausblenden",
   "Advertisement hidden.": "Werbung ausgeblendet.",
