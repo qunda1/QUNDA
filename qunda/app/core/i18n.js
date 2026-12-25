@@ -3,7 +3,7 @@ import { extraLocales } from './locales.js';
 
 const strings = {
   en: {
-    feedLabel: 'Feed', mainNavigation: 'Main navigation', splashLabel: 'QUNDA — FREEDOM. TRUTH. ONE VOICE.',
+    feedLabel: 'Feed', mainNavigation: 'Main navigation',
     installApp: 'Install', installGuideTitle: 'Add QUNDA to your Home Screen', installGuidePath: 'Share > Add to Home Screen',
     installGuideInstructions: 'In Safari, tap Share, choose Add to Home Screen, then tap Add.',
     installGuideDone: 'Done / Already installed', installGuideClose: 'Close installation guide',
@@ -424,7 +424,7 @@ const strings = {
   removeAttachment: 'Remove attachment', attachment: 'Attachment',
   },
   sw: {
-    feedLabel: 'Mtiririko', mainNavigation: 'Urambazaji mkuu', splashLabel: 'QUNDA — FREEDOM. TRUTH. ONE VOICE.',
+    feedLabel: 'Mtiririko', mainNavigation: 'Urambazaji mkuu',
     installApp: 'Sakinisha', installGuideTitle: 'Ongeza QUNDA kwenye Skrini ya Mwanzo', installGuidePath: 'Shiriki > Ongeza kwenye Skrini ya Mwanzo',
     installGuideInstructions: 'Kwenye Safari, gusa Shiriki, chagua Ongeza kwenye Skrini ya Mwanzo, kisha gusa Ongeza.',
     installGuideDone: 'Tayari / Nimeshasakinisha', installGuideClose: 'Funga mwongozo wa usakinishaji',
