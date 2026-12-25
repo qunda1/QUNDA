@@ -2518,8 +2518,8 @@ html:is([data-mw-tone="light"],[data-mw-appearance="light"],[data-mw-appearance=
 .mw-wait-overlay[hidden] { display: none; }
 .mw-wait-card { position: relative; z-index: 1; display: grid; justify-items: center; gap: 10px; width: min(270px, 100%); padding: 21px 20px 17px; border: 1px solid rgba(202,181,255,.26); border-radius: 22px; background: linear-gradient(145deg, rgba(33,28,75,.82), rgba(11,13,39,.9)); color: #f7f3ff; text-align: center; }
 .mw-wait-brand { position: relative; width: 88px; height: 88px; margin: 0 auto 4px; display: block; }
-.mw-wait-brand-center { position: absolute; inset: 0; background: url("../../img/47263.webp") center / contain no-repeat; -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0 42%, transparent 43%); mask-image: radial-gradient(circle at 50% 50%, #000 0 42%, transparent 43%); pointer-events: none; }
-.mw-wait-brand-ring { position: absolute; inset: 0; background: url("../../img/47263.webp") center / contain no-repeat; -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 0 42%, #000 43%); mask-image: radial-gradient(circle at 50% 50%, transparent 0 42%, #000 43%); transform-origin: 50% 50%; pointer-events: none; animation: qunda-orbit 2s linear infinite; }
+.mw-wait-brand-center { position: absolute; inset: 0; background: transparent; pointer-events: none; }
+.mw-wait-brand-ring { position: absolute; inset: 0; background: transparent; pointer-events: none; }
 .mw-wait-brand .mw-mark--wait { position: relative; z-index: auto; inset: auto; display: block; width: 76px; height: 76px; object-fit: contain; opacity: .96; filter: drop-shadow(0 0 18px rgba(155,92,255,.42)); }
 .mw-wait-spinner { width: 34px; height: 34px; border: 3px solid rgba(212,194,255,.22); border-top-color: #d6bcff; border-right-color: #8bc7ff; border-radius: 50%; animation: mw-wait-spin .85s linear infinite; }
 .mw-wait-title { font-size: 15px; font-weight: 800; letter-spacing: .01em; }

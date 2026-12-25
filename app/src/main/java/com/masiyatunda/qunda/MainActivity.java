@@ -113,17 +113,18 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private boolean handleNavigation(Uri uri) {
-        if (isSiteUrl(uri)) return false;
-        String scheme = uri == null ? null : uri.getScheme();
-        if (!"https".equalsIgnoreCase(scheme)
-            && !"http".equalsIgnoreCase(scheme)
-            && !"mailto".equalsIgnoreCase(scheme)
-            && !"tel".equalsIgnoreCase(scheme)
-            && !"sms".equalsIgnoreCase(scheme)) return true;
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW, uri));
-        } catch (ActivityNotFoundException error) {
-            Toast.makeText(this, R.string.external_link_unavailable, Toast.LENGTH_SHORT).show();
+        if (uri == null) return false;
+        String scheme = uri.getScheme();
+        if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) {
+            return false;
+        }
+        if ("mailto".equalsIgnoreCase(scheme) || "tel".equalsIgnoreCase(scheme) || "sms".equalsIgnoreCase(scheme)) {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, uri));
+            } catch (ActivityNotFoundException error) {
+                Toast.makeText(this, R.string.external_link_unavailable, Toast.LENGTH_SHORT).show();
+            }
+            return true;
         }
         return true;
     }
@@ -184,7 +185,6 @@ public class MainActivity extends AppCompatActivity {
         request.grant(request.getResources());
     }
 
-    @Override
     public void onPermissionRequestCanceled(PermissionRequest request) {
         if (pendingWebPermission == request) pendingWebPermission = null;
     }
