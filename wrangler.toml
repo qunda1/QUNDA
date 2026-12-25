@@ -5,21 +5,44 @@ compatibility_date = "2025-09-01"
 # node:crypto and Buffer are provided by nodejs_compat.
 compatibility_flags = ["nodejs_compat"]
 
-# www.masiyatunda.com is the canonical Pages domain. The Pages and Workers hostnames
-# are supported fallbacks for web auth redirects and in-app navigation.
-# Configure the Pages build command in Cloudflare Dashboard: npm run build
-# Optionally set QUNDA_RELEASE_BASE_URL to a public release-assets directory containing QUNDA.apk and version.json.
-# Or set APK_DOWNLOAD_URL to a direct HTTPS APK; the build verifies and publishes it at /qunda/download/QUNDA.apk.
-# Without it (and without local release artifacts), the web build succeeds without publishing APK files.
-# Set VITE_SUPABASE_URL (and optionally VITE_SUPABASE_ANON_KEY) in the Pages build environment.
-# Without those overrides, the app uses the public Supabase defaults in qunda/app/config.js.
-# Set VITE_MEDIA_URL for the public R2 custom domain and optionally VITE_R2_BUCKET for legacy key normalization.
-# Bind the public R2 bucket as R2_BUCKET, private bucket as R2_PRIVATE_BUCKET, and live recordings as R2_RECORDINGS_BUCKET in Pages Settings.
-# Set MEDIA_URL as a Pages Function variable to the same public HTTPS custom-domain base URL.
-# Set credentials as Pages secrets, never as vars in this file:
-#   wrangler pages secret put LIVEKIT_API_KEY --project-name milkyway-project
-#   wrangler pages secret put LIVEKIT_API_SECRET --project-name milkyway-project
-#   wrangler pages secret put SUPABASE_ANON_KEY --project-name milkyway-project
 [vars]
 SUPABASE_URL = "https://fqruvgmwvxfqghuamdcq.supabase.co"
 VITE_SUPABASE_URL = "https://fqruvgmwvxfqghuamdcq.supabase.co"
+
+[[r2_buckets]]
+binding = "R2_BUCKET"
+bucket_name = "qunda-media"
+
+[[r2_buckets]]
+binding = "R2_PRIVATE_BUCKET"
+bucket_name = "qunda-media-private"
+
+[[r2_buckets]]
+binding = "R2_RECORDINGS_BUCKET"
+bucket_name = "qunda-live-recordings"
+
+[env.production]
+[[env.production.r2_buckets]]
+binding = "R2_BUCKET"
+bucket_name = "qunda-media"
+
+[[env.production.r2_buckets]]
+binding = "R2_PRIVATE_BUCKET"
+bucket_name = "qunda-media-private"
+
+[[env.production.r2_buckets]]
+binding = "R2_RECORDINGS_BUCKET"
+bucket_name = "qunda-live-recordings"
+
+[env.preview]
+[[env.preview.r2_buckets]]
+binding = "R2_BUCKET"
+bucket_name = "qunda-media"
+
+[[env.preview.r2_buckets]]
+binding = "R2_PRIVATE_BUCKET"
+bucket_name = "qunda-media-private"
+
+[[env.preview.r2_buckets]]
+binding = "R2_RECORDINGS_BUCKET"
+bucket_name = "qunda-live-recordings"
