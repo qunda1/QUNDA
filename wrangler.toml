@@ -23,3 +23,7 @@ compatibility_flags = ["nodejs_compat"]
 [vars]
 SUPABASE_URL = "https://fqruvgmwvxfqghuamdcq.supabase.co"
 VITE_SUPABASE_URL = "https://fqruvgmwvxfqghuamdcq.supabase.co"
+
+[[r2_buckets]]
+binding = "R2_BUCKET"
+bucket_name = "qunda-media"
