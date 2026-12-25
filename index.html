@@ -751,7 +751,7 @@ input.onchange = () => {
   }
 };
 
-// Upload Project to Supabase Storage & Database
+// Upload Project media to Cloudflare R2 & metadata to Supabase Database
 document.getElementById('publishBtn').onclick = async () => {
   const file = input.files[0];
   const title = document.getElementById('postTitle').value.trim();

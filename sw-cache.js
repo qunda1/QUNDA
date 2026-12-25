@@ -175,7 +175,7 @@
       }
     }
 
-    // Optimised pictures are no longer proxied; photos load straight from Supabase storage.
+    // Optimised pictures are no longer proxied; photos load straight from Cloudflare R2.
     async function optimizedImage(event) {
       const request = event.request;
       const cache = await caches.open(images);

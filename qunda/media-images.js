@@ -1,5 +1,5 @@
 // Pictures sized for the connection and shared by the QUNDA site.
-// Uploaded photos (Supabase storage) and the app's own pictures are served as-is;
+// Uploaded photos (Cloudflare R2) and the app's own pictures are served as-is;
 // the size and quality tier below is kept so an image proxy can be added later.
 //   slow   (Data Saver, 2G/3G, under 1.5 Mbps or offline): smaller, more compressed pictures
 //   normal (unknown or average connection): the requested size
@@ -40,7 +40,7 @@
   };
 
   const image = (source, width = 640) => {
-    // Photos are served as-is from Supabase storage.
+    // Photos are served as-is from Cloudflare R2.
     return source;
   };
 

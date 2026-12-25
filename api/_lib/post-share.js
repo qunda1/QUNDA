@@ -44,7 +44,7 @@ export async function postShareResponse(requestUrl, postId, userAgent = '') {
   const media = post.media;
   const image = publicUrl(media?.previewItems?.[0])
     || (media?.type === 'video'
-      ? publicUrl(media.url && /\/storage\/v1\/object\/public\//i.test(media.url) ? `${media.url.split(/[?#]/, 1)[0]}.poster.jpg` : '')
+      ? publicUrl(media.url ? `${media.url.split(/[?#]/, 1)[0]}.poster.jpg` : '')
       : publicUrl(media?.url) || publicUrl(media?.items?.[0]))
     || new URL('/qunda/brand/qunda-lockup.webp', request.origin).href;
   const video = media?.type === 'video' ? publicUrl(media.url) : '';

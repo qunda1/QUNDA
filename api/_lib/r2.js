@@ -45,8 +45,9 @@ export function publicMediaKey(request, value) {
       const baseValue = String(request?.env?.MEDIA_URL || process.env.MEDIA_URL || '').trim().replace(/\/+$/, '');
       if (!baseValue) return '';
       const base = new URL(baseValue);
-      if (address.origin !== base.origin || !address.pathname.startsWith(`${base.pathname.replace(/\/+$/, '').length + 1}`)) return '';
-      path = address.pathname.slice(base.pathname.replace(/\/+$/, '').length + 1);
+      const basePath = base.pathname.replace(/\/+$/, '');
+      if (address.origin !== base.origin || !address.pathname.startsWith(`${basePath}/`)) return '';
+      path = address.pathname.slice(basePath.length + 1);
     }
   }
   path = path.split(/([?#])/, 1)[0].replace(/^\/+/, '');

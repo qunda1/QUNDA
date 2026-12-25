@@ -12,7 +12,7 @@ import { loadPublicPosts, portfolioMediaUrl, publicPostMatchesProfile } from '..
 import { actions, feed } from '../data/feed.js';
 import { Sheet } from './sheet.js';
 import { h, icon, avatar, count, toast } from './dom.js';
-import { setImage } from '../core/media.js';
+import { poster, setImage } from '../core/media.js';
 import { deleteMediaObjects, uploadMediaObject } from '../core/media-storage.js';
 import { PostViewer, postKind } from './post-viewer.js';
 import { calculateCropSourceRect } from './profile-crop-math.js';
@@ -2191,7 +2191,7 @@ function tile(post, { open, menu }) {
   const caption = profileText(post?.caption) || profileText(post?.title) || profileText(post?.category) || t('post');
   const node = h('div', { class: `profile-tile ${kind}`, role: 'button', tabindex: '0', 'data-post': String(post?.id || ''), 'aria-label': caption || t('post') });
   if (kind === 'video') {
-    const still = /\/storage\/v1\/object\/public\//i.test(url) ? `${url}.poster.jpg` : '';
+    const still = poster(url);
     if (still) {
       const img = h('img', { alt: '', loading: 'lazy', decoding: 'async', draggable: 'false' });
       setProfileTileImage(img, still, () => { img.remove(); node.classList.add('missing'); });
