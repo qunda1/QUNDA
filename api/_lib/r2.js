@@ -2,7 +2,7 @@ import { ApiError } from './supa.js';
 
 export function r2Bucket(request, name = 'R2_BUCKET') {
   const primaryName = name === 'R2_PRIVATE_BUCKET' ? 'R2_PRIVATE_BUCKET' : 'R2_BUCKET';
-  const bucket = request?.env?.[primaryName] || request?.env?.[primaryName === 'R2_PRIVATE_BUCKET' ? 'R2_BUCKET' : 'R2_PRIVATE_BUCKET'];
+  const bucket = request?.env?.[primaryName];
 
   if (!bucket || typeof bucket.put !== 'function' || typeof bucket.get !== 'function' || typeof bucket.delete !== 'function') {
     const method = (request?.method || 'GET').toUpperCase();
@@ -49,7 +49,7 @@ export function publicMediaKey(request, value) {
       path = address.pathname.slice(base.pathname.replace(/\/+$/, '').length + 1);
     }
   }
-  path = path.split(/[?#]/, 1)[0].replace(/^\/+/, '');
+  path = path.split(/([?#])/, 1)[0].replace(/^\/+/, '');
   if (path.startsWith('portfolio/')) path = path.slice('portfolio/'.length);
   try { return mediaKey(path); } catch { return ''; }
 }
