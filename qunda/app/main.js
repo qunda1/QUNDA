@@ -27,6 +27,14 @@ const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const soon = () => toast(t('soon'));
 let nativeAppReady = false;
 let pendingNativeAppLink = '';
+let authPromptRequested = false;
+
+addEventListener('error', event => {
+  if (event.error) console.error('[app] Uncaught runtime error', event.error);
+});
+addEventListener('unhandledrejection', event => {
+  console.error('[app] Unhandled promise rejection', event.reason);
+});
 
 const $ = id => document.getElementById(id);
 const shell = document.documentElement;
@@ -276,14 +284,19 @@ const liveView = lazy(() => import('./ui/live-view.js').then(m => new m.LiveView
 
 function requireLogin(force = false) {
   if (!force && auth.signedIn()) return true;
-  dispatchEvent(new CustomEvent(AUTHENTICATION_REQUIRED_EVENT, { detail: { reason: 'signin' } }));
+  requestAuthentication();
   return false;
+}
+function requestAuthentication() {
+  authPromptRequested = true;
+  dispatchEvent(new CustomEvent(AUTHENTICATION_REQUIRED_EVENT, { detail: { reason: 'signin' } }));
 }
 function openComments(post) {
   if (!requireLogin()) return;
   commentsSheet().then(sheet => sheet.open(post));
 }
 window.addEventListener(AUTHENTICATION_REQUIRED_EVENT, event => {
+  authPromptRequested = true;
   const reason = event.detail?.reason;
   const mode = reason === 'signup' ? 'signup' : 'signin';
   authSheet().then(sheet => sheet.open(mode)).catch(error => {
@@ -808,6 +821,7 @@ bus.on('auth', () => {
       : Promise.resolve();
     void closeMenu.then(closeProfile);
     showHome();
+    requestAuthentication();
   }
   if (!auth.signedIn() && ['following', 'friends'].includes(scope)) scope = 'foryou';
   feedView.scope = null;
@@ -839,6 +853,14 @@ document.addEventListener('mw:languagechange', () => {
 setScope(scope);
 route();
 window.dispatchEvent(new Event('mw-app-ready'));
+const authCallbackQuery = new URLSearchParams(location.search);
+const authCallbackHash = new URLSearchParams(location.hash.replace(/^#/, ''));
+if (!auth.signedIn() && !authPromptRequested
+  && !authCallbackQuery.has('code')
+  && !authCallbackHash.has('access_token')
+  && !authCallbackHash.has('refresh_token')) {
+  requestAuthentication();
+}
 nativeAppReady = true;
 if (pendingNativeAppLink) {
   const appLink = pendingNativeAppLink;

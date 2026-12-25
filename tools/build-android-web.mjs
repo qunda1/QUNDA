@@ -7,8 +7,6 @@ const requiredFiles = [
   'index.html',
   'manifest.json',
   'sw.js',
-  'splash.css',
-  'splash.js',
   'app/brand-scenes.css',
   'brand/qunda-icon.webp',
   'brand/qunda-lockup.webp',

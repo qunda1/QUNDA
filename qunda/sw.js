@@ -1,8 +1,8 @@
 // QUNDA Android and web app service worker.
 // Precaches the new app shell (index.html + app/ modules) so startup never waits for the network; the feed itself
 // comes from IndexedDB (app/core/store.js). Other assets are cached on first use by the shared stale-while-revalidate rule.
-const CACHE='qunda-v277-r2-brand-scenes';
-const SHELL=['./','./index.html','./manifest.json','./assets/qunda_watermark.png','./img/47261.webp','./img/47262.webp','./img/47263.webp','./img/47264.webp','./brand/qunda-icon.webp','./brand/qunda-lockup.webp','./brand-rebrand.js','./splash.css?v=4','./splash.js?v=4',
+const CACHE='qunda-v278-entry-flow';
+const SHELL=['./','./index.html','./manifest.json','./assets/qunda_watermark.png','./img/47261.webp','./img/47262.webp','./img/47263.webp','./img/47264.webp','./brand/qunda-icon.webp','./brand/qunda-lockup.webp','./brand-rebrand.js',
   './app/brand-scenes.css?v=1',
   './app/app.css?v=45','./install-prompt.js','./app/main.js','./app/config.js',
   './app/core/auth-errors.js','./app/core/events.js','./app/core/ringtone.js','./app/core/sdk.js','./app/core/livekit-access.js','./app/core/net.js','./app/core/store.js','./app/core/sync.js','./app/core/device.js','./app/core/media.js','./app/core/video-watermark.js','./app/core/offline-images.js','./app/core/media-files.js','./app/core/media-storage.js','./app/core/media-image.js','./app/core/media-worker.js','./app/core/media-optimizer.js','./app/core/post-download.js','./app/core/update-check.js','./app/core/i18n.js','./app/core/locales.js','./app/core/push.js','./app/core/notification-sound.js',
@@ -24,7 +24,7 @@ if (self.MWCache) self.MWCache.install({
     + 'addEventListener("online",()=>{d=2000;go()});setTimeout(go,d)})()</script></body></html>',
   legacy: [key => ['mw-media-v1', 'mw-feed-videos', 'mw-offline-videos', 'Offline videos'].includes(key)],
   precache: SHELL,
-  required: ['./', './index.html', './assets/qunda_watermark.png', './img/47261.webp', './img/47262.webp', './img/47263.webp', './img/47264.webp', './brand/qunda-icon.webp', './brand/qunda-lockup.webp', './splash.css?v=4', './splash.js?v=4', './app/app.css?v=45', './app/brand-scenes.css?v=1', './install-prompt.js', './app/main.js', './app/core/auth-errors.js', './app/core/events.js', './app/core/i18n.js', './app/core/store.js', './app/core/video-watermark.js', './app/core/offline-images.js', './app/core/media-storage.js', './app/data/feed.js', './app/data/profiles.js', './app/data/public-posts.js', './app/data/usernames.js', './app/ui/dom.js', './app/ui/playback.js', './app/ui/feed-view.js', './app/ui/discovery-view.js', './app/ui/inbox-view.js', './app/ui/watch-party.js', './app/ui/forgot-password-sheet.js'],
+  required: ['./', './index.html', './assets/qunda_watermark.png', './img/47261.webp', './img/47262.webp', './img/47263.webp', './img/47264.webp', './brand/qunda-icon.webp', './brand/qunda-lockup.webp', './app/app.css?v=45', './app/brand-scenes.css?v=1', './install-prompt.js', './app/main.js', './app/core/auth-errors.js', './app/core/events.js', './app/core/i18n.js', './app/core/store.js', './app/core/video-watermark.js', './app/core/offline-images.js', './app/core/media-storage.js', './app/data/feed.js', './app/data/profiles.js', './app/data/public-posts.js', './app/data/usernames.js', './app/ui/dom.js', './app/ui/playback.js', './app/ui/feed-view.js', './app/ui/discovery-view.js', './app/ui/inbox-view.js', './app/ui/watch-party.js', './app/ui/forgot-password-sheet.js'],
   offlinePage: './index.html',
 });
 const CALL_HASH=/^#call=([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/i;
