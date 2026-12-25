@@ -6,11 +6,11 @@
   <component name="ChangeListManager">
     <list default="true" id="f4971aae-4a7c-4eb0-995a-8e2d2f9e3df6" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/_lib/r2.js" beforeDir="false" afterPath="$PROJECT_DIR$/api/_lib/r2.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/milkyway-feed.js" beforeDir="false" afterPath="$PROJECT_DIR$/api/milkyway-feed.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/milkyway-media.js" beforeDir="false" afterPath="$PROJECT_DIR$/api/milkyway-media.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/qunda/app/ui/compose-sheet.js" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/app/ui/compose-sheet.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/qunda/app/ui/profile-view.js" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/app/ui/profile-view.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/android/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/android/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/capacitor.config.json" beforeDir="false" afterPath="$PROJECT_DIR$/capacitor.config.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/qunda/app/brand-scenes.css" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/app/brand-scenes.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/qunda/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/qunda/sw.js" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/sw.js" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -65,7 +65,7 @@
     "git-widget-placeholder": "main",
     "kotlin-language-version-configured": "true",
     "last_opened_file_path": "H:/QUNDA",
-    "settings.editor.selected.configurable": "org.jetbrains.plugins.github.ui.GithubSettingsConfigurable"
+    "settings.editor.selected.configurable": "com.android.studio.ml.AcpConfigurable"
   }
 }]]></component>
   <component name="RunManager">
@@ -150,9 +150,10 @@
     <option name="hosts">
       <list>
         <HostState>
-          <option name="agentId" value="antigravity-acp" />
-          <option name="conversationId" value="b5840b2d-7d9b-463a-8cf0-774bf1616989" />
+          <option name="agentId" value="github-copilot-cli" />
+          <option name="conversationId" value="7926843e-bd2f-436f-a602-046f60b78470" />
           <option name="hostId" value="TOOL_WINDOW" />
+          <option name="wasEmpty" value="true" />
         </HostState>
       </list>
     </option>
