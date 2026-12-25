@@ -1,9 +1,8 @@
 import { ApiError } from './supa.js';
 
 export function r2Bucket(request, name = 'R2_BUCKET') {
-  const primaryName = name;
-  const secondaryName = name === 'R2_PRIVATE_BUCKET' ? 'R2_BUCKET' : 'R2_PRIVATE_BUCKET';
-  const bucket = request?.env?.[primaryName] || request?.env?.[secondaryName];
+  const primaryName = name === 'R2_PRIVATE_BUCKET' ? 'R2_PRIVATE_BUCKET' : 'R2_BUCKET';
+  const bucket = request?.env?.[primaryName] || request?.env?.[primaryName === 'R2_PRIVATE_BUCKET' ? 'R2_BUCKET' : 'R2_PRIVATE_BUCKET'];
 
   if (!bucket || typeof bucket.put !== 'function' || typeof bucket.get !== 'function' || typeof bucket.delete !== 'function') {
     const method = (request?.method || 'GET').toUpperCase();
@@ -46,7 +45,7 @@ export function publicMediaKey(request, value) {
       const baseValue = String(request?.env?.MEDIA_URL || process.env.MEDIA_URL || '').trim().replace(/\/+$/, '');
       if (!baseValue) return '';
       const base = new URL(baseValue);
-      if (address.origin !== base.origin || !address.pathname.startsWith(`${base.pathname.replace(/\/+$/, '')}/`)) return '';
+      if (address.origin !== base.origin || !address.pathname.startsWith(`${base.pathname.replace(/\/+$/, '').length + 1}`)) return '';
       path = address.pathname.slice(base.pathname.replace(/\/+$/, '').length + 1);
     }
   }
