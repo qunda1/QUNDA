@@ -1,6 +1,6 @@
 import { t } from './i18n.js';
 
-const BRAND_MARK_SRC = new URL('../../brand/qunda-icon.webp', import.meta.url).href;
+const BRAND_MARK_SRC = new URL('../../assets/qunda_watermark.png', import.meta.url).href;
 
 const VIDEO_WATERMARK_MAX_BYTES = 60 * 1024 * 1024;
 const VIDEO_WATERMARK_MAX_SECONDS = 180;

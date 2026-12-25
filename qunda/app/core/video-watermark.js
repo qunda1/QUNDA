@@ -8,7 +8,7 @@ function hasVideoSource(video) {
 }
 
 function updateVideo(video) {
-  if (!(video instanceof HTMLVideoElement) || !video.parentElement) return;
+  if (!(video instanceof HTMLVideoElement) || !video.parentElement || video.closest('.slide')) return;
   const host = video.parentElement;
   let overlay = overlays.get(video);
 

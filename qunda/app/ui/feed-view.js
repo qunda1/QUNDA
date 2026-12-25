@@ -969,14 +969,19 @@ export class FeedView {
     const post = slide._post;
     if (!post) return;
     const kind = mediaKind(post);
-    // Photos open full size in the post popup with pinch zoom, comments and likes.
-    if (kind === 'image') { if (slide._refs.missing.hidden) this.hooks.openPost?.(post); return; }
-    if (kind !== 'video') return;
-    const video = slide._refs.video;
-    this.#showVideoControls(slide);
-    if (playback.muted) { playback.setMuted(false); if (video.paused) playback.toggle(video); return; }
-    const playing = playback.toggle(video);
-    slide._refs.paused.hidden = playing;
+    if (kind === 'image') {
+      if (slide._refs.missing.hidden) this.hooks.openPost?.(post);
+      return;
+    }
+    const isClean = slide.classList.toggle('feed-clean-view');
+    document.documentElement.classList.toggle('feed-clean-active', isClean);
+    if (kind === 'video') {
+      const video = slide._refs.video;
+      this.#showVideoControls(slide);
+      if (playback.muted) { playback.setMuted(false); if (video.paused) playback.toggle(video); return; }
+      const playing = playback.toggle(video);
+      slide._refs.paused.hidden = playing;
+    }
   }
 
   #like(post, on) {

@@ -99,9 +99,9 @@ public class MainActivity extends AppCompatActivity {
         String path = uri.getPath();
         return host != null
             && (uri.getPort() == -1 || uri.getPort() == 443)
-            && (host.equalsIgnoreCase("masiyatunda.com") || host.equalsIgnoreCase("www.masiyatunda.com"))
+            && host.equalsIgnoreCase("masiyatunda.com")
             && path != null
-            && (path.equals("/qunda") || path.startsWith("/qunda/"));
+            && (path.equals("/qunda/") || path.startsWith("/qunda/"));
     }
 
     private boolean isSiteUrl(Uri uri) {
