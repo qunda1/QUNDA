@@ -1,4 +1,4 @@
-name = "qunda-project"
+name = "milkyway-project"
 pages_build_output_dir = "dist"
 compatibility_date = "2025-09-01"
 # process.env remains supported for Node hosts; Pages bindings are passed from context.env to API handlers.
@@ -17,9 +17,9 @@ compatibility_flags = ["nodejs_compat"]
 # Bind the public R2 bucket as R2_BUCKET and a separate private bucket as R2_PRIVATE_BUCKET in Pages Settings.
 # Set MEDIA_URL as a Pages Function variable to the same public HTTPS custom-domain base URL.
 # Set credentials as Pages secrets, never as vars in this file:
-#   wrangler pages secret put LIVEKIT_API_KEY --project-name qunda-project
-#   wrangler pages secret put LIVEKIT_API_SECRET --project-name qunda-project
-#   wrangler pages secret put SUPABASE_ANON_KEY --project-name qunda-project
+#   wrangler pages secret put LIVEKIT_API_KEY --project-name milkyway-project
+#   wrangler pages secret put LIVEKIT_API_SECRET --project-name milkyway-project
+#   wrangler pages secret put SUPABASE_ANON_KEY --project-name milkyway-project
 [vars]
 SUPABASE_URL = "https://fqruvgmwvxfqghuamdcq.supabase.co"
 VITE_SUPABASE_URL = "https://fqruvgmwvxfqghuamdcq.supabase.co"
