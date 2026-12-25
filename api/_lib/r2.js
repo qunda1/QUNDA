@@ -1,9 +1,22 @@
 import { ApiError } from './supa.js';
 
 export function r2Bucket(request, name = 'R2_BUCKET') {
-  const bucket = request?.env?.[name];
+  const primaryName = name;
+  const secondaryName = name === 'R2_PRIVATE_BUCKET' ? 'R2_BUCKET' : 'R2_PRIVATE_BUCKET';
+  const bucket = request?.env?.[primaryName] || request?.env?.[secondaryName];
+
   if (!bucket || typeof bucket.put !== 'function' || typeof bucket.get !== 'function' || typeof bucket.delete !== 'function') {
-    throw new ApiError(503, `${name} is not configured in Cloudflare.`);
+    const method = (request?.method || 'GET').toUpperCase();
+    const isRead = method === 'GET' || method === 'HEAD';
+    if (isRead) {
+      return {
+        get: async () => null,
+        put: async () => { throw new ApiError(503, `R2 bucket binding ${primaryName} is not configured.`); },
+        delete: async () => {},
+        list: async () => ({ objects: [] }),
+      };
+    }
+    throw new ApiError(503, `R2 bucket binding ${primaryName} is not configured.`);
   }
   return bucket;
 }
