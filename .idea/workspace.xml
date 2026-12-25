@@ -5,16 +5,13 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="f4971aae-4a7c-4eb0-995a-8e2d2f9e3df6" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/caches/deviceStreaming.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/caches/deviceStreaming.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/_lib/supa.js" beforeDir="false" afterPath="$PROJECT_DIR$/api/_lib/supa.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/qunda/app/app.css" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/app/app.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/qunda/app/core/i18n.js" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/app/core/i18n.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/qunda/app/core/locales/ar.js" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/app/core/locales/ar.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/qunda/app/core/locales/es.js" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/app/core/locales/es.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/qunda/app/core/locales/fr.js" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/app/core/locales/fr.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/qunda/app/core/net.js" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/app/core/net.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/qunda/app/ui/auth-sheet.js" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/app/ui/auth-sheet.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/android/capacitor/app/build.gradle" beforeDir="false" afterPath="$PROJECT_DIR$/android/capacitor/app/build.gradle" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/android/capacitor/app/src/main/AndroidManifest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/android/capacitor/app/src/main/AndroidManifest.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/android/capacitor/app/src/main/java/com/masiyatunda/qunda/MainActivity.java" beforeDir="false" afterPath="$PROJECT_DIR$/android/capacitor/app/src/main/java/com/masiyatunda/qunda/MainActivity.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/android/capacitor/app/src/main/res/values/styles.xml" beforeDir="false" afterPath="$PROJECT_DIR$/android/capacitor/app/src/main/res/values/styles.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/src/main/java/com/masiyatunda/qunda/MainActivity.java" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/com/masiyatunda/qunda/MainActivity.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tools/release-readiness.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tools/release-readiness.mjs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -63,6 +60,7 @@
     "RunOnceActivity.cidr.known.project.marker": "true",
     "RunOnceActivity.git.unshallow": "true",
     "RunOnceActivity.readMode.enableVisualFormatting": "true",
+    "android.gradle.sync.needed": "true",
     "cf.first.check.clang-format": "false",
     "cidr.known.project.marker": "true",
     "git-widget-placeholder": "main",
@@ -154,9 +152,8 @@
       <list>
         <HostState>
           <option name="agentId" value="android-studio-agent-v2" />
-          <option name="conversationId" value="abbb7816-908a-496d-ab78-b75fb0229988" />
+          <option name="conversationId" value="d6355608-bf47-4489-aade-b0e34b22b57b" />
           <option name="hostId" value="TOOL_WINDOW" />
-          <option name="wasEmpty" value="true" />
         </HostState>
       </list>
     </option>
