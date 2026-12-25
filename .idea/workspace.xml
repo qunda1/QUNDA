@@ -5,13 +5,13 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="f4971aae-4a7c-4eb0-995a-8e2d2f9e3df6" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/android/capacitor/app/build.gradle" beforeDir="false" afterPath="$PROJECT_DIR$/android/capacitor/app/build.gradle" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/android/capacitor/app/src/main/AndroidManifest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/android/capacitor/app/src/main/AndroidManifest.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/android/capacitor/app/src/main/java/com/masiyatunda/qunda/MainActivity.java" beforeDir="false" afterPath="$PROJECT_DIR$/android/capacitor/app/src/main/java/com/masiyatunda/qunda/MainActivity.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/android/capacitor/app/src/main/res/values/styles.xml" beforeDir="false" afterPath="$PROJECT_DIR$/android/capacitor/app/src/main/res/values/styles.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/src/main/java/com/masiyatunda/qunda/MainActivity.java" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/com/masiyatunda/qunda/MainActivity.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tools/release-readiness.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tools/release-readiness.mjs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/android/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/android/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/qunda-apk.html" beforeDir="false" afterPath="$PROJECT_DIR$/qunda-apk.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/qunda/app/core/i18n.js" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/app/core/i18n.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/qunda/german-locale.js" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/german-locale.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/qunda/locale-catalogs.js" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/locale-catalogs.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/qunda/translations.js" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/translations.js" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

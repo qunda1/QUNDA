@@ -2113,7 +2113,7 @@ window.MilkyWayLocales.ar = Object.fromEntries([
     "تعليقات على الوظائف"
   ],
   [
-    "Open QUNDA Live",
+    "QUNDA Live",
     "مفتوح QUNDA الحياة"
   ],
   [
@@ -2145,7 +2145,7 @@ window.MilkyWayLocales.ar = Object.fromEntries([
     "اقتربي من (إيمو)"
   ],
   [
-    "Open QUNDA 3D Emoji",
+    "QUNDA 3D Emoji",
     "مفتوح QUNDA 3D Emoji"
   ],
   [
@@ -5571,7 +5571,7 @@ window.MilkyWayLocales.pt = Object.fromEntries([
     "Publicar comentários"
   ],
   [
-    "Open QUNDA Live",
+    "QUNDA Live",
     "Abrir QUNDA Vivo"
   ],
   [
@@ -5603,7 +5603,7 @@ window.MilkyWayLocales.pt = Object.fromEntries([
     "Fechar emoji"
   ],
   [
-    "Open QUNDA 3D Emoji",
+    "QUNDA 3D Emoji",
     "Abrir QUNDA Emoji 3D"
   ],
   [
@@ -9029,7 +9029,7 @@ window.MilkyWayLocales.hi = Object.fromEntries([
     "पोस्ट टिप्पणी"
   ],
   [
-    "Open QUNDA Live",
+    "QUNDA Live",
     "खुला QUNDA लाइव"
   ],
   [
@@ -9061,7 +9061,7 @@ window.MilkyWayLocales.hi = Object.fromEntries([
     "बंद इमोजी"
   ],
   [
-    "Open QUNDA 3D Emoji",
+    "QUNDA 3D Emoji",
     "खुला QUNDA 3D इमोजी"
   ],
   [

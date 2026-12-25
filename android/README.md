@@ -1,6 +1,6 @@
 # QUNDA Android app
 
-QUNDA's Android wrapper uses Capacitor and Android Studio. `MainActivity` opens the bundled `index.html` feed directly; there is no separate “Open QUNDA” launch page. The WebView loads the packaged files staged from `qunda/`; it does not open a browser tab or use a remote `server.url`. App/API requests use the production QUNDA API, while Supabase remains the Auth and Database provider. The application ID is `com.masiyatunda.qunda`, the label is `QUNDA`, Internet access is enabled, and cleartext HTTP traffic is disabled.
+QUNDA's Android wrapper uses Capacitor and Android Studio. `MainActivity` opens the bundled `index.html` feed directly; there is no separate “QUNDA” launch page. The WebView loads the packaged files staged from `qunda/`; it does not open a browser tab or use a remote `server.url`. App/API requests use the production QUNDA API, while Supabase remains the Auth and Database provider. The application ID is `com.masiyatunda.qunda`, the label is `QUNDA`, Internet access is enabled, and cleartext HTTP traffic is disabled.
 
 ## Generate and open the Android project
 
