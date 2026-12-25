@@ -167,7 +167,7 @@ if (!rootHomepage.includes('href="/qunda-apk.html"')
   throw new Error('The root website must use the APK status page and browser-app fallback, not a GitHub release URL.');
 }
 if (existsSync(join(root, '.well-known'))) cpSync(join(root, '.well-known'), join(out, '.well-known'), { recursive: true });
-for (const folder of ['img', 'slides', 'qunda']) {
+for (const folder of ['img', 'slides', 'qunda', 'functions']) {
   if (existsSync(join(root, folder))) cpSync(join(root, folder), join(out, folder), { recursive: true, filter });
 }
 const qundaAppAssets = [
