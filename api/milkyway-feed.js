@@ -82,10 +82,11 @@ async function page({ ctx, query }) {
   let rows;
   let includeSlideshowFields = true;
   let includeScheduledAt = true;
+  let includeCaption = true;
   while (true) {
     const fields = (includeSlideshowFields ? POST_FIELDS : LEGACY_POST_FIELDS)
       .split(',')
-      .filter(field => includeScheduledAt || field !== 'scheduled_at')
+      .filter(field => (includeScheduledAt || field !== 'scheduled_at') && (includeCaption || field !== 'caption'))
       .join(',');
     const queryFilters = filters
       .filter(filter => includeScheduledAt || !filter.startsWith('or=(scheduled_at.'))
@@ -98,6 +99,10 @@ async function page({ ctx, query }) {
       if (!isMissingSchema(error)) throw error;
       if (includeSlideshowFields && /media_items|media_preview_items|audio_url|slideshow_style/i.test(message)) {
         includeSlideshowFields = false;
+        continue;
+      }
+      if (includeCaption && /\bcaption\b/i.test(message)) {
+        includeCaption = false;
         continue;
       }
       if (includeScheduledAt && /\bscheduled_at\b/i.test(message)) {
@@ -180,17 +185,30 @@ async function page({ ctx, query }) {
 async function sharedPost({ ctx, query }) {
   const id = requireUuid(query.id, 'post id');
   let rows;
-  const selections = [`title,${POST_FIELDS}`, POST_FIELDS, LEGACY_POST_FIELDS];
-  for (let index = 0; index < selections.length; index++) {
+  let includeTitle = true;
+  let includeSlideshowFields = true;
+  let includeCaption = true;
+  while (true) {
+    const fields = (includeSlideshowFields ? POST_FIELDS : LEGACY_POST_FIELDS)
+      .split(',')
+      .filter(field => includeCaption || field !== 'caption');
+    const selection = [...(includeTitle ? ['title'] : []), ...fields].join(',');
     try {
-      rows = await ctx.rest(`mw_posts?id=${eq(id)}&select=${selections[index]}&limit=1`);
+      rows = await ctx.rest(`mw_posts?id=${eq(id)}&select=${selection}&limit=1`);
       break;
     } catch (error) {
       const message = String(error?.message || '');
       if (!isMissingSchema(error)) throw error;
-      if (index === 0 && /\btitle\b/i.test(message)) continue;
-      if (index < selections.length - 1 && /media_items|media_preview_items|audio_url|slideshow_style/i.test(message)) {
-        index = selections.length - 2;
+      if (includeTitle && /\btitle\b/i.test(message)) {
+        includeTitle = false;
+        continue;
+      }
+      if (includeSlideshowFields && /media_items|media_preview_items|audio_url|slideshow_style/i.test(message)) {
+        includeSlideshowFields = false;
+        continue;
+      }
+      if (includeCaption && /\bcaption\b/i.test(message)) {
+        includeCaption = false;
         continue;
       }
       throw error;

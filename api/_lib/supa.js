@@ -4,13 +4,25 @@ import { logError } from './observability.js';
 // anon key), so Supabase row-level security and SECURITY DEFINER functions decide what is allowed.
 // No service-role key is used or required.
 const pick = (...names) => names.map(name => (process.env[name] || '').trim()).find(Boolean) || '';
-export const SUPABASE = (pick('SUPABASE_URL', 'VITE_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_URL') || 'https://fqruvgmwvxfqghuamdcq.supabase.co').replace(/\/+$/, '');
-// Public publishable key (already shipped in the browser bundle); used only when no env var or request header supplies one.
+const DEFAULT_SUPABASE_URL = 'https://fqruvgmwvxfqghuamdcq.supabase.co';
 const PUBLIC_KEY = 'sb_publishable_RjEVe_jsokQOJz1zeoPhcg_Gd5_TagL';
-const envKey = () => pick('SUPABASE_ANON_KEY', 'SUPABASE_PUBLISHABLE_KEY', 'NEXT_PUBLIC_SUPABASE_ANON_KEY', 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY');
+const fromEnvironment = (environment, ...names) => names
+  .map(name => String(environment?.[name] || '').trim())
+  .find(Boolean) || '';
+const projectUrl = (environment, requestKey = '') => requestKey === PUBLIC_KEY ? DEFAULT_SUPABASE_URL : (
+  fromEnvironment(environment, 'VITE_SUPABASE_URL', 'SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_URL')
+  || pick('VITE_SUPABASE_URL', 'SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_URL')
+  || DEFAULT_SUPABASE_URL
+).replace(/\/+$/, '');
+export const SUPABASE = projectUrl();
+// Public publishable key (already shipped in the browser bundle); used only when no env var or request header supplies one.
+const envKey = environment => fromEnvironment(environment,
+  'VITE_SUPABASE_ANON_KEY', 'SUPABASE_ANON_KEY', 'SUPABASE_PUBLISHABLE_KEY',
+  'NEXT_PUBLIC_SUPABASE_ANON_KEY', 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY')
+  || pick('VITE_SUPABASE_ANON_KEY', 'SUPABASE_ANON_KEY', 'SUPABASE_PUBLISHABLE_KEY', 'NEXT_PUBLIC_SUPABASE_ANON_KEY', 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY');
 
-/** The Supabase publishable key for a request: server env var, then the browser's apikey header, then the public key. */
-export const supabaseKey = request => envKey() || String(request?.headers?.apikey || '').trim() || PUBLIC_KEY;
+/** Prefer the public key selected by the browser build; it must match the key used by the app's Supabase client. */
+export const supabaseKey = request => String(request?.headers?.apikey || '').trim() || envKey(request?.env) || envKey() || PUBLIC_KEY;
 
 export const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 export const isUuid = value => typeof value === 'string' && UUID.test(value);
@@ -33,7 +45,7 @@ export const isOwner = user => Boolean(user?.id && user.email_confirmed_at && St
 export async function updateUserMetadata(ctx, data) {
   let response;
   try {
-    response = await fetch(`${SUPABASE}/auth/v1/user`, {
+    response = await fetch(`${ctx.supabaseUrl || SUPABASE}/auth/v1/user`, {
       method: 'PUT', headers: { apikey: ctx.key, Authorization: `Bearer ${ctx.token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ data }), signal: AbortSignal.timeout(10000),
     });
@@ -54,27 +66,28 @@ const fail = (response, status, error) => response.status(status).json({ error }
 export async function authenticate(request, response, { optional = false } = {}) {
   const auth = request.headers.authorization || '';
   const key = supabaseKey(request);
+  const url = projectUrl(request.env, request.headers.apikey);
   if (!key) { fail(response, 503, 'Supabase API key is not configured.'); return null; }
   if (!/^Bearer\s+\S+/.test(auth)) {
-    if (optional) return makeContext(null, '', key, request.env);
+    if (optional) return makeContext(null, '', key, request.env, url);
     fail(response, 401, 'Sign in first.');
     return null;
   }
   const token = auth.replace(/^Bearer\s+/i, '');
   let user = null;
   try {
-    const result = await fetch(`${SUPABASE}/auth/v1/user`, { headers: { Authorization: `Bearer ${token}`, apikey: key }, signal: AbortSignal.timeout(10000) });
+    const result = await fetch(`${url}/auth/v1/user`, { headers: { Authorization: `Bearer ${token}`, apikey: key }, signal: AbortSignal.timeout(10000) });
     if (result.ok) user = await result.json();
   } catch { fail(response, 503, 'Sign-in service unavailable.'); return null; }
   if (!user?.id) {
-    if (optional) return makeContext(null, '', key, request.env);
+    if (optional) return makeContext(null, '', key, request.env, url);
     fail(response, 401, 'Invalid or expired session.');
     return null;
   }
-  return makeContext(user, token, key, request.env);
+  return makeContext(user, token, key, request.env, url);
 }
 
-function makeContext(user, token, key, environment = null) {
+function makeContext(user, token, key, environment = null, url = SUPABASE) {
   const headers = (extra = {}) => ({ apikey: key, Authorization: `Bearer ${token || key}`, 'Content-Type': 'application/json', ...extra });
   const send = async (url, init = {}) => {
     let result;
@@ -94,13 +107,13 @@ function makeContext(user, token, key, environment = null) {
     return data;
   };
   return {
-    user, token, key, env: environment,
+    user, token, key, env: environment, supabaseUrl: url,
     // rest('mw_posts?select=*&limit=5') returns rows; rest(path, { method: 'POST', body, returning: true })
-    rest: (path, { method = 'GET', body, returning = false, prefer = '' } = {}) => send(`${SUPABASE}/rest/v1/${path}`, {
+    rest: (path, { method = 'GET', body, returning = false, prefer = '' } = {}) => send(`${url}/rest/v1/${path}`, {
       method, ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       headers: { Prefer: [returning ? 'return=representation' : '', prefer].filter(Boolean).join(',') || 'return=minimal' },
     }),
-    rpc: (name, args = {}) => send(`${SUPABASE}/rest/v1/rpc/${name}`, { method: 'POST', body: JSON.stringify(args) }),
+    rpc: (name, args = {}) => send(`${url}/rest/v1/rpc/${name}`, { method: 'POST', body: JSON.stringify(args) }),
   };
 }
 

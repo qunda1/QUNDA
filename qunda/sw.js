@@ -1,7 +1,7 @@
 // QUNDA Android and web app service worker.
 // Precaches the new app shell (index.html + app/ modules) so startup never waits for the network; the feed itself
 // comes from IndexedDB (app/core/store.js). Other assets are cached on first use by the shared stale-while-revalidate rule.
-const CACHE='qunda-v278-entry-flow';
+const CACHE='qunda-v279-auth-connectivity';
 const SHELL=['./','./index.html','./manifest.json','./assets/qunda_watermark.png','./img/47261.webp','./img/47262.webp','./img/47263.webp','./img/47264.webp','./brand/qunda-icon.webp','./brand/qunda-lockup.webp','./brand-rebrand.js',
   './app/brand-scenes.css?v=1',
   './app/app.css?v=45','./install-prompt.js','./app/main.js','./app/config.js',

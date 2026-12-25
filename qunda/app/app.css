@@ -1995,20 +1995,12 @@ html[data-low-end] .call-btn, html[data-low-end] .call-controls, html[data-low-e
 .auth-submit:disabled, .auth-switch:disabled { opacity: .58; cursor: wait; }
 .auth-submit[data-loading="true"] { position: relative; }
 .auth-message { min-height: 0; margin: 0; color: #ffd2dc; text-align: left; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+.auth-message[data-kind="success"] { color: #b8f5d0; }
 .auth-message:empty { display: none; }
 .auth-confirmation-sheet { max-height: min(78vh, 560px); max-height: min(78dvh, 560px); padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 .auth-confirmation-sheet .sheet-body { max-height: min(66vh, 480px); max-height: min(66dvh, 480px); gap: 14px; overflow-y: auto; overscroll-behavior: contain; }
 .auth-confirmation-copy, .auth-confirmation-fallback { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
-.auth-notice-sheet { max-height: min(70vh, 440px); max-height: min(70dvh, 440px); padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); border: 1px solid rgba(190,181,255,.32); border-top-color: rgba(215,198,255,.65); background: radial-gradient(120% 70% at 50% 0, rgba(97,76,183,.27), transparent 68%), linear-gradient(160deg, rgba(20,21,62,.99), rgba(7,9,29,.99) 72%); box-shadow: 0 0 0 1px rgba(114,146,255,.1), 0 -12px 48px rgba(105,60,205,.36), 0 0 34px rgba(84,127,255,.12); }
-.auth-notice-sheet .sheet-title { color: #f7f3ff; text-shadow: 0 0 18px rgba(166,135,255,.42); }
-.auth-notice-sheet .sheet-body { max-height: min(58vh, 360px); max-height: min(58dvh, 360px); gap: 14px; overflow-y: auto; overscroll-behavior: contain; }
-.auth-notice-copy { margin: 0; padding: 14px; border: 1px solid rgba(255,255,255,.12); border-radius: 14px; background: rgba(5,7,25,.72); color: #fff; font-size: 15px; font-weight: 650; line-height: 1.55; overflow-wrap: anywhere; }
-.auth-notice-hint { margin: 0; color: #d7d1eb; font-size: 13px; line-height: 1.5; }
-.auth-notice-actions { display: grid; min-width: 0; gap: 10px; }
-.auth-notice-actions > * { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: center; text-align: center; }
-.auth-notice-actions > *:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
-.auth-notice-cancel { border: 1px solid rgba(190,181,255,.3); border-radius: 12px; background: rgba(255,255,255,.07); color: #f5f1ff; font-weight: 700; }
-.auth-notice-cancel:hover { background: rgba(255,255,255,.13); }
+
 .password-sheet { inset: 50% auto auto 50%; width: min(440px, calc(100vw - 32px)); max-height: min(80vh, 560px); max-height: min(80dvh, 560px); margin: 0; border-radius: 24px; padding: 0 16px calc(18px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, calc(50vh + 100%)); }
 .sheet-layer.open .sheet.password-sheet { transform: translate(-50%, -50%); }
 .password-reset-sheet { inset: 50% auto auto 50%; width: min(440px, calc(100vw - 32px)); max-height: min(80vh, 560px); max-height: min(80dvh, 560px); margin: 0; border-radius: 24px; padding: 0 16px calc(18px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, calc(50vh + 100%)); }
@@ -2055,9 +2047,8 @@ html[data-low-end] .call-btn, html[data-low-end] .call-controls, html[data-low-e
 .auth-language-button > span:nth-child(2) { flex: 1; color: var(--fg); }
 .auth-language-chevron { font-size: 18px; }
 @media (min-width: 720px) {
-  .sheet-layer.open .sheet.auth-confirmation-sheet, .sheet-layer.open .sheet.auth-notice-sheet { inset: 50% auto auto 50%; width: min(520px, calc(100vw - 32px)); margin: 0; border-radius: 24px; transform: translate(-50%, -50%); }
+  .sheet-layer.open .sheet.auth-confirmation-sheet { inset: 50% auto auto 50%; width: min(520px, calc(100vw - 32px)); margin: 0; border-radius: 24px; transform: translate(-50%, -50%); }
   .sheet-layer.open .sheet.auth-confirmation-sheet { max-height: min(78dvh, 560px); }
-  .sheet-layer.open .sheet.auth-notice-sheet { max-height: min(70dvh, 440px); }
   .sheet-layer.open .sheet.password-reset-sheet { width: min(440px, calc(100vw - 32px)); }
 }
 .sheet.language-sheet { max-height: min(70dvh, 560px); padding: 0 16px calc(18px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; }

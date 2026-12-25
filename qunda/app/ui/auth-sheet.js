@@ -1,7 +1,7 @@
 // Sign-in sheet (email + password through supabase-js, loaded only when this opens).
 import { t, lang, languages, setLanguage } from '../core/i18n.js';
 import { auth, beginGoogleOAuth, supabase } from '../core/net.js';
-import { authErrorMessage, normalizeAuthEmail } from '../core/auth-errors.js';
+import { normalizeAuthEmail } from '../core/auth-errors.js';
 import { bus } from '../core/events.js';
 import { Sheet } from './sheet.js';
 import { h, icon, toast } from './dom.js';
@@ -9,7 +9,24 @@ import { displayNameFromEmail as deriveNameFromEmail } from '../data/usernames.j
 import { ensureUserProfile } from '../data/profiles.js';
 import { ForgotPasswordSheet } from './forgot-password-sheet.js';
 
-let nextAuthNoticeId = 0;
+function describeAuthError(error) {
+  const status = Number(error?.status || error?.statusCode);
+  const code = error?.code || error?.error_code;
+  const details = [
+    error?.message,
+    error?.error_description,
+    typeof error?.error === 'string' ? error.error : '',
+    error?.details,
+    error?.hint,
+  ].filter(value => typeof value === 'string' && value.trim());
+  const summary = details[0] || (error instanceof Error ? error.message : String(error || 'Unknown authentication error'));
+  return [
+    Number.isFinite(status) && status > 0 ? `HTTP ${status}` : '',
+    code ? `Code ${code}` : '',
+    summary,
+    ...details.slice(1),
+  ].filter(Boolean).join(' — ');
+}
 
 function passwordControl(input) {
   const toggle = h('button', {
@@ -27,10 +44,6 @@ function passwordControl(input) {
   return h('div', { class: 'auth-password-field' }, input, toggle);
 }
 
-function authError(error) {
-  return authErrorMessage(error);
-}
-
 function fieldError(input) {
   if (input.validity.valueMissing) {
     return t('authFieldRequired').replace('{field}', input.getAttribute('aria-label') || t('authThisField'));
@@ -40,72 +53,20 @@ function fieldError(input) {
   return '';
 }
 
-class AuthNoticeSheet {
-  constructor() {
-    this.sheet = new Sheet({ title: t('authNoticeTitle'), className: 'auth-notice-sheet' });
-    this.sheet.heading.id = `mw-auth-notice-title-${++nextAuthNoticeId}`;
-    this.sheet.panel.setAttribute('aria-labelledby', this.sheet.heading.id);
-    this.copy = h('p', { class: 'auth-notice-copy', role: 'alert', 'aria-live': 'assertive' });
-    this.copy.id = `mw-auth-notice-copy-${nextAuthNoticeId}`;
-    this.sheet.panel.setAttribute('aria-describedby', this.copy.id);
-    this.hint = h('p', { class: 'auth-notice-hint' }, t('authNoticeHint'));
-    this.acceptButton = h('button', {
-      class: 'pill-btn hot wide auth-notice-accept', type: 'button',
-      onclick: () => this.choose(true),
-    }, t('authTryAgain'));
-    this.cancelButton = h('button', {
-      class: 'pill-btn auth-notice-cancel', type: 'button',
-      onclick: () => this.choose(false),
-    }, t('cancel'));
-    this.sheet.body.append(
-      this.copy,
-      this.hint,
-      h('div', { class: 'auth-notice-actions' }, this.acceptButton, this.cancelButton),
-    );
-    this.onAccept = null;
-  }
-
-  refreshLanguage() {
-    this.sheet.title = t('authNoticeTitle');
-    this.hint.textContent = t('authNoticeHint');
-    this.acceptButton.textContent = t(this.acceptLabel || 'authTryAgain');
-    this.cancelButton.textContent = t('cancel');
-    if (this.messageProvider) this.copy.textContent = this.messageProvider();
-  }
-
-  open(message, { onAccept, acceptLabel = 'authTryAgain', messageProvider = null } = {}) {
-    this.copy.textContent = String(message || t('authGenericError'));
-    this.messageProvider = messageProvider;
-    this.acceptLabel = acceptLabel;
-    this.hint.textContent = t('authNoticeHint');
-    this.acceptButton.textContent = t(acceptLabel);
-    this.cancelButton.textContent = t('cancel');
-    this.onAccept = onAccept || null;
-    this.sheet.open();
-  }
-
-  choose(accept) {
-    const callback = this.onAccept;
-    this.onAccept = null;
-    this.sheet.close();
-    if (accept) callback?.();
-  }
-}
-
 export class AuthSheet {
   constructor() {
     this.sheet = new Sheet({ title: t('signIn'), className: 'auth-sheet' });
     const email = h('input', {
-      id: 'auth-email', class: 'field', type: 'email', autocomplete: 'email', inputmode: 'email', autocapitalize: 'none',
+      id: 'auth-email', class: 'field', type: 'email', autocomplete: 'off', inputmode: 'email', autocapitalize: 'none',
       placeholder: t('emailPlaceholder'),
       'aria-label': t('email'), required: true,
     });
     const password = h('input', {
-      id: 'auth-password', class: 'field', type: 'password', autocomplete: 'current-password',
+      id: 'auth-password', class: 'field', type: 'password', autocomplete: 'off',
       placeholder: t('passwordPlaceholder'), 'aria-label': t('password'), required: true,
     });
     const confirmPassword = h('input', {
-      id: 'auth-confirm-password', class: 'field', type: 'password', autocomplete: 'new-password',
+      id: 'auth-confirm-password', class: 'field', type: 'password', autocomplete: 'off',
       placeholder: t('confirmPasswordPlaceholder'), 'aria-label': t('confirmPassword'),
     });
     const emailWrap = h('div', { class: 'auth-field-wrap' },
@@ -139,10 +100,15 @@ export class AuthSheet {
     const policyLink = h('a', { class: 'link center', href: '/privacy.html' }, t('privacyPolicy'));
     const authDivider = h('div', { class: 'auth-divider', 'aria-hidden': 'true' }, h('span'), h('b', {}, t('or')), h('span'));
     const forgotPasswordSheet = new ForgotPasswordSheet();
-    const authNoticeSheet = new AuthNoticeSheet();
-    const showAuthNotice = (notice, onAccept, acceptLabel = 'authTryAgain', messageProvider = null) => {
-      message.textContent = '';
-      authNoticeSheet.open(notice, { onAccept, acceptLabel, messageProvider });
+    const showInlineMessage = (text, kind = 'status') => {
+      delete message.dataset.i18n;
+      message.textContent = text;
+      message.dataset.kind = kind;
+      message.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+      message.setAttribute('aria-live', kind === 'error' ? 'assertive' : 'polite');
+    };
+    const showInlineError = error => {
+      showInlineMessage(describeAuthError(error), 'error');
     };
     const close = h('button', {
       class: 'auth-close', type: 'button', 'aria-label': t('close'), title: t('close'),
@@ -172,8 +138,7 @@ export class AuthSheet {
           }
         } catch (error) {
           google.disabled = false;
-          delete message.dataset.i18n;
-          showAuthNotice(authError(error), () => google.click());
+          showInlineError(error);
         }
       },
     }, h('span', { class: 'auth-google-mark', 'aria-hidden': 'true' }, 'G'), t('continueWithGoogle'));
@@ -227,7 +192,6 @@ export class AuthSheet {
       for (const input of fieldErrors.keys()) {
         if (input !== confirmPassword && input.getAttribute('aria-invalid') === 'true') validate(input);
       }
-      authNoticeSheet.refreshLanguage();
     };
     document.addEventListener('mw:languagechange', updateFormLanguage);
     for (const input of fieldErrors.keys()) {
@@ -252,7 +216,6 @@ export class AuthSheet {
       confirmPasswordWrap.hidden = !creating;
       confirmPassword.required = creating;
       confirmPassword.minLength = creating ? 8 : 0;
-      password.autocomplete = creating ? 'new-password' : 'current-password';
       password.minLength = creating ? 8 : 0;
       password.placeholder = t(creating ? 'newPasswordPlaceholder' : 'passwordPlaceholder');
       forgotPassword.hidden = creating;
@@ -262,6 +225,9 @@ export class AuthSheet {
       policyLink.hidden = false;
       message.textContent = '';
       delete message.dataset.i18n;
+      delete message.dataset.kind;
+      message.setAttribute('role', 'status');
+      message.setAttribute('aria-live', 'polite');
       for (const input of fieldErrors.keys()) {
         input.removeAttribute('aria-invalid');
         fieldErrors.get(input).textContent = '';
@@ -280,6 +246,7 @@ export class AuthSheet {
     const form = h('form', {
       class: 'stack auth-form',
       'data-mode': mode,
+      autocomplete: 'off',
       novalidate: true,
       onsubmit: async event => {
         event.preventDefault();
@@ -290,10 +257,8 @@ export class AuthSheet {
         if (invalid.length) {
           const invalidField = invalid[0];
           const error = fieldErrors.get(invalidField)?.textContent || fieldError(invalidField);
-          showAuthNotice(error, () => invalidField.focus(), 'authTryAgain', () => {
-            validate(invalidField);
-            return fieldErrors.get(invalidField)?.textContent || fieldError(invalidField);
-          });
+          showInlineError(error);
+          invalidField.focus({ preventScroll: true });
           return;
         }
         submit.disabled = true;
@@ -303,6 +268,9 @@ export class AuthSheet {
         forgotPassword.disabled = true;
         submit.dataset.loading = 'true';
         message.dataset.i18n = 'loading';
+        message.dataset.kind = 'status';
+        message.setAttribute('role', 'status');
+        message.setAttribute('aria-live', 'polite');
         message.textContent = t('loading');
         try {
           const sb = await supabase();
@@ -319,12 +287,18 @@ export class AuthSheet {
           }
           const { data, error } = result;
           if (error) throw error;
+          if (mode === 'signup' && !data?.session && data?.user) {
+            password.value = '';
+            confirmPassword.value = '';
+            showInlineMessage(t('authEmailNotConfirmed'), 'success');
+            return;
+          }
+          if (!data?.session) throw new Error('Supabase returned HTTP 200 without an authenticated session.');
           if (mode === 'signup') {
-            if (data.session && data.user) {
-              void ensureUserProfile(sb, data.user).catch(profileError => {
-                console.warn('[auth] signup profile could not be initialized', profileError);
-              });
-            }
+            const user = data.user || data.session.user;
+            if (user) void ensureUserProfile(sb, user).catch(profileError => {
+              console.warn('[auth] signup profile could not be initialized', profileError);
+            });
           }
           password.value = '';
           confirmPassword.value = '';
@@ -333,15 +307,11 @@ export class AuthSheet {
           this.sheet.close();
           toast(mode === 'signup' ? t('accountCreated') : '✓');
         } catch (error) {
-          delete message.dataset.i18n;
           console.warn('[auth] signup or sign-in failed', {
             code: error?.code || error?.error_code || '',
             status: error?.status || 0,
           });
-          toast(authError(error));
-          showAuthNotice(authError(error), () => {
-            form.requestSubmit();
-          }, 'authTryAgain', () => authError(error));
+          showInlineError(error);
         } finally {
           submit.disabled = false;
           signInMode.disabled = false;
@@ -354,12 +324,12 @@ export class AuthSheet {
     },
     modeSwitcher,
     subtitle,
+    message,
     emailWrap,
     passwordWrap,
     confirmPasswordWrap,
     forgotPassword,
     submit,
-    message,
     authDivider,
     google,
     policyLink);

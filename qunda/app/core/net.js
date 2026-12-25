@@ -523,9 +523,16 @@ async function send(url, options = {}, retried = false, networkRetries = 0) {
   const address = apiRequestAddress(url);
   enforceAuthenticatedMutation(address, method);
   const token = authed ? await accessToken() : null;
+  const apiOrigin = new URL(config.api.base, location.origin).origin;
+  const isSiteApi = address.origin === apiOrigin && address.pathname.startsWith('/api/');
   const init = {
     method,
-    headers: { Accept: 'application/json', ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...headers },
+    headers: {
+      Accept: 'application/json',
+      ...(isSiteApi ? { apikey: config.supabase.anonKey } : {}),
+      ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+      ...headers,
+    },
     body: body === undefined ? undefined : JSON.stringify(body),
     signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(timeout)]) : AbortSignal.timeout(timeout),
   };

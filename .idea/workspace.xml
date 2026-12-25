@@ -4,7 +4,18 @@
     <option name="autoReloadType" value="NONE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="f4971aae-4a7c-4eb0-995a-8e2d2f9e3df6" name="Changes" comment="" />
+    <list default="true" id="f4971aae-4a7c-4eb0-995a-8e2d2f9e3df6" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/caches/deviceStreaming.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/caches/deviceStreaming.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api/_lib/supa.js" beforeDir="false" afterPath="$PROJECT_DIR$/api/_lib/supa.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/qunda/app/app.css" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/app/app.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/qunda/app/core/i18n.js" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/app/core/i18n.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/qunda/app/core/locales/ar.js" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/app/core/locales/ar.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/qunda/app/core/locales/es.js" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/app/core/locales/es.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/qunda/app/core/locales/fr.js" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/app/core/locales/fr.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/qunda/app/core/net.js" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/app/core/net.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/qunda/app/ui/auth-sheet.js" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/app/ui/auth-sheet.js" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -13,7 +24,7 @@
   <component name="ClangdSettings">
     <option name="formatViaClangd" value="false" />
   </component>
-  <component name="ExecutionTargetManager" SELECTED_TARGET="device_and_snapshot_combo_box_target[LocalEmulator::path=C:\Users\Tanzania\.android\avd\Medium_Phone.avd]" />
+  <component name="ExecutionTargetManager" SELECTED_TARGET="device_and_snapshot_combo_box_target[]" />
   <component name="ExternalProjectsData">
     <projectState path="$PROJECT_DIR$">
       <ProjectState />
@@ -56,7 +67,7 @@
     "cidr.known.project.marker": "true",
     "git-widget-placeholder": "main",
     "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "D:/Alfa na Omega/QUNDA",
+    "last_opened_file_path": "H:/QUNDA",
     "settings.editor.selected.configurable": "org.jetbrains.plugins.github.ui.GithubSettingsConfigurable"
   }
 }]]></component>
@@ -143,8 +154,9 @@
       <list>
         <HostState>
           <option name="agentId" value="android-studio-agent-v2" />
-          <option name="conversationId" value="218bb097-0c73-46d4-adec-e847915866ce" />
+          <option name="conversationId" value="abbb7816-908a-496d-ab78-b75fb0229988" />
           <option name="hostId" value="TOOL_WINDOW" />
+          <option name="wasEmpty" value="true" />
         </HostState>
       </list>
     </option>
