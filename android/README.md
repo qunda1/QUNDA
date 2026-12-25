@@ -1,6 +1,6 @@
 # QUNDA Android app
 
-QUNDA's Android wrapper uses Capacitor and Android Studio. `MainActivity` opens the bundled `index.html` feed directly; there is no separate “QUNDA” launch page. The WebView loads the packaged files staged from `qunda/`; it does not open a browser tab or use a remote `server.url`. App/API requests use the production QUNDA API, while Supabase remains the Auth and Database provider. The application ID is `com.masiyatunda.qunda`, the label is `QUNDA`, Internet access is enabled, and cleartext HTTP traffic is disabled.
+QUNDA's Android wrapper uses Capacitor and Android Studio. On launch, the WebView opens `https://masiyatunda.com/qunda/` directly, without a separate entry button or an external browser. The Capacitor navigation allowlist keeps both QUNDA site hosts inside the WebView. The app requires an internet connection to load its remote entry page. The application ID is `com.masiyatunda.qunda`, the label is `QUNDA`, Internet access is enabled, and cleartext HTTP traffic is disabled.
 
 ## Generate and open the Android project
 
@@ -14,7 +14,7 @@ npm.cmd run android:sync
 
 Open `android\capacitor` in Android Studio. Run `npm.cmd run android:sync` after changing web assets or Capacitor plugins. The sync script stages the QUNDA web bundle, syncs Capacitor, configures the app version and manifest, and copies the QUNDA launcher icons. Android platform source is tracked; Gradle caches, local SDK settings, and build outputs are ignored.
 
-The app's verified HTTPS App Link filters cover `https://masiyatunda.com/qunda...` and `https://www.masiyatunda.com/qunda...`. Native links are routed into the bundled QUNDA shell, and `server.allowNavigation` keeps both site hosts in the WebView without an address bar. The website publishes `.well-known/assetlinks.json` for package ID `com.masiyatunda.qunda`; replace its SHA-256 fingerprint if it differs from the APK's signing certificate.
+The app's verified HTTPS App Link filters cover `https://masiyatunda.com/qunda...` and `https://www.masiyatunda.com/qunda...`. Native links to these hosts stay in the QUNDA WebView without an address bar. The website publishes `.well-known/assetlinks.json` for package ID `com.masiyatunda.qunda`; replace its SHA-256 fingerprint if it differs from the APK's signing certificate.
 
 ## Debug build
 
