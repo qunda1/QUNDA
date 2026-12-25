@@ -1,7 +1,7 @@
 import { ApiError } from './supa.js';
 
 export function r2Bucket(request, name = 'R2_BUCKET') {
-  const primaryName = name === 'R2_PRIVATE_BUCKET' ? 'R2_PRIVATE_BUCKET' : 'R2_BUCKET';
+  const primaryName = ['R2_BUCKET', 'R2_PRIVATE_BUCKET', 'R2_RECORDINGS_BUCKET'].includes(name) ? name : 'R2_BUCKET';
   const bucket = request?.env?.[primaryName];
 
   if (!bucket || typeof bucket.put !== 'function' || typeof bucket.get !== 'function' || typeof bucket.delete !== 'function') {
