@@ -68,6 +68,41 @@ function canvasToBlob(canvas, type, quality) {
   });
 }
 
+async function decodeEditableImage(file, fallbackUrl = '') {
+  if (typeof createImageBitmap === 'function' && file) {
+    try {
+      const bitmap = await createImageBitmap(file);
+      if (bitmap.width > 0 && bitmap.height > 0) {
+        return { source: bitmap, width: bitmap.width, height: bitmap.height, release: () => bitmap.close?.() };
+      }
+      bitmap.close?.();
+    } catch { /* Fall back to <img> decoding for WebView/EXIF/MIME quirks. */ }
+  }
+  const loadViaImage = src => new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => (image.naturalWidth && image.naturalHeight
+      ? resolve(image)
+      : reject(new Error(t('photoCropFailed'))));
+    image.onerror = () => reject(new Error(t('photoCropFailed')));
+    image.src = src;
+  });
+  let objectUrl = '';
+  try {
+    if (file) {
+      objectUrl = URL.createObjectURL(file);
+      const image = await loadViaImage(objectUrl);
+      return { source: image, width: image.naturalWidth, height: image.naturalHeight, release: () => URL.revokeObjectURL(objectUrl) };
+    }
+  } catch {
+    if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = ''; }
+  }
+  if (fallbackUrl && /^(?:blob:|data:)/i.test(fallbackUrl)) {
+    const image = await loadViaImage(fallbackUrl);
+    return { source: image, width: image.naturalWidth, height: image.naturalHeight, release: () => {} };
+  }
+  throw new Error(t('photoCropFailed'));
+}
+
 function formatSoundDuration(seconds) {
   const duration = Number(seconds);
   if (!Number.isFinite(duration) || duration < 0) return '—';
@@ -885,11 +920,11 @@ export class ComposeSheet {
         if (!edit || (edit.zoom === 1 && edit.panX === 0 && edit.panY === 0 && edit.fit === 'fit'
           && edit.filter === 'original' && edit.brightness === 100 && edit.contrast === 100
           && edit.saturation === 100 && edit.rotation === 0 && !edit.text && !edit.sticker)) continue;
-        const bitmap = await createImageBitmap(entry.file);
+        const decoded = await decodeEditableImage(entry.file, entry.url);
         try {
           const rotated = edit.rotation % 180 !== 0;
-          const orientedWidth = rotated ? bitmap.height : bitmap.width;
-          const orientedHeight = rotated ? bitmap.width : bitmap.height;
+          const orientedWidth = rotated ? decoded.height : decoded.width;
+          const orientedHeight = rotated ? decoded.width : decoded.height;
           const frame = this.editorImage.parentElement.getBoundingClientRect();
           const frameAspect = frame.width && frame.height ? frame.width / frame.height : orientedWidth / orientedHeight;
           let outputWidth = orientedWidth;
@@ -922,10 +957,10 @@ export class ComposeSheet {
           context.filter = `${filter} brightness(${edit.brightness}%) contrast(${edit.contrast}%) saturate(${edit.saturation}%)`;
           context.translate(canvas.width / 2, canvas.height / 2);
           context.rotate(edit.rotation * Math.PI / 180);
-          context.drawImage(bitmap,
-            -bitmap.width * scale / 2 + edit.panX / Math.max(1, frame.width) * canvas.width,
-            -bitmap.height * scale / 2 + edit.panY / Math.max(1, frame.height) * canvas.height,
-            bitmap.width * scale, bitmap.height * scale);
+          context.drawImage(decoded.source,
+            -decoded.width * scale / 2 + edit.panX / Math.max(1, frame.width) * canvas.width,
+            -decoded.height * scale / 2 + edit.panY / Math.max(1, frame.height) * canvas.height,
+            decoded.width * scale, decoded.height * scale);
           const text = edit.text || edit.sticker;
           if (text) {
             context.setTransform(1, 0, 0, 1, 0, 0);
@@ -941,12 +976,16 @@ export class ComposeSheet {
             context.strokeText(text, x, y, canvas.width * .82);
             context.fillText(text, x, y, canvas.width * .82);
           }
-          const blob = await canvasToBlob(canvas, entry.file.type || 'image/jpeg', 0.94);
-          const file = new File([blob], entry.file.name, { type: blob.type });
+          const rawType = String(entry.file.type || '').toLowerCase().split(';', 1)[0].trim();
+          const outputType = ['image/jpeg', 'image/png', 'image/webp'].includes(rawType) ? rawType : 'image/jpeg';
+          const blob = await canvasToBlob(canvas, outputType, 0.94);
+          const extension = blob.type === 'image/png' ? 'png' : blob.type === 'image/webp' ? 'webp' : 'jpg';
+          const baseName = String(entry.file.name || 'photo').replace(/\.[^.]+$/, '') || 'photo';
+          const file = new File([blob], `${baseName}.${extension}`, { type: blob.type || outputType });
           if (file.size > MAX_IMAGE) throw new Error(t('imageTooBig'));
           editedFiles.push({ entry, file, url: URL.createObjectURL(file) });
         } finally {
-          bitmap.close();
+          decoded.release();
         }
       }
       for (const { entry, file, url } of editedFiles) {
@@ -2005,10 +2044,13 @@ export class ComposeSheet {
     }
     let portraitCount = 0;
     try {
-      for (const { file } of this.files) {
-        const bitmap = await createImageBitmap(file);
-        if (bitmap.height > bitmap.width * 1.15) portraitCount++;
-        bitmap.close();
+      for (const { file, url } of this.files) {
+        const decoded = await decodeEditableImage(file, url);
+        try {
+          if (decoded.height > decoded.width * 1.15) portraitCount++;
+        } finally {
+          decoded.release();
+        }
       }
     } catch (error) {
       console.warn('[compose] slideshow style analysis unavailable', error);

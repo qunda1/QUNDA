@@ -9,7 +9,7 @@
 //   GET  /api/milkyway-feed?action=saved               (signed in) → { saved: [{ postId, savedAt }] }
 import { route, isUuid, eq, inList, ApiError, isMissingSchema, requireUuid } from './_lib/supa.js';
 import { savedAmong, setSaved, savedList } from './_lib/saves.js';
-import { publicMediaKey, publicMediaUrl } from './_lib/r2.js';
+import { mediaProxyUrl, publicMediaKey, publicMediaUrl } from './_lib/r2.js';
 
 const FOLLOW_TABLES = ['mw_follows', 'follows'];
 const clamp = (value, min, max, fallback) => {
@@ -24,7 +24,7 @@ const portfolioMediaUrl = (request, value) => {
   const source = typeof value === 'string' ? value.trim() : '';
   if (!source) return '';
   const key = publicMediaKey(request, source);
-  if (key) return publicMediaUrl(request, key);
+  if (key) return publicMediaUrl(request, key) || mediaProxyUrl(key);
   return /^https:\/\//i.test(source) && !/\/storage\/v1\/object\/(?:public|sign)\//i.test(source) ? source : '';
 };
 const mediaItems = (request, value) => Array.isArray(value)

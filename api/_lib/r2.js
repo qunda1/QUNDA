@@ -35,6 +35,13 @@ export function publicMediaUrl(request, key) {
 export function publicMediaKey(request, value) {
   const source = String(value || '').trim().replace(/^(?:\.\/)+/, '');
   if (!source) return '';
+  if (/^\/api\/milkyway-media\b/i.test(source) || /^https?:\/\/[^/]+\/api\/milkyway-media\b/i.test(source)) {
+    try {
+      const address = new URL(source, 'https://www.masiyatunda.com');
+      const proxyKey = address.searchParams.get('key');
+      if (address.searchParams.get('action') === 'redirect' && proxyKey) return mediaKey(proxyKey);
+    } catch { return ''; }
+  }
   let path = source;
   if (/^https?:\/\//i.test(source)) {
     let address;
@@ -101,4 +108,48 @@ export function boundedBody(body, maxBytes) {
     },
     cancel(reason) { return reader.cancel(reason); },
   });
+}
+
+// Cloudflare R2Bucket.put() requires a body with a known byte length (Uint8Array / ArrayBuffer / FixedLengthStream).
+export async function boundedUploadBody(body, maxBytes, declaredLength = 0) {
+  if (!body || typeof body.getReader !== 'function') {
+    throw new ApiError(400, 'A streamed media file is required.');
+  }
+  const STREAM_THRESHOLD = 25 * 1024 * 1024;
+  if (Number.isInteger(declaredLength) && declaredLength > STREAM_THRESHOLD && declaredLength <= maxBytes
+    && typeof globalThis.FixedLengthStream === 'function') {
+    const fixed = new globalThis.FixedLengthStream(declaredLength);
+    boundedBody(body, maxBytes).pipeTo(fixed.writable).catch(() => {});
+    return fixed.readable;
+  }
+  const reader = body.getReader();
+  const chunks = [];
+  let length = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const chunk = value instanceof Uint8Array ? value : new Uint8Array(value);
+      length += chunk.byteLength;
+      if (length > maxBytes) {
+        await reader.cancel('Upload exceeds the file size limit.');
+        throw new ApiError(413, 'Media exceeds the upload size limit.');
+      }
+      chunks.push(chunk);
+    }
+  } finally {
+    reader.releaseLock?.();
+  }
+  if (!length) throw new ApiError(400, 'Media file is empty.');
+  const combined = new Uint8Array(length);
+  let offset = 0;
+  for (const chunk of chunks) {
+    combined.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return combined;
+}
+
+export function mediaProxyUrl(key) {
+  return `/api/milkyway-media?action=redirect&key=${encodeURIComponent(key)}`;
 }

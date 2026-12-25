@@ -6,12 +6,11 @@
   <component name="ChangeListManager">
     <list default="true" id="f4971aae-4a7c-4eb0-995a-8e2d2f9e3df6" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/api/_lib/post-share.js" beforeDir="false" afterPath="$PROJECT_DIR$/api/_lib/post-share.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/api/_lib/r2.js" beforeDir="false" afterPath="$PROJECT_DIR$/api/_lib/r2.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api/milkyway-feed.js" beforeDir="false" afterPath="$PROJECT_DIR$/api/milkyway-feed.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/api/milkyway-media.js" beforeDir="false" afterPath="$PROJECT_DIR$/api/milkyway-media.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/qunda/app/ui/compose-sheet.js" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/app/ui/compose-sheet.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/qunda/app/ui/profile-view.js" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/app/ui/profile-view.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/qunda/media-images.js" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/media-images.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/sw-cache.js" beforeDir="false" afterPath="$PROJECT_DIR$/sw-cache.js" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

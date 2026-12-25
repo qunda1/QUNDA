@@ -1,5 +1,5 @@
 import { authenticate, ApiError, isOwner } from './_lib/supa.js';
-import { boundedBody, mediaKey, publicMediaUrl, r2Bucket, ownedMediaKey } from './_lib/r2.js';
+import { boundedUploadBody, mediaKey, mediaProxyUrl, publicMediaUrl, r2Bucket, ownedMediaKey } from './_lib/r2.js';
 
 const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
 const PUBLIC_TYPES = /^(?:image\/(?:jpeg|png|webp|gif|avif)|video\/(?:mp4|webm|quicktime|ogg)|audio\/(?:mpeg|mp4|ogg|webm|wav|aac)|application\/(?:pdf|msword|vnd\.openxmlformats-officedocument\.(?:wordprocessingml\.document|spreadsheetml\.sheet|presentationml\.presentation)|vnd\.ms-(?:excel|powerpoint))|text\/(?:plain|csv))$/i;
@@ -24,10 +24,10 @@ async function upload(request, response, ctx) {
     && scope === 'public'
     && /^(?:uploads|news|leaders|arts|site-media|campaigns)\//i.test(key);
   if (!ownKey && !allowedOwnerContent) throw new ApiError(403, 'Not allowed to upload to this media path.');
-  const url = scope === 'public' ? publicMediaUrl(request, key) : '';
-  if (scope === 'public' && !url) throw new ApiError(503, 'MEDIA_URL is not configured in Cloudflare.');
+  const configuredUrl = scope === 'public' ? publicMediaUrl(request, key) : '';
+  const url = scope === 'public' ? (configuredUrl || mediaProxyUrl(key)) : '';
   const bucket = r2Bucket(request, scope === 'public' ? 'R2_BUCKET' : 'R2_PRIVATE_BUCKET');
-  const body = boundedBody(request.rawBody, MAX_UPLOAD_BYTES);
+  const body = await boundedUploadBody(request.rawBody, MAX_UPLOAD_BYTES, length);
   await bucket.put(key, body, {
     httpMetadata: { contentType, cacheControl: scope === 'public' ? 'public, max-age=31536000, immutable' : 'private, no-store' },
     customMetadata: { ownerId: ctx.user.id },
@@ -110,8 +110,16 @@ export default async function handler(request, response) {
       const key = mediaKey(request.query?.key);
       if (/^(?:mw-dm-ephemeral|mw-group-walkie|mw-documents)\//i.test(key)) throw new ApiError(404, 'Media not found.');
       const url = publicMediaUrl(request, key);
-      if (!url) throw new ApiError(503, 'MEDIA_URL is not configured in Cloudflare.');
-      return response.redirect(302, url);
+      if (url) return response.redirect(302, url);
+      const bucket = r2Bucket(request, 'R2_BUCKET');
+      const object = await bucket.get(key);
+      if (!object) throw new ApiError(404, 'Media not found.');
+      const bytes = await object.arrayBuffer();
+      response.setHeader('Content-Type', object.httpMetadata?.contentType || 'application/octet-stream');
+      response.setHeader('Content-Length', String(bytes.byteLength));
+      response.setHeader('Cache-Control', object.httpMetadata?.cacheControl || 'public, max-age=3600');
+      response.setHeader('X-Content-Type-Options', 'nosniff');
+      return response.status(200).send(Buffer.from(bytes));
     } catch (error) {
       return sendError(response, error);
     }

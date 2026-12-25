@@ -419,12 +419,14 @@ async function queryProfilePosts(sb, id, username = '', offset = 0, own = false)
     return result;
   }).catch(error => ({ error }));
 
+  let hasSuccessfulQuery = false;
   if (own && id) {
     const authorPage = await queryProfilePostPage(sb, 'author_id', id, offset, { countExact: offset === 0 });
     if (authorPage.error) {
       errors.push(authorPage.error);
       console.warn('[profile] canonical author_id post query failed; trying legacy owner fields.', authorPage.error);
     } else {
+      hasSuccessfulQuery = true;
       results.push(...authorPage.rows);
       hasMore ||= authorPage.hasMore;
       if (Number.isFinite(authorPage.count)) exactCount = authorPage.count;
@@ -446,10 +448,11 @@ async function queryProfilePosts(sb, id, username = '', offset = 0, own = false)
       for (let index = 0; index < pages.length; index++) {
         const page = pages[index];
         if (page.error) {
-          errors.push(page.error);
+          if (!hasSuccessfulQuery) errors.push(page.error);
           console.warn(`[profile] fallback ${fallbackFilters[index][0]} post query failed.`, page.error);
           continue;
         }
+        hasSuccessfulQuery = true;
         results.push(...page.rows);
         hasMore ||= page.hasMore;
       }
@@ -469,6 +472,7 @@ async function queryProfilePosts(sb, id, username = '', offset = 0, own = false)
         console.warn(`[profile] ${ownerFilters[index][0]} post query failed.`, page.error);
         continue;
       }
+      hasSuccessfulQuery = true;
       results.push(...page.rows);
       hasMore ||= page.hasMore;
     }
@@ -476,8 +480,10 @@ async function queryProfilePosts(sb, id, username = '', offset = 0, own = false)
 
   const publicResult = await publicPostsPromise;
   if (publicResult.error) {
-    errors.push(publicResult.error);
+    if (!hasSuccessfulQuery) errors.push(publicResult.error);
     console.warn('[profile] public posts could not be loaded.', publicResult.error);
+  } else {
+    hasSuccessfulQuery = true;
   }
   const publicPosts = publicResult.posts || [];
   hasMore ||= publicPosts.length === PROFILE_POST_PAGE_SIZE;
@@ -487,7 +493,7 @@ async function queryProfilePosts(sb, id, username = '', offset = 0, own = false)
   if (offset === 0) {
     try { cached = cachedProfilePosts(id, username, sb); }
     catch (error) {
-      errors.push(error);
+      if (!hasSuccessfulQuery) errors.push(error);
       console.warn('[profile] cached posts could not be loaded.', error);
     }
   }
@@ -504,7 +510,7 @@ async function queryProfilePosts(sb, id, username = '', offset = 0, own = false)
     console.warn('[profile] exact post count was smaller than the merged rows; using the merged row count.');
   }
   const count = countExact ? exactCount + publicResult.count : null;
-  return { data, hasMore, count, countExact, error: errors[0] || null };
+  return { data, hasMore, count, countExact, error: hasSuccessfulQuery ? null : (errors[0] || null) };
 }
 
 async function loadProfilePosts(sb, id, username = '', offset = 0, own = false) {
