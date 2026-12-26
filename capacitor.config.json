@@ -8,7 +8,7 @@
   "server": {
     "androidScheme": "https",
     "hostname": "localhost",
-    "url": "https://masiyatunda.com/qunda/",
+    "url": "https://www.masiyatunda.com/qunda/",
     "allowNavigation": [
       "www.masiyatunda.com",
       "masiyatunda.com"
