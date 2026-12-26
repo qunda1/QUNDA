@@ -118,6 +118,7 @@ export async function identifyMediaFile(file) {
 
 export function openFilePicker(input) {
   if (!input || typeof input.click !== 'function') throw new Error('The media picker is unavailable on this device.');
+  if (!input.isConnected) document.body.appendChild(input);
   if (typeof input.showPicker === 'function') {
     try { input.showPicker(); return; } catch { /* Use the click fallback for WebViews and older browsers. */ }
   }
