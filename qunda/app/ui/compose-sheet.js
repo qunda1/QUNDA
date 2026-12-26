@@ -388,8 +388,6 @@ export class ComposeSheet {
       h('header', { class: 'creator-settings-head' }, h('strong', {}, t('cameraSettings')),
         h('button', { class: 'creator-settings-close', type: 'button', 'aria-label': t('close'), onclick: () => {
           this.cameraSettingsPanel.hidden = true;
-          moreButton?.classList?.remove('is-active');
-          moreButton?.setAttribute('aria-expanded', 'false');
           this.moreButton?.classList?.remove('is-active');
           this.moreButton?.setAttribute('aria-expanded', 'false');
         } }, '×')),
@@ -1023,8 +1021,6 @@ export class ComposeSheet {
     this.form.dataset.mode = showCreate ? 'create' : 'camera';
     this.stage.dataset.orientation = this.cameraOrientation;
     this.cameraSettingsPanel.hidden = true;
-    moreButton?.classList?.remove('is-active');
-    moreButton?.setAttribute('aria-expanded', 'false');
     this.moreButton?.classList?.remove('is-active');
     this.moreButton?.setAttribute('aria-expanded', 'false');
     this.zoomSlider.value = String(this.cameraZoom);
