@@ -912,43 +912,18 @@ export class ComposeSheet {
     toast('editor-open');
     if (!this.files.length || this.files.some(entry => entry.kind !== 'image')) return false;
     this.editorIndex = Math.min(this.editorIndex, this.files.length - 1);
-    this.leaveCameraView();
+    this.stopCamera();
     this.message.textContent = '';
     this.stageMessage.textContent = '';
     this.photoEditorMessage.textContent = '';
     this.form.dataset.view = 'editor';
     this.reviewPanel.hidden = true;
+    this.createHub.hidden = true;
     this.photoEditor.hidden = false;
     this.photoEditor.style.display = 'grid';
     this.photoEditor.style.zIndex = '99999';
     this.photoEditor.style.pointerEvents = 'auto';
-    this.createHub.hidden = true;
     this.paintPhotoEditor();
-
-    const openTime = Date.now();
-    this.editorOpenTimestamp = openTime;
-    this.editorLockedOpen = true;
-
-    if (!this.editorObserverGuarded && this.photoEditor) {
-      this.editorObserverGuarded = true;
-      const editorEl = this.photoEditor;
-      const observer = new MutationObserver(() => {
-        if (!this.editorLockedOpen) return;
-        if (Date.now() - openTime > 3000) { this.editorLockedOpen = false; return; }
-        if (editorEl.hidden || editorEl.style.display === 'none') {
-          const stack = new Error().stack || '';
-          const caller = stack.split('\n')[2]?.trim() || 'pickMedia/async reset';
-          console.warn('[compose editor guard] editor was hidden/reset by caller:', caller);
-          toast(`Blocked reset by: ${caller}`);
-          editorEl.hidden = false;
-          editorEl.style.display = 'grid';
-          editorEl.style.zIndex = '99999';
-          editorEl.style.pointerEvents = 'auto';
-        }
-      });
-      observer.observe(editorEl, { attributes: true, attributeFilter: ['hidden', 'style'] });
-    }
-
     toast('Photo editor opened');
     return true;
   }
@@ -1619,11 +1594,6 @@ export class ComposeSheet {
   async pickMedia(files) {
     toast('pickMedia-enter');
     this.releaseMedia(false);
-    this.photoEditor.hidden = true;
-    this.reviewPanel.hidden = true;
-    this.form.dataset.view = 'camera';
-    this.stageMessage.textContent = '';
-    this.mediaPending = false;
     this.mediaInput.value = '';
     this.preview.replaceChildren();
 
