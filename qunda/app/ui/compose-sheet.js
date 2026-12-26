@@ -236,9 +236,9 @@ export class ComposeSheet {
     this.sheet = new Sheet({ title: t('newPost'), className: 'compose-sheet creator-studio-sheet', dismissible: false, onClose: () => {
       this.wait?.stop('camera');
       this.wait?.stop('media');
-      this.#stopCamera();
-      this.#releaseMedia();
-      this.#pickAudio(null);
+      this.stopCamera();
+      this.releaseMedia();
+      this.pickAudio(null);
     } });
     this.files = [];
     this.mediaSelection = 0;
@@ -248,8 +248,8 @@ export class ComposeSheet {
     this.soundPreview = null;
     this.soundCategory = 'hot';
     this.soundQuery = '';
-    this.soundFavourites = this.#readSoundList('mw_sound_favourites');
-    this.soundRecent = this.#readSoundList('mw_sound_recent');
+    this.soundFavourites = this.readSoundList('mw_sound_favourites');
+    this.soundRecent = this.readSoundList('mw_sound_recent');
     this.mediaPending = false;
     this.audioPending = false;
     this.publishing = false;
@@ -261,12 +261,12 @@ export class ComposeSheet {
       hidden: true,
     });
     this.mediaInput.addEventListener('change', () => {
+      toast('picker-change');
       const files = [...(this.mediaInput.files || [])];
       console.log('[compose] mediaInput change fired, files count:', files.length);
-      toast(files.length ? `Selected ${files.length} file(s)` : 'No file selected');
-      void this.#pickMedia(files);
+      void this.pickMedia(files);
     });
-    this.audioInput = h('input', { type: 'file', accept: 'audio/*,.m4a,.aac,.wav,.ogg,.opus,.mp3', hidden: true, onchange: () => { void this.#pickAudio(this.audioInput.files?.[0] || null); } });
+    this.audioInput = h('input', { type: 'file', accept: 'audio/*,.m4a,.aac,.wav,.ogg,.opus,.mp3', hidden: true, onchange: () => { void this.pickAudio(this.audioInput.files?.[0] || null); } });
     this.caption = h('textarea', { class: 'field area', maxlength: '2200', placeholder: t('captionPlaceholder') });
     this.captionCount = h('small', { class: 'compose-count', 'aria-live': 'polite' }, `0 / ${this.caption.maxLength}`);
     this.caption.addEventListener('input', () => {
@@ -278,7 +278,7 @@ export class ComposeSheet {
       h('option', { value: 'cinema' }, t('styleCinema')),
       h('option', { value: 'page' }, t('stylePage')),
       h('option', { value: 'slide' }, t('styleSlide')));
-    this.assist = h('button', { class: 'pill-btn', type: 'button', onclick: () => this.#autoStyle() }, t('autoStyle'));
+    this.assist = h('button', { class: 'pill-btn', type: 'button', onclick: () => this.autoStyle() }, t('autoStyle'));
     this.audioPreview = h('div', { class: 'compose-audio-preview' });
     this.audioBar = h('div', { class: 'creator-audio-bar', hidden: true }, this.audioPreview);
     this.cameraStream = null;
@@ -312,7 +312,7 @@ export class ComposeSheet {
     }
     this.stageMessage = h('div', { class: 'creator-stage-message', role: 'status', 'aria-live': 'polite' });
     this.textStage = h('div', { class: 'creator-text-stage', hidden: true });
-    this.photoEditor = this.#createPhotoEditor();
+    this.photoEditor = this.createPhotoEditor();
     this.captionWrap = h('label', { class: 'creator-caption-wrap' },
       h('span', { class: 'creator-caption-label' }, t('captionLabel')),
       this.caption, this.captionCount);
@@ -324,7 +324,7 @@ export class ComposeSheet {
     this.createHub = h('section', { class: 'creator-hub', hidden: true });
     this.autoStyleNextSelection = false;
     this.modeButtons = [];
-    this.scheduleToggle = h('input', { type: 'checkbox', class: 'lc-switch', role: 'switch', onchange: () => this.#paintSchedule() });
+    this.scheduleToggle = h('input', { type: 'checkbox', class: 'lc-switch', role: 'switch', onchange: () => this.paintSchedule() });
     this.scheduleDate = h('input', { class: 'field compose-schedule-date', type: 'datetime-local', disabled: true, 'aria-label': t('studioScheduleTime') });
     this.scheduleDateWrap = h('div', { class: 'compose-schedule-date-wrap', 'aria-hidden': 'true' },
       h('div', { class: 'compose-schedule-date-inner' }, this.scheduleDate));
@@ -332,7 +332,7 @@ export class ComposeSheet {
     this.submit = h('button', { class: 'pill-btn hot wide compose-submit', type: 'submit' }, t('publish'));
     const soundButton = h('button', {
       class: 'creator-sound-button', type: 'button', 'aria-label': t('studioAddSound'),
-      onclick: () => this.#openSoundPicker(),
+      onclick: () => this.openSoundPicker(),
     }, h('span', { 'aria-hidden': 'true' }, '♫'), t('studioAddSound'));
     const createTitle = h('strong', { class: 'creator-create-title' }, t('create'));
     const closeButton = h('button', {
@@ -342,9 +342,9 @@ export class ComposeSheet {
     const tool = (action, symbol, label, handler) => h('button', {
       class: 'creator-tool', type: 'button', 'data-tool': action, 'aria-label': label, title: label, onclick: handler,
     }, h('span', { 'aria-hidden': 'true' }, symbol), h('small', {}, label));
-    const flipButton = tool('flip', '↻', t('flipCamera'), () => { void this.#flipCamera(); });
-    const flashButton = tool('flash', 'ϟ', t('flash'), () => { void this.#toggleFlash(flashButton); });
-    const effectsButton = tool('effects', '✧', t('effects'), () => this.#cycleCameraFilter(effectsButton));
+    const flipButton = tool('flip', '↻', t('flipCamera'), () => { void this.flipCamera(); });
+    const flashButton = tool('flash', 'ϟ', t('flash'), () => { void this.toggleFlash(flashButton); });
+    const effectsButton = tool('effects', '✧', t('effects'), () => this.cycleCameraFilter(effectsButton));
     const moreButton = tool('more', '···', t('moreOptions'), () => {
       this.cameraSettingsPanel.hidden = !this.cameraSettingsPanel.hidden;
       moreButton?.classList?.toggle('is-active', !this.cameraSettingsPanel.hidden);
@@ -353,15 +353,15 @@ export class ComposeSheet {
     this.moreButton = moreButton;
     const galleryButton = h('button', {
       class: 'creator-gallery', type: 'button', 'aria-label': t('choosePhotosOrVideo'), title: t('choosePhotosOrVideo'),
-      onclick: () => this.#openPicker(this.mediaInput),
+      onclick: () => this.openPicker(this.mediaInput),
     }, '▧');
     this.shutter = h('button', {
       class: 'creator-shutter', type: 'button', 'aria-label': t('camera'), title: t('camera'),
-      onclick: () => { void this.#capture(); },
+      onclick: () => { void this.capture(); },
     }, h('span', { 'aria-hidden': 'true' }));
     const effectsShortcut = h('button', {
       class: 'creator-effects-shortcut', type: 'button', 'aria-label': t('effects'), title: t('effects'),
-      onclick: () => this.#cycleCameraFilter(effectsButton),
+      onclick: () => this.cycleCameraFilter(effectsButton),
     }, '✧');
     const captureModes = [
       [t('photo'), 'photo', 0],
@@ -376,7 +376,7 @@ export class ComposeSheet {
           dataset: { mode, duration: String(duration) },
           onclick: () => {
             this.captureDuration = duration;
-            this.#setCaptureMode(mode, button);
+            this.setCaptureMode(mode, button);
           },
         }, label);
         this.modeButtons.push(button);
@@ -392,22 +392,22 @@ export class ComposeSheet {
       ...orientationModes.map(([value, label]) => {
         const button = h('button', {
           class: 'creator-settings-option', type: 'button', 'aria-pressed': String(value === this.cameraOrientation),
-          onclick: () => { void this.#setCameraOrientation(value); },
+          onclick: () => { void this.setCameraOrientation(value); },
         }, label);
         this.orientationButtons.push(button);
         return button;
       }));
     this.zoomSlider = h('input', {
       class: 'creator-zoom-slider', id: 'creatorZoom', type: 'range', min: '1', max: '3', step: '0.05', value: String(this.cameraZoom),
-      'aria-label': t('cameraZoom'), oninput: () => { void this.#setCameraZoom(Number(this.zoomSlider.value)); },
+      'aria-label': t('cameraZoom'), oninput: () => { void this.setCameraZoom(Number(this.zoomSlider.value)); },
     });
     const zoomOutButton = h('button', {
       class: 'creator-zoom-step', type: 'button', 'aria-label': t('zoomOut'),
-      onclick: () => { void this.#setCameraZoom(this.cameraZoom - 0.1); },
+      onclick: () => { void this.setCameraZoom(this.cameraZoom - 0.1); },
     }, '−');
     const zoomInButton = h('button', {
       class: 'creator-zoom-step', type: 'button', 'aria-label': t('zoomIn'),
-      onclick: () => { void this.#setCameraZoom(this.cameraZoom + 0.1); },
+      onclick: () => { void this.setCameraZoom(this.cameraZoom + 0.1); },
     }, '+');
     this.zoomValue = h('output', { class: 'creator-zoom-value', htmlFor: 'creatorZoom' }, '1.0×');
     this.cameraSettingsPanel = h('section', { class: 'creator-settings-panel', hidden: true },
@@ -428,10 +428,10 @@ export class ComposeSheet {
     }, h('span', { 'aria-hidden': 'true' }, symbol), h('b', {}, label));
     const openMediaForAutoCut = () => {
       this.autoStyleNextSelection = true;
-      this.#openPicker(this.mediaInput);
+      this.openPicker(this.mediaInput);
     };
     const openDrafts = () => {
-      if (this.files.length || this.caption.value.trim() || this.audioFile) this.#showReview();
+      if (this.files.length || this.caption.value.trim() || this.audioFile) this.showReview();
       else toast(t('studioNoDrafts'));
     };
     const startNewVideo = () => {
@@ -442,8 +442,8 @@ export class ComposeSheet {
       this.viewModeButtons.create.classList.remove('is-selected');
       this.viewModeButtons.create.setAttribute('aria-pressed', 'false');
       this.captureDuration = 15_000;
-      this.#setCaptureMode('video');
-      void this.#startCamera();
+      this.setCaptureMode('video');
+      void this.startCamera();
     };
     const templateFilters = [
       ['all', t('studioTemplateForYou')],
@@ -527,14 +527,14 @@ export class ComposeSheet {
     }, h('span', { 'aria-hidden': 'true' }, '●'), t('studioLiveShortcut'));
     this.createHub.append(
       h('div', { class: 'creator-hub-tools' },
-        createTool(t('studioPhotoEditor'), '▧', () => this.#openPicker(this.mediaInput)),
+        createTool(t('studioPhotoEditor'), '▧', () => this.openPicker(this.mediaInput)),
         createTool(t('studioAutoCut'), '✦', openMediaForAutoCut),
         createTool(t('studioCaptions'), 'Aa', () => {
-          this.#showReview();
+          this.showReview();
           this.caption.focus({ preventScroll: true });
         }),
-        createTool(t('studioAiSelf'), '✧', () => this.#openPicker(this.mediaInput)),
-        createTool(t('studioCutout'), '◉', () => this.#openPicker(this.mediaInput))),
+        createTool(t('studioAiSelf'), '✧', () => this.openPicker(this.mediaInput)),
+        createTool(t('studioCutout'), '◉', () => this.openPicker(this.mediaInput))),
       h('div', { class: 'creator-hub-actions' },
         h('button', { class: 'creator-hub-action creator-hub-new-video', type: 'button', onclick: startNewVideo },
           h('span', { 'aria-hidden': 'true' }, '+'), h('b', {}, t('studioNewVideo'))),
@@ -550,7 +550,7 @@ export class ComposeSheet {
     }, t('moreOptions'));
     this.detailsToggle = detailsToggle;
     const reviewBack = h('button', {
-      class: 'creator-review-back', type: 'button', onclick: () => this.#returnFromReview(),
+      class: 'creator-review-back', type: 'button', onclick: () => this.returnFromReview(),
     }, t('studioReviewBack'));
     this.reviewBackButton = reviewBack;
     const cameraViewButton = h('button', {
@@ -563,17 +563,17 @@ export class ComposeSheet {
         createViewButton.classList.remove('is-selected');
         createViewButton.setAttribute('aria-pressed', 'false');
         this.captureDuration = 15_000;
-        this.#setCaptureMode('photo');
+        this.setCaptureMode('photo');
         this.form.dataset.view = 'camera';
         this.reviewPanel.hidden = true;
         this.stageMessage.textContent = '';
-        void this.#startCamera();
+        void this.startCamera();
       },
     }, t('camera'));
     const createViewButton = h('button', {
       class: 'creator-view-mode', type: 'button', 'aria-pressed': 'false',
       onclick: () => {
-        this.#leaveCameraView();
+        this.leaveCameraView();
         this.form.dataset.mode = 'create';
         this.createHub.hidden = false;
         createViewButton.classList.add('is-selected');
@@ -582,7 +582,7 @@ export class ComposeSheet {
         cameraViewButton.setAttribute('aria-pressed', 'false');
         this.form.dataset.view = 'camera';
         this.reviewPanel.hidden = true;
-        this.#setCaptureMode('photo');
+        this.setCaptureMode('photo');
       },
     }, t('create'));
     this.viewModeButtons = { camera: cameraViewButton, create: createViewButton };
@@ -602,7 +602,7 @@ export class ComposeSheet {
       h('div', { class: 'creator-submit-area' }, this.submit, this.message));
     this.form = h('form', {
       class: 'compose-form creator-form',
-      onsubmit: event => { event.preventDefault(); this.#publish(); },
+      onsubmit: event => { event.preventDefault(); this.publish(); },
       dataset: { view: 'camera' },
     },
     h('header', { class: 'creator-header' }, closeButton, soundButton, createTitle, h('span', { class: 'creator-header-spacer', 'aria-hidden': 'true' })),
@@ -625,7 +625,7 @@ export class ComposeSheet {
       h('section', { class: 'compose-card compose-schedule-card' }, scheduleLabel, this.scheduleDateWrap));
   }
 
-  #createPhotoEditor() {
+  createPhotoEditor() {
     const filters = [
       ['auto', t('editorAuto')],
       ['auto-glow', t('editorAutoGlow')],
@@ -638,7 +638,7 @@ export class ComposeSheet {
       ['mono', t('editorBlackWhite')],
     ];
     const applyFilter = filter => {
-      const edit = this.#photoEdit();
+      const edit = this.photoEdit();
       if (!edit) return;
       edit.filter = filter;
       if (filter === 'auto' || filter === 'auto-glow' || filter === 'auto-crisp') {
@@ -654,7 +654,7 @@ export class ComposeSheet {
       } else if (filter === 'original') {
         Object.assign(edit, { brightness: 100, contrast: 100, saturation: 100 });
       }
-      this.#paintPhotoEditor();
+      this.paintPhotoEditor();
     };
     const stickers = ['✨', '🌙', '💫', '⭐'];
     this.editorImage = h('img', { class: 'creator-photo-editor-image', alt: '', draggable: 'false' });
@@ -665,20 +665,20 @@ export class ComposeSheet {
       class: 'creator-photo-editor-range', type: 'range', min: '1', max: '3', step: '0.01', value: '1',
       'aria-label': t('cameraZoom'),
       oninput: () => {
-        const edit = this.#photoEdit();
+        const edit = this.photoEdit();
         if (!edit) return;
         edit.zoom = Number(this.editorZoom.value);
-        this.#paintPhotoEditor();
+        this.paintPhotoEditor();
       },
     });
     this.editorTextInput = h('input', {
       class: 'creator-photo-editor-text-input', type: 'text', maxlength: '80',
       placeholder: t('editorAddText'), 'aria-label': t('editorAddText'),
       oninput: () => {
-        const edit = this.#photoEdit();
+        const edit = this.photoEdit();
         if (!edit) return;
         edit.text = this.editorTextInput.value;
-        this.#paintPhotoEditor();
+        this.paintPhotoEditor();
       },
     });
     const frame = h('div', { class: 'creator-photo-editor-frame' }, this.editorImage, this.editorText, this.editorIndexLabel);
@@ -694,10 +694,10 @@ export class ComposeSheet {
         class: 'creator-photo-editor-range', type: 'range', min: String(min), max: String(max), value: String(initial),
         'aria-label': label,
         oninput: () => {
-          const edit = this.#photoEdit();
+          const edit = this.photoEdit();
           if (!edit) return;
           edit[key] = Number(input.value);
-          this.#paintPhotoEditor();
+          this.paintPhotoEditor();
         },
       });
       return h('label', { class: 'creator-photo-editor-adjustment', dataset: { adjustment: key } }, h('span', {}, label), input);
@@ -705,53 +705,53 @@ export class ComposeSheet {
     const fitButton = h('button', {
       class: 'creator-photo-editor-tool is-selected', type: 'button', 'aria-pressed': 'true',
       onclick: () => {
-        const edit = this.#photoEdit();
+        const edit = this.photoEdit();
         if (!edit) return;
         edit.fit = 'fit';
-        this.#paintPhotoEditor();
+        this.paintPhotoEditor();
       },
     }, t('editorFit'));
     const fillButton = h('button', {
       class: 'creator-photo-editor-tool', type: 'button', 'aria-pressed': 'false',
       onclick: () => {
-        const edit = this.#photoEdit();
+        const edit = this.photoEdit();
         if (!edit) return;
         edit.fit = 'fill';
-        this.#paintPhotoEditor();
+        this.paintPhotoEditor();
       },
     }, t('editorFill'));
     this.editorFitButtons = { fit: fitButton, fill: fillButton };
     const rotateButton = h('button', {
       class: 'creator-photo-editor-tool', type: 'button',
       onclick: () => {
-        const edit = this.#photoEdit();
+        const edit = this.photoEdit();
         if (!edit) return;
         edit.rotation = (edit.rotation + 90) % 360;
-        this.#paintPhotoEditor();
+        this.paintPhotoEditor();
       },
     }, `↻ ${t('editorRotate')}`);
     const resetButton = h('button', {
       class: 'creator-photo-editor-tool', type: 'button',
       onclick: () => {
-        const edit = this.#photoEdit();
+        const edit = this.photoEdit();
         if (!edit) return;
         Object.assign(edit, { zoom: 1, panX: 0, panY: 0, fit: 'fit', filter: 'auto', brightness: 104, contrast: 106, saturation: 108, rotation: 0, text: '', textX: 50, textY: 50, sticker: '' });
-        this.#paintPhotoEditor();
+        this.paintPhotoEditor();
       },
     }, t('editorReset'));
     const stickerButton = h('button', {
       class: 'creator-photo-editor-tool', type: 'button',
       onclick: () => {
-        const edit = this.#photoEdit();
+        const edit = this.photoEdit();
         if (!edit) return;
         const index = stickers.indexOf(edit.sticker);
         edit.sticker = stickers[(index + 1) % stickers.length];
-        this.#paintPhotoEditor();
+        this.paintPhotoEditor();
       },
     }, t('editorStickers'));
     const removeButton = h('button', {
       class: 'creator-photo-editor-tool is-danger', type: 'button',
-      onclick: () => this.#removePhoto(this.editorIndex),
+      onclick: () => this.removePhoto(this.editorIndex),
     }, t('remove'));
     const closeButton = h('button', {
       class: 'creator-photo-editor-close', type: 'button', 'aria-label': t('close'),
@@ -759,17 +759,17 @@ export class ComposeSheet {
     }, '×');
     const soundButton = h('button', {
       class: 'creator-photo-editor-sound', type: 'button',
-      onclick: () => this.#openSoundPicker(),
+      onclick: () => this.openSoundPicker(),
     }, '♫ ', t('studioAddSound'));
     const nextButton = h('button', {
       class: 'creator-photo-editor-next', type: 'button',
-      onclick: () => { void this.#commitPhotoEdits(); },
+      onclick: () => { void this.commitPhotoEdits(); },
     }, t('editorNext'), '  ›');
     this.photoEditorNext = nextButton;
     const navigate = direction => {
       if (this.files.length < 2) return;
       this.editorIndex = (this.editorIndex + direction + this.files.length) % this.files.length;
-      this.#paintPhotoEditor();
+      this.paintPhotoEditor();
     };
     this.editorPrevious = h('button', {
       class: 'creator-photo-editor-nav', type: 'button', 'aria-label': t('previous'),
@@ -783,7 +783,7 @@ export class ComposeSheet {
       if (event.target === this.editorText) return;
       frame.setPointerCapture(event.pointerId);
       this.editorPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-      const edit = this.#photoEdit();
+      const edit = this.photoEdit();
       if (!edit) return;
       if (this.editorPointers.size === 2) {
         const points = [...this.editorPointers.values()];
@@ -797,7 +797,7 @@ export class ComposeSheet {
     frame.addEventListener('pointermove', event => {
       if (!this.editorPointers.has(event.pointerId)) return;
       this.editorPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-      const edit = this.#photoEdit();
+      const edit = this.photoEdit();
       if (!edit) return;
       if (this.editorPointers.size > 1 && this.editorPinch) {
         const points = [...this.editorPointers.values()];
@@ -808,14 +808,14 @@ export class ComposeSheet {
         edit.panX = this.editorDrag.panX + event.clientX - this.editorDrag.x;
         edit.panY = this.editorDrag.panY + event.clientY - this.editorDrag.y;
       }
-      this.#paintPhotoEditor();
+      this.paintPhotoEditor();
     });
     const endPointer = event => {
       this.editorPointers.delete(event.pointerId);
       if (this.editorPointers.size < 2) {
         this.editorPinch = null;
         const remaining = [...this.editorPointers.values()][0];
-        const edit = this.#photoEdit();
+        const edit = this.photoEdit();
         this.editorDrag = remaining && edit
           ? { x: remaining.x, y: remaining.y, panX: edit.panX, panY: edit.panY }
           : null;
@@ -831,11 +831,11 @@ export class ComposeSheet {
     });
     this.editorText.addEventListener('pointermove', event => {
       if (this.editorTextDrag?.pointerId !== event.pointerId) return;
-      const edit = this.#photoEdit();
+      const edit = this.photoEdit();
       if (!edit) return;
       edit.textX = Math.max(0, Math.min(100, (event.clientX - this.editorTextDrag.rect.left) / this.editorTextDrag.rect.width * 100));
       edit.textY = Math.max(0, Math.min(100, (event.clientY - this.editorTextDrag.rect.top) / this.editorTextDrag.rect.height * 100));
-      this.#paintPhotoEditor();
+      this.paintPhotoEditor();
     });
     this.editorText.addEventListener('pointerup', () => { this.editorTextDrag = null; });
     this.editorText.addEventListener('pointercancel', () => { this.editorTextDrag = null; });
@@ -856,7 +856,7 @@ export class ComposeSheet {
       h('footer', { class: 'creator-photo-editor-footer' }, this.editorIndexLabel));
   }
 
-  #photoEdit(entry = this.files[this.editorIndex]) {
+  photoEdit(entry = this.files[this.editorIndex]) {
     if (!entry || entry.kind !== 'image') return null;
     entry.edit ||= {
       zoom: 1, panX: 0, panY: 0, fit: 'fit', filter: 'auto',
@@ -866,10 +866,10 @@ export class ComposeSheet {
     return entry.edit;
   }
 
-  #paintPhotoEditor() {
+  paintPhotoEditor() {
     const entry = this.files[this.editorIndex];
     if (!entry || entry.kind !== 'image') return;
-    const edit = this.#photoEdit(entry);
+    const edit = this.photoEdit(entry);
     const filter = {
       original: '',
       auto: '',
@@ -908,10 +908,11 @@ export class ComposeSheet {
     });
   }
 
-  #showPhotoEditor() {
+  showPhotoEditor() {
+    toast('editor-open');
     if (!this.files.length || this.files.some(entry => entry.kind !== 'image')) return false;
     this.editorIndex = Math.min(this.editorIndex, this.files.length - 1);
-    this.#leaveCameraView();
+    this.leaveCameraView();
     this.message.textContent = '';
     this.stageMessage.textContent = '';
     this.photoEditorMessage.textContent = '';
@@ -921,26 +922,26 @@ export class ComposeSheet {
     this.photoEditor.style.display = 'grid';
     this.photoEditor.style.zIndex = '9999';
     this.createHub.hidden = true;
-    this.#paintPhotoEditor();
+    this.paintPhotoEditor();
     toast('Photo editor opened');
     return true;
   }
 
-  #returnFromReview() {
-    if (!this.#showPhotoEditor()) {
-      this.#backToCamera();
+  returnFromReview() {
+    if (!this.showPhotoEditor()) {
+      this.backToCamera();
       this.photoEditor.hidden = true;
     }
   }
 
-  async #commitPhotoEdits() {
+  async commitPhotoEdits() {
     if (!this.files.length || this.files.some(entry => entry.kind !== 'image') || this.mediaPending) return;
     this.wait.start('photo-edit', t('processingMedia'));
     this.photoEditorNext.disabled = true;
     const editedFiles = [];
     try {
       for (const entry of this.files) {
-        const edit = this.#photoEdit(entry);
+        const edit = this.photoEdit(entry);
         if (!edit || (edit.zoom === 1 && edit.panX === 0 && edit.panY === 0 && edit.fit === 'fit'
           && edit.filter === 'original' && edit.brightness === 100 && edit.contrast === 100
           && edit.saturation === 100 && edit.rotation === 0 && !edit.text && !edit.sticker)) continue;
@@ -1019,9 +1020,9 @@ export class ComposeSheet {
         delete entry.edit;
         URL.revokeObjectURL(originalUrl);
       }
-      this.#renderPreview();
+      this.renderPreview();
       this.photoEditor.hidden = true;
-      this.#showReview();
+      this.showReview();
     } catch (error) {
       editedFiles.forEach(({ url }) => URL.revokeObjectURL(url));
       console.error('[compose] photo editing could not be applied', error);
@@ -1041,7 +1042,7 @@ export class ComposeSheet {
     const latest = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000);
     this.scheduleDate.min = new Date(earliest.getTime() - earliest.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
     this.scheduleDate.max = new Date(latest.getTime() - latest.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
-    this.#paintSchedule();
+    this.paintSchedule();
     this.creatorDetails.hidden = true;
     this.detailsToggle.setAttribute('aria-expanded', 'false');
     this.reviewPanel.hidden = true;
@@ -1053,7 +1054,7 @@ export class ComposeSheet {
     this.moreButton?.classList?.remove('is-active');
     this.moreButton?.setAttribute('aria-expanded', 'false');
     this.zoomSlider.value = String(this.cameraZoom);
-    this.#paintCameraZoom();
+    this.paintCameraZoom();
     this.autoStyleNextSelection = false;
     this.createHub.hidden = !showCreate;
     this.audioBar.hidden = !this.audioFile;
@@ -1068,17 +1069,17 @@ export class ComposeSheet {
     this.captureMode = 'photo';
     this.captureDuration = 15_000;
     this.cameraFilter = 0;
-    this.#setCaptureMode('photo');
+    this.setCaptureMode('photo');
     this.stageMessage.textContent = '';
     this.preview.replaceChildren();
     this.stage.classList.remove('has-media');
     this.sheet.open();
     if (showCreate) {
-      this.#leaveCameraView();
-    } else void this.#startCamera();
+      this.leaveCameraView();
+    } else void this.startCamera();
   }
 
-  #showReview() {
+  showReview() {
     if (this.form.dataset.view !== 'review') this.reviewReturnMode = this.form.dataset.mode || 'camera';
     this.reviewBackButton.textContent = `‹ ${t('studioReviewBack')}`;
     if (this.captureMode === 'text') this.reviewPanel.insertBefore(this.captionWrap, this.audioBar);
@@ -1088,7 +1089,7 @@ export class ComposeSheet {
     this.createHub.hidden = true;
   }
 
-  #renderPreview() {
+  renderPreview() {
     this.preview.replaceChildren();
     for (const [index, entry] of this.files.entries()) {
       const media = entry.kind === 'video'
@@ -1100,7 +1101,7 @@ export class ComposeSheet {
         : h('img', { src: entry.url, alt: `${t('slide')} ${index + 1}` });
       this.preview.append(h('div', { class: 'compose-photo' }, media,
         h('span', { class: 'compose-photo-index' }, String(index + 1)),
-        h('button', { class: 'link', type: 'button', 'aria-label': `${t('remove')} ${index + 1}`, onclick: () => this.#removePhoto(index) }, t('remove'))));
+        h('button', { class: 'link', type: 'button', 'aria-label': `${t('remove')} ${index + 1}`, onclick: () => this.removePhoto(index) }, t('remove'))));
       if (entry.kind === 'video') {
         entry.previewElement = media;
         const playback = media.play();
@@ -1126,12 +1127,12 @@ export class ComposeSheet {
     }
   }
 
-  #showCurrentMediaStep() {
-    if (this.files.length && this.files.every(entry => entry.kind === 'image')) this.#showPhotoEditor();
-    else this.#showReview();
+  showCurrentMediaStep() {
+    if (this.files.length && this.files.every(entry => entry.kind === 'image')) this.showPhotoEditor();
+    else this.showReview();
   }
 
-  #backToCamera() {
+  backToCamera() {
     this.form.dataset.mode = this.reviewReturnMode === 'create' ? 'create' : 'camera';
     this.form.dataset.view = 'camera';
     this.reviewPanel.hidden = true;
@@ -1140,17 +1141,17 @@ export class ComposeSheet {
     if (this.captureMode === 'text') this.textStage.append(this.captionWrap);
   }
 
-  #discardCapture() {
-    this.#releaseMedia();
+  discardCapture() {
+    this.releaseMedia();
     this.stageMessage.textContent = '';
     this.message.textContent = '';
-    this.#backToCamera();
+    this.backToCamera();
   }
 
-  async #startCamera() {
+  async startCamera() {
     if (this.cameraStream || this.cameraStarting || !this.sheet.isOpen) return;
     if (!navigator.mediaDevices?.getUserMedia) {
-      this.#showCameraFallback();
+      this.showCameraFallback();
       return;
     }
     this.cameraStarting = true;
@@ -1187,13 +1188,13 @@ export class ComposeSheet {
       this.cameraVideo.classList.toggle('is-selfie', this.cameraFacing === 'user');
       this.cameraVideo.srcObject = this.cameraStream;
       await this.cameraVideo.play();
-      await this.#applyHardwareZoom();
+      await this.applyHardwareZoom();
       this.stageMessage.textContent = '';
     } catch (error) {
       if (request === this.cameraRequest) {
         console.warn('[compose] camera unavailable; device media remains available', error);
-        this.#stopCamera();
-        this.#showCameraFallback();
+        this.stopCamera();
+        this.showCameraFallback();
       }
     } finally {
       clearTimeout(cameraTimeout);
@@ -1203,11 +1204,11 @@ export class ComposeSheet {
     }
   }
 
-  #showCameraFallback() {
+  showCameraFallback() {
     this.stageMessage.replaceChildren();
   }
 
-  async #setCameraOrientation(orientation) {
+  async setCameraOrientation(orientation) {
     if (!['auto', 'portrait', 'landscape'].includes(orientation)) return;
     this.cameraOrientation = orientation;
     this.stage.dataset.orientation = orientation;
@@ -1219,23 +1220,23 @@ export class ComposeSheet {
       if (this.cameraStarting) {
         this.cameraRequest++;
         this.cameraStarting = false;
-        void this.#startCamera();
+        void this.startCamera();
       }
       return;
     }
-    this.#stopCamera();
-    await this.#startCamera();
+    this.stopCamera();
+    await this.startCamera();
   }
 
-  async #setCameraZoom(zoom) {
+  async setCameraZoom(zoom) {
     this.cameraZoom = Math.min(3, Math.max(1, Number.isFinite(zoom) ? zoom : 1));
     this.zoomSlider.value = String(this.cameraZoom);
     this.zoomValue.value = `${this.cameraZoom.toFixed(1)}×`;
     this.zoomValue.textContent = this.zoomValue.value;
-    await this.#applyHardwareZoom();
+    await this.applyHardwareZoom();
   }
 
-  async #applyHardwareZoom() {
+  async applyHardwareZoom() {
     const request = ++this.zoomRequest;
     const track = this.cameraStream?.getVideoTracks()[0];
     let zoom;
@@ -1244,13 +1245,13 @@ export class ComposeSheet {
     } catch {
       this.hardwareZoomSupported = false;
       this.hardwareZoom = 1;
-      this.#paintCameraZoom();
+      this.paintCameraZoom();
       return;
     }
     this.hardwareZoomSupported = Boolean(zoom && Number.isFinite(zoom.min) && Number.isFinite(zoom.max));
     if (!this.hardwareZoomSupported) {
       this.hardwareZoom = 1;
-      this.#paintCameraZoom();
+      this.paintCameraZoom();
       return;
     }
     const target = Math.min(zoom.max, Math.max(zoom.min, this.cameraZoom));
@@ -1263,15 +1264,15 @@ export class ComposeSheet {
       this.hardwareZoomSupported = false;
       this.hardwareZoom = 1;
     }
-    this.#paintCameraZoom();
+    this.paintCameraZoom();
   }
 
-  #paintCameraZoom() {
+  paintCameraZoom() {
     const digitalZoom = this.cameraZoom / (this.hardwareZoom || 1);
     this.cameraVideo.style.setProperty('--creator-camera-zoom', String(Math.max(1, digitalZoom)));
   }
 
-  #cameraFrameGeometry() {
+  cameraFrameGeometry() {
     const sourceWidth = this.cameraVideo.videoWidth;
     const sourceHeight = this.cameraVideo.videoHeight;
     const frame = this.stage.getBoundingClientRect();
@@ -1292,8 +1293,8 @@ export class ComposeSheet {
     };
   }
 
-  #drawCameraFrame(context, canvas) {
-    const crop = this.#cameraFrameGeometry();
+  drawCameraFrame(context, canvas) {
+    const crop = this.cameraFrameGeometry();
     if (!crop) return false;
     context.save();
     context.clearRect(0, 0, canvas.width, canvas.height);
@@ -1308,8 +1309,8 @@ export class ComposeSheet {
     return true;
   }
 
-  #createCaptureCanvas(maxDimension = 1920) {
-    const crop = this.#cameraFrameGeometry();
+  createCaptureCanvas(maxDimension = 1920) {
+    const crop = this.cameraFrameGeometry();
     if (!crop) return null;
     const scale = Math.min(1, maxDimension / Math.max(crop.width, crop.height));
     const canvas = document.createElement('canvas');
@@ -1318,7 +1319,7 @@ export class ComposeSheet {
     return canvas;
   }
 
-  #clearCaptureCanvas() {
+  clearCaptureCanvas() {
     if (this.captureFrame) cancelAnimationFrame(this.captureFrame);
     this.captureFrame = 0;
     this.captureCanvasStream?.getVideoTracks().forEach(track => track.stop());
@@ -1326,12 +1327,12 @@ export class ComposeSheet {
     this.captureCanvas = null;
   }
 
-  #stopMicrophone() {
+  stopMicrophone() {
     this.microphoneStream?.getTracks().forEach(track => track.stop());
     this.microphoneStream = null;
   }
 
-  #stopCamera() {
+  stopCamera() {
     this.cameraRequest++;
     this.cameraStarting = false;
     this.recordingRequest++;
@@ -1345,8 +1346,8 @@ export class ComposeSheet {
     }
     this.captureRecorder = null;
     this.captureChunks = [];
-    this.#clearCaptureCanvas();
-    this.#stopMicrophone();
+    this.clearCaptureCanvas();
+    this.stopMicrophone();
     this.cameraStream?.getTracks().forEach(track => track.stop());
     this.cameraStream = null;
     this.cameraVideo.srcObject = null;
@@ -1354,16 +1355,16 @@ export class ComposeSheet {
     this.shutter?.classList.remove('is-recording');
   }
 
-  #leaveCameraView() {
+  leaveCameraView() {
     if (this.captureRecorder && this.captureRecorder.state !== 'inactive') {
       this.cameraRequest++;
       this.cameraStarting = false;
       return;
     }
-    this.#stopCamera();
+    this.stopCamera();
   }
 
-  #setCaptureMode(mode, selectedButton) {
+  setCaptureMode(mode, selectedButton) {
     this.captureMode = mode;
     this.stage.dataset.mode = mode;
     this.stage.classList.toggle('is-text-mode', mode === 'text');
@@ -1382,14 +1383,14 @@ export class ComposeSheet {
     });
   }
 
-  async #flipCamera() {
+  async flipCamera() {
     this.cameraFacing = this.cameraFacing === 'user' ? 'environment' : 'user';
     this.cameraToolButtons.flashButton.classList.remove('is-active');
-    this.#stopCamera();
-    await this.#startCamera();
+    this.stopCamera();
+    await this.startCamera();
   }
 
-  async #toggleFlash(button) {
+  async toggleFlash(button) {
     const track = this.cameraStream?.getVideoTracks()[0];
     if (!track?.getCapabilities?.().torch) {
       this.stageMessage.textContent = t('flashUnavailable');
@@ -1405,26 +1406,26 @@ export class ComposeSheet {
     }
   }
 
-  #cycleCameraFilter(button) {
+  cycleCameraFilter(button) {
     this.cameraFilter = (this.cameraFilter + 1) % 4;
     this.stage.dataset.filter = String(this.cameraFilter);
     button?.classList.toggle('is-active', this.cameraFilter > 0);
   }
 
-  #toggleCaptureTimer(button) {
+  toggleCaptureTimer(button) {
     const enabled = !button.classList.contains('is-active');
     button.classList.toggle('is-active', enabled);
     this.stage.dataset.timer = enabled ? '3' : '';
   }
 
-  async #capture() {
+  async capture() {
     if (this.captureMode === 'text') {
-      if (this.caption.value.trim()) this.#showReview();
+      if (this.caption.value.trim()) this.showReview();
       else this.caption.focus({ preventScroll: true });
       return;
     }
     if (!this.cameraStream) {
-      await this.#startCamera();
+      await this.startCamera();
       if (!this.cameraStream) return;
     }
     if (this.captureMode === 'video') {
@@ -1432,7 +1433,7 @@ export class ComposeSheet {
         this.captureRecorder.stop();
         return;
       }
-      this.#recordClip();
+      this.recordClip();
       return;
     }
     if (this.stage.dataset.timer === '3') {
@@ -1440,17 +1441,17 @@ export class ComposeSheet {
       await new Promise(resolve => { this.captureTimer = setTimeout(resolve, 3000); });
       this.captureTimer = 0;
     }
-    const canvas = this.#createCaptureCanvas(2048);
+    const canvas = this.createCaptureCanvas(2048);
     if (!canvas) { this.stageMessage.textContent = t('cameraAccessFailed'); return; }
     const context = canvas.getContext('2d');
     if (!context) { this.stageMessage.textContent = t('photoCropFailed'); return; }
-    if (!this.#drawCameraFrame(context, canvas)) { this.stageMessage.textContent = t('photoCropFailed'); return; }
+    if (!this.drawCameraFrame(context, canvas)) { this.stageMessage.textContent = t('photoCropFailed'); return; }
     const request = this.cameraRequest;
     try {
       const blob = await canvasToBlob(canvas, 'image/jpeg', 0.92);
       if (!this.sheet.isOpen || request !== this.cameraRequest) return;
       const photo = new File([blob], `milkyway-capture-${Date.now()}.jpg`, { type: 'image/jpeg' });
-      await this.#pickMedia([photo]);
+      await this.pickMedia([photo]);
       this.stageMessage.textContent = '';
     } catch (error) {
       if (this.sheet.isOpen && request === this.cameraRequest) {
@@ -1459,7 +1460,7 @@ export class ComposeSheet {
     }
   }
 
-  async #recordClip() {
+  async recordClip() {
     if (this.recordingStarting || this.captureRecorder?.state === 'recording') return;
     if (typeof MediaRecorder !== 'function') {
       this.stageMessage.textContent = t('recordingFailed');
@@ -1481,18 +1482,18 @@ export class ComposeSheet {
       const formats = ['video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];
       const mimeType = formats.find(type => MediaRecorder.isTypeSupported?.(type)) || '';
       let recordingStream = this.cameraStream;
-      const canvas = this.#createCaptureCanvas(1280);
+      const canvas = this.createCaptureCanvas(1280);
       if (canvas?.captureStream) {
         const context = canvas.getContext('2d');
         if (context) {
-          this.#clearCaptureCanvas();
+          this.clearCaptureCanvas();
           this.captureCanvas = canvas;
           this.captureCanvasStream = canvas.captureStream(30);
           microphoneStream.getAudioTracks().forEach(track => this.captureCanvasStream.addTrack(track));
           recordingStream = this.captureCanvasStream;
           const draw = () => {
             if (!this.captureCanvas || this.captureRecorder?.state !== 'recording') return;
-            this.#drawCameraFrame(context, canvas);
+            this.drawCameraFrame(context, canvas);
             this.captureFrame = requestAnimationFrame(draw);
           };
           this.captureFrame = requestAnimationFrame(draw);
@@ -1510,26 +1511,26 @@ export class ComposeSheet {
       recorder.ondataavailable = event => { if (event.data?.size) this.captureChunks.push(event.data); };
       recorder.onerror = event => {
         this.stageMessage.textContent = String(event.error?.message || t('recordingFailed')).replace(/\b(?:null|undefined)\b/gi, '').trim() || t('recordingFailed');
-        this.#clearCaptureCanvas();
+        this.clearCaptureCanvas();
         clearTimeout(this.captureTimer);
         this.captureTimer = 0;
         this.shutter.classList.remove('is-recording');
         this.captureRecorder = null;
         this.recordingStarting = false;
-        this.#stopMicrophone();
+        this.stopMicrophone();
       };
       recorder.onstop = () => {
         this.shutter.classList.remove('is-recording');
         this.captureRecorder = null;
         this.recordingStarting = false;
-        this.#clearCaptureCanvas();
-        this.#stopMicrophone();
+        this.clearCaptureCanvas();
+        this.stopMicrophone();
         clearTimeout(this.captureTimer);
         this.captureTimer = 0;
         const blob = new Blob(this.captureChunks, { type: recorder.mimeType || 'video/webm' });
         this.captureChunks = [];
         if (!blob.size) { this.stageMessage.textContent = t('recordingFailed'); return; }
-        void this.#pickMedia([new File([blob], `milkyway-capture-${Date.now()}.webm`, { type: blob.type })]);
+        void this.pickMedia([new File([blob], `milkyway-capture-${Date.now()}.webm`, { type: blob.type })]);
         this.stageMessage.textContent = '';
       };
       recorder.start(250);
@@ -1541,16 +1542,16 @@ export class ComposeSheet {
       }, this.captureDuration);
     } catch (error) {
       if (request !== this.recordingRequest || !this.sheet.isOpen) return;
-      this.#clearCaptureCanvas();
+      this.clearCaptureCanvas();
       this.recordingStarting = false;
-      this.#stopMicrophone();
+      this.stopMicrophone();
       this.stageMessage.textContent = error?.name === 'NotAllowedError' || error?.name === 'NotFoundError'
         ? t('microphoneAccessFailed')
         : String(error?.message || t('recordingFailed')).replace(/\b(?:null|undefined)\b/gi, '').trim() || t('recordingFailed');
     }
   }
 
-  #paintSchedule() {
+  paintSchedule() {
     const enabled = this.scheduleToggle.checked;
     this.scheduleDateWrap.classList.toggle('is-expanded', enabled);
     this.scheduleDateWrap.setAttribute('aria-hidden', String(!enabled));
@@ -1558,15 +1559,15 @@ export class ComposeSheet {
     this.submit.textContent = this.scheduleToggle.checked ? t('studioSchedulePost') : t('publish');
   }
 
-  #openPicker(input) {
+  openPicker(input) {
     try { openFilePicker(input); }
     catch (error) {
       if (input === this.mediaInput) this.autoStyleNextSelection = false;
-      this.#showMediaError(readableError(error, t('mediaPickerUnavailable')));
+      this.showMediaError(readableError(error, t('mediaPickerUnavailable')));
     }
   }
 
-  #showMediaError(message) {
+  showMediaError(message) {
     this.photoEditor.hidden = true;
     this.reviewPanel.hidden = true;
     this.form.dataset.view = 'camera';
@@ -1575,7 +1576,7 @@ export class ComposeSheet {
     console.error('[compose media error]', message);
   }
 
-  #releaseMedia(invalidate = true) {
+  releaseMedia(invalidate = true) {
     if (invalidate) {
       this.mediaSelection++;
       this.mediaPending = false;
@@ -1589,11 +1590,12 @@ export class ComposeSheet {
     this.stage?.classList.remove('has-media');
   }
 
-  async #pickMedia(files) {
+  async pickMedia(files) {
+    toast('pickMedia-enter');
     const selection = ++this.mediaSelection;
     const applyAutoStyle = this.autoStyleNextSelection;
     this.autoStyleNextSelection = false;
-    this.#releaseMedia(false);
+    this.releaseMedia(false);
     this.photoEditor.hidden = true;
     this.reviewPanel.hidden = true;
     this.form.dataset.view = 'camera';
@@ -1605,7 +1607,7 @@ export class ComposeSheet {
     if (!files || !files.length || !files[0]) {
       this.wait.stop('media');
       toast(t('mediaType') || 'No file selected');
-      if (!this.audioFile) this.#backToCamera();
+      if (!this.audioFile) this.backToCamera();
       return;
     }
     this.message.textContent = t('loading');
@@ -1647,12 +1649,12 @@ export class ComposeSheet {
       }));
       this.message.textContent = '';
       this.stage.classList.add('has-media');
-      this.#renderPreview();
+      this.renderPreview();
       ready = true;
     } catch (error) {
       const errMsg = readableError(error, t('mediaType'));
-      this.#showMediaError(errMsg);
-      toast(errMsg);
+      this.showMediaError(errMsg);
+      toast(`catch: ${errMsg}`);
       console.error('[compose pickMedia error]', error);
     } finally {
       this.mediaPending = false;
@@ -1661,7 +1663,7 @@ export class ComposeSheet {
       if (!ready && files.length && files[0]) {
         try {
           this.files = [{ file: files[0], kind: 'image', type: files[0].type || 'image/jpeg', extension: 'jpg', url: URL.createObjectURL(files[0]) }];
-          this.#renderPreview();
+          this.renderPreview();
           ready = true;
         } catch (err) {
           console.error('[compose fallback error]', err);
@@ -1672,31 +1674,31 @@ export class ComposeSheet {
       toast(t('mediaType') || 'Could not load media');
       return;
     }
-    this.#showCurrentMediaStep();
+    this.showCurrentMediaStep();
     if (applyAutoStyle && this.files.length > 1) {
-      await this.#autoStyle();
+      await this.autoStyle();
     }
   }
 
-  #removePhoto(index) {
+  removePhoto(index) {
     const [removed] = this.files.splice(index, 1);
     if (removed) {
       URL.revokeObjectURL(removed.url);
       if (removed.posterUrl) URL.revokeObjectURL(removed.posterUrl);
     }
     if (!this.files.length) {
-      this.#releaseMedia();
+      this.releaseMedia();
       this.photoEditor.hidden = true;
-      this.#backToCamera();
-      if (this.form.dataset.mode !== 'create') void this.#startCamera();
+      this.backToCamera();
+      if (this.form.dataset.mode !== 'create') void this.startCamera();
       return;
     }
     this.editorIndex = Math.min(index, this.files.length - 1);
-    this.#renderPreview();
-    this.#showPhotoEditor();
+    this.renderPreview();
+    this.showPhotoEditor();
   }
 
-  #readSoundList(name) {
+  readSoundList(name) {
     try {
       const value = JSON.parse(localStorage.getItem(`${name}:${auth.userId || 'guest'}`) || '[]');
       return Array.isArray(value) ? value.filter(item => typeof item === 'string').slice(0, 100) : [];
@@ -1706,7 +1708,7 @@ export class ComposeSheet {
     }
   }
 
-  #saveSoundList(name, values) {
+  saveSoundList(name, values) {
     try {
       localStorage.setItem(`${name}:${auth.userId || 'guest'}`, JSON.stringify(values.slice(0, 100)));
       return true;
@@ -1717,7 +1719,7 @@ export class ComposeSheet {
     }
   }
 
-  #openSoundPicker() {
+  openSoundPicker() {
     if (!this.soundSheet) {
       this.soundStatus = h('p', { class: 'sound-picker-status', role: 'status', 'aria-live': 'polite' });
       this.soundList = h('div', { class: 'sound-picker-list' });
@@ -1725,7 +1727,7 @@ export class ComposeSheet {
         class: 'field sound-picker-search', type: 'search', placeholder: t('studioSoundSearch'),
         'aria-label': t('studioSoundSearch'), oninput: () => {
           this.soundQuery = this.soundSearch.value.trim().toLocaleLowerCase();
-          this.#renderSoundTracks();
+          this.renderSoundTracks();
         },
       });
       const tabs = [
@@ -1740,8 +1742,8 @@ export class ComposeSheet {
           type: 'button', role: 'tab', 'aria-selected': String(key === this.soundCategory),
           onclick: () => {
             this.soundCategory = key;
-            this.#renderSoundTabs();
-            this.#renderSoundTracks();
+            this.renderSoundTabs();
+            this.renderSoundTracks();
           },
         }, label)));
       const search = h('label', { class: 'sound-picker-search-wrap' },
@@ -1757,10 +1759,10 @@ export class ComposeSheet {
       this.soundSheet.body.replaceChildren(search, this.soundTabs, this.soundStatus, this.soundList);
     }
     this.soundSheet.open();
-    void this.#loadSoundTracks();
+    void this.loadSoundTracks();
   }
 
-  #renderSoundTabs() {
+  renderSoundTabs() {
     this.soundTabs.querySelectorAll('.sound-picker-tab').forEach((button, index) => {
       const selected = ['hot', 'forYou', 'favourites', 'recent'][index] === this.soundCategory;
       button.classList.toggle('is-selected', selected);
@@ -1768,7 +1770,7 @@ export class ComposeSheet {
     });
   }
 
-  async #loadSoundTracks() {
+  async loadSoundTracks() {
     const request = (this.soundLoadRequest || 0) + 1;
     this.soundLoadRequest = request;
     const waitKey = `sounds-${request}`;
@@ -1810,7 +1812,7 @@ export class ComposeSheet {
         return tracks;
       }, []).slice(0, MAX_SOUND_TRACKS);
       this.soundStatus.textContent = '';
-      this.#renderSoundTracks();
+      this.renderSoundTracks();
     } catch (error) {
       if (request !== this.soundLoadRequest) return;
       console.error('[compose] Sound picker could not load tracks', error);
@@ -1823,7 +1825,7 @@ export class ComposeSheet {
     }
   }
 
-  #renderSoundTracks() {
+  renderSoundTracks() {
     if (!this.soundList) return;
     const query = this.soundQuery;
     const favourites = new Set(this.soundFavourites);
@@ -1856,8 +1858,8 @@ export class ComposeSheet {
         class: 'sound-track-select', type: 'button', 'aria-label': `${t('studioSoundUse')} ${title}`,
         onclick: () => {
           this.soundRecent = [track.url, ...this.soundRecent.filter(url => url !== track.url)].slice(0, 100);
-          this.#saveSoundList('mw_sound_recent', this.soundRecent);
-          this.#pickAudioTrack(track);
+          this.saveSoundList('mw_sound_recent', this.soundRecent);
+          this.pickAudioTrack(track);
           this.soundSheet.close();
         },
       }, cover, h('span', { class: 'sound-track-copy' },
@@ -1896,7 +1898,7 @@ export class ComposeSheet {
       h('span', { class: 'sound-equalizer', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i')));
       const trim = h('button', {
         class: 'sound-track-icon', type: 'button', 'aria-label': t('studioSoundTrim'),
-        onclick: () => this.#openSoundTrim(track),
+        onclick: () => this.openSoundTrim(track),
       }, '✂');
       const favourite = h('button', {
         class: `sound-track-icon sound-track-save${isFavourite ? ' is-saved' : ''}`,
@@ -1906,7 +1908,7 @@ export class ComposeSheet {
           this.soundFavourites = isFavourite
             ? this.soundFavourites.filter(url => url !== track.url)
             : [track.url, ...this.soundFavourites.filter(url => url !== track.url)];
-          if (this.#saveSoundList('mw_sound_favourites', this.soundFavourites)) this.#renderSoundTracks();
+          if (this.saveSoundList('mw_sound_favourites', this.soundFavourites)) this.renderSoundTracks();
         },
       }, isFavourite ? '★' : '☆');
       const row = h('article', { class: 'sound-track-row' }, select, preview, trim, favourite);
@@ -1924,7 +1926,7 @@ export class ComposeSheet {
     }
   }
 
-  #pickAudioTrack(track) {
+  pickAudioTrack(track) {
     this.wait.stop('audio');
     if (this.audioUrl) URL.revokeObjectURL(this.audioUrl);
     this.audioSelection++;
@@ -1936,13 +1938,13 @@ export class ComposeSheet {
     if (!this.publishing && !this.mediaPending) this.submit.disabled = false;
     this.audioPreview.replaceChildren(
       h('audio', { src: track.url, controls: true, preload: 'metadata' }),
-      h('button', { class: 'link', type: 'button', onclick: () => this.#pickAudio(null) }, t('remove')));
+      h('button', { class: 'link', type: 'button', onclick: () => this.pickAudio(null) }, t('remove')));
     this.audioBar.hidden = false;
     this.message.textContent = '';
-    this.#showCurrentMediaStep();
+    this.showCurrentMediaStep();
   }
 
-  #openSoundTrim(track) {
+  openSoundTrim(track) {
     this.trimSheet ||= new Sheet({
       title: t('studioSoundTrim'), className: 'sound-trim-sheet', autoFocus: false,
       onClose: () => {
@@ -1973,7 +1975,7 @@ export class ComposeSheet {
         const file = await trimSoundFile(track.url, Number(start.value), Number(end.value));
         if (request !== this.trimRequest) return;
         if (file.size > MAX_AUDIO) throw new Error(t('audioTooBig'));
-        this.#pickAudio(file);
+        this.pickAudio(file);
         this.soundPreview?.pause();
         this.trimSheet.close();
         this.soundSheet.close();
@@ -2017,7 +2019,7 @@ export class ComposeSheet {
     this.trimSheet.open();
   }
 
-  async #pickAudio(file) {
+  async pickAudio(file) {
     const selection = ++this.audioSelection;
     this.audioPending = false;
     this.audioTrack = null;
@@ -2032,7 +2034,7 @@ export class ComposeSheet {
       this.wait.stop('audio');
       return;
     }
-    this.#showCurrentMediaStep();
+    this.showCurrentMediaStep();
     this.audioPending = true;
     this.submit.disabled = true;
     this.wait.start('audio', t('preparingMedia'), {
@@ -2041,7 +2043,7 @@ export class ComposeSheet {
         this.audioSelection++;
         this.audioPending = false;
         this.submit.disabled = this.mediaPending || this.publishing;
-        this.#pickAudio(null);
+        this.pickAudio(null);
       },
     });
     let info;
@@ -2067,12 +2069,12 @@ export class ComposeSheet {
       return;
     }
     this.audioPreview.append(h('audio', { src: this.audioUrl, controls: true, preload: 'metadata' }),
-      h('button', { class: 'link', type: 'button', onclick: () => this.#pickAudio(null) }, t('remove')));
+      h('button', { class: 'link', type: 'button', onclick: () => this.pickAudio(null) }, t('remove')));
     this.message.textContent = '';
-    this.#showCurrentMediaStep();
+    this.showCurrentMediaStep();
   }
 
-  async #autoStyle() {
+  async autoStyle() {
     if (this.files.length < 2 || this.files.some(entry => entry.kind !== 'image')) {
       this.message.textContent = t('pickSlideshowFirst');
       return;
@@ -2094,7 +2096,7 @@ export class ComposeSheet {
     this.message.textContent = t('autoStyleApplied');
   }
 
-  async #upload(file, storagePath = '', onProgress = null) {
+  async upload(file, storagePath = '', onProgress = null) {
     let label = 'media';
     try {
       const info = await identifyMediaFile(file);
@@ -2155,7 +2157,7 @@ export class ComposeSheet {
     }
   }
 
-  async #publish() {
+  async publish() {
     if (this.publishing) return;
     if (this.mediaPending || this.audioPending) { this.message.textContent = t('loading'); return; }
     const caption = this.caption.value.trim();
@@ -2210,7 +2212,7 @@ export class ComposeSheet {
           ? videoEntry.posterTask.then(posterFile => posterFile || createVideoPreview(videoFile))
           : createVideoPreview(videoFile);
         const [uploaded, posterFile] = await Promise.all([
-          this.#upload(videoFile, '', progress => {
+          this.upload(videoFile, '', progress => {
             const status = `${t('uploading')} - ${progress}%`;
             this.message.textContent = status;
             this.wait.update('publish', status);
@@ -2219,7 +2221,7 @@ export class ComposeSheet {
         ]);
         media_url = uploaded.url;
         if (posterFile) {
-          try { await this.#upload(posterFile, `${uploaded.path}.poster.jpg`); }
+          try { await this.upload(posterFile, `${uploaded.path}.poster.jpg`); }
           catch (error) {
             console.warn('[compose] video poster upload failed; the video will still publish', error);
             toast(readableError(error, t('postPublishFailed')));
@@ -2232,12 +2234,12 @@ export class ComposeSheet {
           await yieldToBrowser();
           const optimized = await optimizeImage(file);
           const [uploaded, preview] = await Promise.all([
-            this.#upload(optimized.full, '', progress => {
+            this.upload(optimized.full, '', progress => {
               const status = `${t('uploading')} ${index + 1}/${this.files.length} - ${progress}%`;
               this.message.textContent = status;
               this.wait.update('publish', status);
             }),
-            optimized.preview ? this.#upload(optimized.preview).catch(error => {
+            optimized.preview ? this.upload(optimized.preview).catch(error => {
               console.warn('[compose] photo preview upload failed; using the compressed photo in the feed', error);
               toast(readableError(error, t('postPublishFailed')));
               return null;
@@ -2253,7 +2255,7 @@ export class ComposeSheet {
       }
       phase = 'uploading background audio';
       this.wait.update('publish', t('uploading'));
-      const audioUpload = this.audioFile ? await this.#upload(this.audioFile, '', progress => {
+      const audioUpload = this.audioFile ? await this.upload(this.audioFile, '', progress => {
         const status = `${t('uploading')} - ${progress}%`;
         this.message.textContent = status;
         this.wait.update('publish', status);
@@ -2274,13 +2276,13 @@ export class ComposeSheet {
       }
       this.caption.value = '';
       this.captionCount.textContent = `0 / ${this.caption.maxLength}`;
-      this.#releaseMedia(); this.#pickAudio(null);
+      this.releaseMedia(); this.pickAudio(null);
       this.preview.replaceChildren(); this.message.textContent = '';
       this.sheet.close();
       toast(scheduledAt ? t('studioScheduledSuccess') : t('published'));
       this.scheduleToggle.checked = false;
       this.scheduleDate.value = '';
-      this.#paintSchedule();
+      this.paintSchedule();
       for (const scope of ['foryou', 'following', 'community']) feed(scope).refresh().catch(() => {});
       this.onPublished?.();
     } catch (error) {
