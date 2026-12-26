@@ -47,7 +47,7 @@ public class MainActivity extends BridgeActivity {
         if ("capacitor".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme)) {
             String host = uri.getHost();
             if (host == null || host.isEmpty() || "localhost".equalsIgnoreCase(host)) return true;
-            if (host != null && host.equalsIgnoreCase("masiyatunda.com")) {
+            if (host != null && (host.equalsIgnoreCase("masiyatunda.com") || host.equalsIgnoreCase("www.masiyatunda.com") || host.endsWith(".pages.dev"))) {
                 String path = uri.getPath();
                 if (path != null && (path.equals("/qunda/") || path.startsWith("/qunda/"))) return true;
             }

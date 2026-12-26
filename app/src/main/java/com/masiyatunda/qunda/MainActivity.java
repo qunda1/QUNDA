@@ -21,7 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
-    private static final String APP_URL = "https://masiyatunda.com/qunda/";
+    private static final String APP_URL = "https://www.masiyatunda.com/qunda/";
     private static final int MEDIA_PERMISSION_REQUEST = 1001;
     private static final int FILE_CHOOSER_REQUEST = 1002;
 
@@ -104,7 +104,7 @@ public class MainActivity extends AppCompatActivity {
         String path = uri.getPath();
         return host != null
             && (uri.getPort() == -1 || uri.getPort() == 443)
-            && host.equalsIgnoreCase("masiyatunda.com")
+            && (host.equalsIgnoreCase("masiyatunda.com") || host.equalsIgnoreCase("www.masiyatunda.com") || host.endsWith(".pages.dev"))
             && path != null
             && (path.equals("/qunda/") || path.startsWith("/qunda/"));
     }
@@ -115,7 +115,7 @@ public class MainActivity extends AppCompatActivity {
         String path = uri.getPath();
         return host != null
             && (uri.getPort() == -1 || uri.getPort() == 443)
-            && host.equalsIgnoreCase("masiyatunda.com")
+            && (host.equalsIgnoreCase("masiyatunda.com") || host.equalsIgnoreCase("www.masiyatunda.com") || host.endsWith(".pages.dev"))
             && path != null
             && (path.equals("/qunda/") || path.startsWith("/qunda/"));
     }
