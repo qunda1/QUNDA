@@ -1471,20 +1471,23 @@ export class ComposeSheet {
       await new Promise(resolve => { this.captureTimer = setTimeout(resolve, 3000); });
       this.captureTimer = 0;
     }
-    const canvas = this.createCaptureCanvas(2048);
+    let canvas = this.createCaptureCanvas(2048);
+    if (!canvas && this.cameraVideo && (!this.cameraVideo.videoWidth || !this.cameraVideo.videoHeight)) {
+      await new Promise(resolve => setTimeout(resolve, 150));
+      canvas = this.createCaptureCanvas(2048);
+    }
     if (!canvas) { this.stageMessage.textContent = t('cameraAccessFailed'); return; }
     const context = canvas.getContext('2d');
     if (!context) { this.stageMessage.textContent = t('photoCropFailed'); return; }
     if (!this.drawCameraFrame(context, canvas)) { this.stageMessage.textContent = t('photoCropFailed'); return; }
-    const request = this.cameraRequest;
     try {
       const blob = await canvasToBlob(canvas, 'image/jpeg', 0.92);
-      if (!this.sheet.isOpen || request !== this.cameraRequest) return;
+      if (!blob || !this.sheet.isOpen) return;
       const photo = new File([blob], `milkyway-capture-${Date.now()}.jpg`, { type: 'image/jpeg' });
       await this.pickMedia([photo]);
       this.stageMessage.textContent = '';
     } catch (error) {
-      if (this.sheet.isOpen && request === this.cameraRequest) {
+      if (this.sheet.isOpen) {
         this.stageMessage.textContent = readableError(error, t('photoCropFailed'));
       }
     }
