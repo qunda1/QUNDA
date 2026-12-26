@@ -344,7 +344,10 @@ async function openProfile(person = null, options = {}) {
   }
 }
 function openCreate() {
-  if (requireLogin()) composeSheet().then(sheet => sheet.open());
+  if (requireLogin()) composeSheet().then(sheet => sheet.open()).catch(error => {
+    console.error('[create] ComposeSheet failed to load or open', error);
+    toast(error?.message || t('retry'));
+  });
 }
 function openLiveDirectory() {
   liveView().then(view => view.openDirectory()).catch(error => {
@@ -418,7 +421,6 @@ function showHome() {
   feedView.focus();
 }
 function showLive(room = null) {
-  if (!requireLogin()) return;
   if (walkieView.loaded()) walkieView().then(view => view.close());
   $('feedView').hidden = true;
   $('exploreView').hidden = true;
