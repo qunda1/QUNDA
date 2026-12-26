@@ -261,9 +261,7 @@ export class ComposeSheet {
       hidden: true,
     });
     this.mediaInput.addEventListener('change', () => {
-      toast('picker-change');
       const files = [...(this.mediaInput.files || [])];
-      console.log('[compose] mediaInput change fired, files count:', files.length);
       void this.pickMedia(files);
     });
     this.audioInput = h('input', { type: 'file', accept: 'audio/*,.m4a,.aac,.wav,.ogg,.opus,.mp3', hidden: true, onchange: () => { void this.pickAudio(this.audioInput.files?.[0] || null); } });
@@ -354,7 +352,7 @@ export class ComposeSheet {
     const galleryButton = h('button', {
       class: 'creator-gallery', type: 'button', 'aria-label': t('choosePhotosOrVideo'), title: t('choosePhotosOrVideo'),
       onclick: () => this.openPicker(this.mediaInput),
-    }, '▧');
+    }, '🖼');
     this.shutter = h('button', {
       class: 'creator-shutter', type: 'button', 'aria-label': t('camera'), title: t('camera'),
       onclick: () => { void this.capture(); },
