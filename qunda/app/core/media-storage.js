@@ -3,7 +3,19 @@ import { accessToken, api } from './net.js';
 
 const encodeKey = key => String(key || '').split('/').map(encodeURIComponent).join('/');
 
-function uploadRequest(file, { key, scope, contentType, timeout, onProgress, token }) {
+async function uploadRequest(file, { key, scope, contentType, timeout, onProgress, token }) {
+  let uploadData = file;
+  if (file && typeof file.arrayBuffer === 'function') {
+    try {
+      const buffer = await file.arrayBuffer();
+      if (buffer && buffer.byteLength > 0) {
+        uploadData = buffer;
+      }
+    } catch (err) {
+      console.warn('[media-storage] ArrayBuffer conversion fallback', err);
+    }
+  }
+
   return new Promise((resolve, reject) => {
     const request = new XMLHttpRequest();
     request.open('POST', config.media.uploadEndpoint, true);
@@ -11,7 +23,7 @@ function uploadRequest(file, { key, scope, contentType, timeout, onProgress, tok
     request.responseType = 'text';
     request.setRequestHeader('apikey', config.supabase.anonKey);
     request.setRequestHeader('Authorization', `Bearer ${token}`);
-    request.setRequestHeader('Content-Type', contentType);
+    request.setRequestHeader('Content-Type', contentType || 'application/octet-stream');
     request.setRequestHeader('X-Media-Key', encodeKey(key));
     request.setRequestHeader('X-Media-Scope', scope);
     request.upload.addEventListener('progress', event => {
@@ -34,7 +46,7 @@ function uploadRequest(file, { key, scope, contentType, timeout, onProgress, tok
     request.addEventListener('error', () => reject(new Error('Network request failed during media upload.')), { once: true });
     request.addEventListener('timeout', () => reject(new Error('Media upload timed out.')), { once: true });
     request.addEventListener('abort', () => reject(Object.assign(new Error('Media upload was cancelled.'), { name: 'AbortError' })), { once: true });
-    request.send(file);
+    request.send(uploadData);
   });
 }
 
