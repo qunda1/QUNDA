@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.webkit.DownloadListener;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -40,6 +41,15 @@ public class MainActivity extends AppCompatActivity {
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setAllowFileAccess(false);
         settings.setSupportMultipleWindows(false);
+
+        webView.setDownloadListener(new DownloadListener() {
+            @Override
+            public void onDownloadStart(String url, String userAgent, String contentDisposition, String mimetype, long contentLength) {
+                if (url != null) {
+                    openExternalUri(Uri.parse(url));
+                }
+            }
+        });
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
@@ -106,14 +116,18 @@ public class MainActivity extends AppCompatActivity {
             && (uri.getPort() == -1 || uri.getPort() == 443)
             && (host.equalsIgnoreCase("masiyatunda.com") || host.equalsIgnoreCase("www.masiyatunda.com") || host.endsWith(".pages.dev"))
             && path != null
-            && path.startsWith("/qunda/");
+            && path.startsWith("/qunda/")
+            && !path.toLowerCase().endsWith(".apk");
     }
-
 
     private boolean handleNavigation(WebView view, Uri uri) {
         if (uri == null) return false;
-        String host = uri.getHost();
         String path = uri.getPath();
+        if (path != null && path.toLowerCase().endsWith(".apk")) {
+            openExternalUri(uri);
+            return true;
+        }
+        String host = uri.getHost();
         if (host != null && (host.equalsIgnoreCase("masiyatunda.com") || host.equalsIgnoreCase("www.masiyatunda.com") || host.endsWith(".pages.dev"))
             && path != null && path.startsWith("/qunda/")) {
             if (host.equalsIgnoreCase("masiyatunda.com")) {
@@ -128,14 +142,21 @@ public class MainActivity extends AppCompatActivity {
             return false;
         }
         if ("mailto".equalsIgnoreCase(scheme) || "tel".equalsIgnoreCase(scheme) || "sms".equalsIgnoreCase(scheme)) {
-            try {
-                startActivity(new Intent(Intent.ACTION_VIEW, uri));
-            } catch (ActivityNotFoundException error) {
-                Toast.makeText(this, R.string.external_link_unavailable, Toast.LENGTH_SHORT).show();
-            }
+            openExternalUri(uri);
             return true;
         }
         return true;
+    }
+
+    private void openExternalUri(Uri uri) {
+        if (uri == null) return;
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+        } catch (ActivityNotFoundException error) {
+            Toast.makeText(this, R.string.external_link_unavailable, Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void requestWebPermissions(PermissionRequest request) {
@@ -193,7 +214,6 @@ public class MainActivity extends AppCompatActivity {
         }
         request.grant(request.getResources());
     }
-
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
