@@ -1602,8 +1602,9 @@ export class ComposeSheet {
     if (!this.publishing && !this.audioPending) this.submit.disabled = false;
     this.mediaInput.value = '';
     this.preview.replaceChildren();
-    if (!files.length) {
+    if (!files || !files.length || !files[0]) {
       this.wait.stop('media');
+      toast(t('mediaType') || 'No file selected');
       if (!this.audioFile) this.#backToCamera();
       return;
     }
@@ -1634,16 +1635,21 @@ export class ComposeSheet {
       for (const entry of entries) {
         if ((!video && entry.kind !== 'image') || (video && entry !== videos[0])) throw new Error(t('mediaType'));
       }
-      this.files = await Promise.all(entries.map(async entry => ({
-        ...entry,
-        url: await readFileAsUrl(entry.file),
-      })));
+      this.files = await Promise.all(entries.map(async entry => {
+        let url = '';
+        try {
+          url = await readFileAsUrl(entry.file);
+        } catch {
+          url = URL.createObjectURL(entry.file);
+        }
+        if (!url) url = URL.createObjectURL(entry.file);
+        return { ...entry, url };
+      }));
       this.message.textContent = '';
       this.stage.classList.add('has-media');
       this.#renderPreview();
       ready = true;
     } catch (error) {
-      this.#releaseMedia(false);
       const errMsg = readableError(error, t('mediaType'));
       this.#showMediaError(errMsg);
       toast(errMsg);
@@ -1652,13 +1658,25 @@ export class ComposeSheet {
       this.mediaPending = false;
       this.wait.stop(waitKey);
       if (!this.publishing && !this.audioPending) this.submit.disabled = false;
+      if (!ready && files.length && files[0]) {
+        try {
+          this.files = [{ file: files[0], kind: 'image', type: files[0].type || 'image/jpeg', extension: 'jpg', url: URL.createObjectURL(files[0]) }];
+          this.#renderPreview();
+          ready = true;
+        } catch (err) {
+          console.error('[compose fallback error]', err);
+        }
+      }
     }
-    if (!ready || !this.files.length) return;
+    if (!ready || !this.files.length) {
+      toast(t('mediaType') || 'Could not load media');
+      return;
+    }
     this.#showCurrentMediaStep();
-    if (applyAutoStyle) {
-      if (this.files.length > 1) await this.#autoStyle();
-      else this.message.textContent = t('pickSlideshowFirst');
+    if (applyAutoStyle && this.files.length > 1) {
+      await this.#autoStyle();
     }
+  }
   }
 
   #removePhoto(index) {
