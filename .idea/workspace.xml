@@ -155,8 +155,9 @@
       <list>
         <HostState>
           <option name="agentId" value="android-studio-agent-v2" />
-          <option name="conversationId" value="34fe769a-3a89-47e2-85c8-2000fe261051" />
+          <option name="conversationId" value="81b0ab4f-7550-41ae-9a1e-2f0d32b2c80a" />
           <option name="hostId" value="TOOL_WINDOW" />
+          <option name="wasEmpty" value="true" />
         </HostState>
       </list>
     </option>
