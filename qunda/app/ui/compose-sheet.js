@@ -908,6 +908,36 @@ export class ComposeSheet {
     });
   }
 
+  openPhotoEditor(payload) {
+    if (payload) {
+      if (Array.isArray(payload)) {
+        void this.pickMedia(payload);
+        return true;
+      }
+      if (typeof File !== 'undefined' && (payload instanceof File || payload instanceof Blob)) {
+        void this.pickMedia([payload]);
+        return true;
+      }
+      if (typeof payload === 'object') {
+        const file = payload.file || (payload.files && payload.files[0]);
+        const url = payload.url || (file ? URL.createObjectURL(file) : '');
+        if (file || url) {
+          this.files = [{
+            file: file || new File([], 'photo.jpg', { type: payload.type || 'image/jpeg' }),
+            kind: 'image',
+            type: payload.type || (file && file.type) || 'image/jpeg',
+            extension: 'jpg',
+            url
+          }];
+          this.message.textContent = '';
+          this.stage.classList.add('has-media');
+          this.renderPreview();
+        }
+      }
+    }
+    return this.showPhotoEditor();
+  }
+
   showPhotoEditor() {
     toast('editor-open');
     if (!this.files.length || this.files.some(entry => entry.kind !== 'image')) return false;
@@ -1129,7 +1159,7 @@ export class ComposeSheet {
   }
 
   showCurrentMediaStep() {
-    if (this.files.length && this.files.every(entry => entry.kind === 'image')) this.showPhotoEditor();
+    if (this.files.length && this.files.every(entry => entry.kind === 'image')) this.openPhotoEditor();
     else this.showReview();
   }
 
@@ -1627,7 +1657,7 @@ export class ComposeSheet {
     this.message.textContent = '';
     this.stage.classList.add('has-media');
     this.renderPreview();
-    this.showPhotoEditor();
+    this.openPhotoEditor();
   }
 
   removePhoto(index) {
