@@ -1,11 +1,18 @@
 package com.masiyatunda.qunda;
 
 import android.Manifest;
+import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.Settings;
 import android.webkit.DownloadListener;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
@@ -17,7 +24,9 @@ import android.webkit.WebViewClient;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.FileProvider;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -46,7 +55,12 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onDownloadStart(String url, String userAgent, String contentDisposition, String mimetype, long contentLength) {
                 if (url != null) {
-                    openExternalUri(Uri.parse(url));
+                    Uri uri = Uri.parse(url);
+                    if (isApkUrl(uri)) {
+                        downloadAndInstallApk(uri);
+                    } else {
+                        openExternalUri(uri);
+                    }
                 }
             }
         });
@@ -108,6 +122,12 @@ public class MainActivity extends AppCompatActivity {
         return Uri.parse(urlStr);
     }
 
+    private boolean isApkUrl(Uri uri) {
+        if (uri == null) return false;
+        String path = uri.getPath();
+        return path != null && path.toLowerCase().endsWith(".apk");
+    }
+
     private boolean isQundaLink(Uri uri) {
         if (uri == null || !"https".equalsIgnoreCase(uri.getScheme())) return false;
         String host = uri.getHost();
@@ -117,17 +137,17 @@ public class MainActivity extends AppCompatActivity {
             && (host.equalsIgnoreCase("masiyatunda.com") || host.equalsIgnoreCase("www.masiyatunda.com") || host.endsWith(".pages.dev"))
             && path != null
             && path.startsWith("/qunda/")
-            && !path.toLowerCase().endsWith(".apk");
+            && !isApkUrl(uri);
     }
 
     private boolean handleNavigation(WebView view, Uri uri) {
         if (uri == null) return false;
-        String path = uri.getPath();
-        if (path != null && path.toLowerCase().endsWith(".apk")) {
-            openExternalUri(uri);
+        if (isApkUrl(uri)) {
+            downloadAndInstallApk(uri);
             return true;
         }
         String host = uri.getHost();
+        String path = uri.getPath();
         if (host != null && (host.equalsIgnoreCase("masiyatunda.com") || host.equalsIgnoreCase("www.masiyatunda.com") || host.endsWith(".pages.dev"))
             && path != null && path.startsWith("/qunda/")) {
             if (host.equalsIgnoreCase("masiyatunda.com")) {
@@ -146,6 +166,88 @@ public class MainActivity extends AppCompatActivity {
             return true;
         }
         return true;
+    }
+
+    private void downloadAndInstallApk(Uri uri) {
+        if (uri == null) return;
+        try {
+            String fileName = "QUNDA.apk";
+            String path = uri.getPath();
+            if (path != null && path.contains("/")) {
+                String name = path.substring(path.lastIndexOf('/') + 1);
+                if (name.toLowerCase().endsWith(".apk")) {
+                    fileName = name;
+                }
+            }
+
+            File destinationFile = new File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), fileName);
+            if (destinationFile.exists()) {
+                destinationFile.delete();
+            }
+
+            DownloadManager.Request request = new DownloadManager.Request(uri);
+            request.setTitle("Inapakua QUNDA APK...");
+            request.setDescription("Inapakua sasisho la QUNDA");
+            request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            request.setDestinationUri(Uri.fromFile(destinationFile));
+            request.setMimeType("application/vnd.android.package-archive");
+
+            DownloadManager downloadManager = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+            if (downloadManager != null) {
+                long downloadId = downloadManager.enqueue(request);
+                Toast.makeText(this, "Upakuaji wa QUNDA APK umeanza...", Toast.LENGTH_SHORT).show();
+
+                BroadcastReceiver receiver = new BroadcastReceiver() {
+                    @Override
+                    public void onReceive(Context context, Intent intent) {
+                        long completedId = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1);
+                        if (completedId == downloadId) {
+                            try {
+                                unregisterReceiver(this);
+                            } catch (Exception ignored) {}
+                            promptApkInstall(destinationFile);
+                        }
+                    }
+                };
+
+                IntentFilter filter = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
+                androidx.core.content.ContextCompat.registerReceiver(this, receiver, filter, androidx.core.content.ContextCompat.RECEIVER_EXPORTED);
+            } else {
+                openExternalUri(uri);
+            }
+        } catch (Exception e) {
+            openExternalUri(uri);
+        }
+    }
+
+    private void promptApkInstall(File apkFile) {
+        if (apkFile == null || !apkFile.exists()) {
+            Toast.makeText(this, "Kosa: Faili la APK halikupatikana.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            if (!getPackageManager().canRequestPackageInstalls()) {
+                Toast.makeText(this, "Ruhusu upakuaji wa programu zisizojulikana kwanza.", Toast.LENGTH_LONG).show();
+                try {
+                    Intent settingsIntent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES);
+                    settingsIntent.setData(Uri.parse("package:" + getPackageName()));
+                    startActivity(settingsIntent);
+                } catch (Exception ignored) {}
+                return;
+            }
+        }
+
+        try {
+            Uri apkUri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", apkFile);
+            Intent installIntent = new Intent(Intent.ACTION_VIEW);
+            installIntent.setDataAndType(apkUri, "application/vnd.android.package-archive");
+            installIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            installIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(installIntent);
+        } catch (Exception e) {
+            Toast.makeText(this, "Imefeli kufungua kisakinishi cha APK.", Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void openExternalUri(Uri uri) {

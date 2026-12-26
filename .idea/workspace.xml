@@ -10,8 +10,8 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="f4971aae-4a7c-4eb0-995a-8e2d2f9e3df6" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/app/src/main/AndroidManifest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/AndroidManifest.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/src/main/java/com/masiyatunda/qunda/MainActivity.java" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/com/masiyatunda/qunda/MainActivity.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/src/main/res/xml/file_paths.xml" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/res/xml/file_paths.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -173,17 +173,17 @@
       <map>
         <entry key="com.masiyatunda.qunda">
           <value>
-            <CheckInfo lastCheckTimestamp="1798225766499" />
+            <CheckInfo lastCheckTimestamp="1798312445884" />
           </value>
         </entry>
         <entry key="com.masiyatunda.qunda.debug">
           <value>
-            <CheckInfo lastCheckTimestamp="1798225766538" />
+            <CheckInfo lastCheckTimestamp="1798312445641" />
           </value>
         </entry>
         <entry key="com.masiyatunda.qunda.debug.test">
           <value>
-            <CheckInfo lastCheckTimestamp="1798225766535" />
+            <CheckInfo lastCheckTimestamp="1798312445981" />
           </value>
         </entry>
       </map>
