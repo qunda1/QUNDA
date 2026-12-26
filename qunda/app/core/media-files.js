@@ -74,32 +74,45 @@ export function mediaInfo(file) {
 
 export async function identifyMediaFile(file) {
   const info = mediaInfo(file);
-  if (typeof file?.slice !== 'function') return info;
-  const bytes = new Uint8Array(await file.slice(0, 512).arrayBuffer());
-  const text = String.fromCharCode(...bytes);
-  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return typed('image', 'image/jpeg', 'jpg');
-  if (text.startsWith('\x89PNG\r\n\x1a\n')) return typed('image', 'image/png', 'png');
-  if (text.startsWith('RIFF') && text.slice(8, 12) === 'WEBP') return typed('image', 'image/webp', 'webp');
-  if (text.startsWith('RIFF') && text.slice(8, 12) === 'AVI ') return typed('video', 'video/x-msvideo', 'avi');
-  if (text.startsWith('GIF87a') || text.startsWith('GIF89a')) return typed('image', 'image/gif', 'gif');
-  if (text.startsWith('BM')) return typed('image', 'image/bmp', 'bmp');
-  if (text.startsWith('II*\x00') || text.startsWith('MM\x00*')) return typed('image', 'image/tiff', info.extension === 'tif' ? 'tif' : 'tiff');
-  if (/^\uFEFF?\s*(?:<\?xml\b[^>]*>\s*)?<svg\b/i.test(text)) return typed('image', 'image/svg+xml', 'svg');
-  if (text.slice(4, 8) === 'ftyp') {
-    const brand = text.slice(8, 12).toLowerCase();
-    if (brand === 'avif' || brand === 'avis' || /\bavis?\b/.test(text.slice(8).toLowerCase())) return typed('image', 'image/avif', 'avif');
-    if (/^(hei[cf]|heix|hevc|hevx|heim|heis|mif[1i]|msf[1i])$/.test(brand)) return typed('image', 'image/heic', 'heic');
-    if (brand === 'qt  ') return typed('video', 'video/quicktime', 'mov');
-    return typed('video', 'video/mp4', 'mp4');
+  if (info.kind !== 'unknown') return info;
+  if (typeof file?.slice !== 'function') {
+    if (file && file.size > 0) return typed('image', 'image/jpeg', 'jpg');
+    return info;
   }
-  if (bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3) {
-    return info.extension === 'mkv' ? typed('video', 'video/x-matroska', 'mkv') : typed('video', 'video/webm', 'webm');
+  try {
+    const bytes = new Uint8Array(await file.slice(0, 512).arrayBuffer());
+    const text = String.fromCharCode(...bytes);
+    if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return typed('image', 'image/jpeg', 'jpg');
+    if (text.startsWith('\x89PNG\r\n\x1a\n')) return typed('image', 'image/png', 'png');
+    if (text.startsWith('RIFF') && text.slice(8, 12) === 'WEBP') return typed('image', 'image/webp', 'webp');
+    if (text.startsWith('RIFF') && text.slice(8, 12) === 'AVI ') return typed('video', 'video/x-msvideo', 'avi');
+    if (text.startsWith('GIF87a') || text.startsWith('GIF89a')) return typed('image', 'image/gif', 'gif');
+    if (text.startsWith('BM')) return typed('image', 'image/bmp', 'bmp');
+    if (text.startsWith('II*\x00') || text.startsWith('MM\x00*')) return typed('image', 'image/tiff', info.extension === 'tif' ? 'tif' : 'tiff');
+    if (/^\uFEFF?\s*(?:<\?xml\b[^>]*>\s*)?<svg\b/i.test(text)) return typed('image', 'image/svg+xml', 'svg');
+    if (text.slice(4, 8) === 'ftyp') {
+      const brand = text.slice(8, 12).toLowerCase();
+      if (brand === 'avif' || brand === 'avis' || /\bavis?\b/.test(text.slice(8).toLowerCase())) return typed('image', 'image/avif', 'avif');
+      if (/^(hei[cf]|heix|hevc|hevx|heim|heis|mif[1i]|msf[1i])$/.test(brand)) return typed('image', 'image/heic', 'heic');
+      if (brand === 'qt  ') return typed('video', 'video/quicktime', 'mov');
+      return typed('video', 'video/mp4', 'mp4');
+    }
+    if (bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3) {
+      return info.extension === 'mkv' ? typed('video', 'video/x-matroska', 'mkv') : typed('video', 'video/webm', 'webm');
+    }
+    if (text.startsWith('ID3') || (bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0)) return typed('audio', 'audio/mpeg', 'mp3');
+    if (text.startsWith('OggS')) return info.extension === 'ogv' ? typed('video', 'video/ogg', 'ogv') : typed('audio', 'audio/ogg', info.extension || 'ogg');
+    if (text.startsWith('FLV')) return typed('video', 'video/x-flv', 'flv');
+    if (text.startsWith('\x00\x00\x01\xba') || text.startsWith('\x00\x00\x01\xb3')) return typed('video', 'video/mpeg', 'mpeg');
+    if (text.startsWith('RIFF') && text.slice(8, 12) === 'WAVE') return typed('audio', 'audio/wav', 'wav');
+  } catch {
+    // Fallthrough to fallback below
   }
-  if (text.startsWith('ID3') || (bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0)) return typed('audio', 'audio/mpeg', 'mp3');
-  if (text.startsWith('OggS')) return info.extension === 'ogv' ? typed('video', 'video/ogg', 'ogv') : typed('audio', 'audio/ogg', info.extension || 'ogg');
-  if (text.startsWith('FLV')) return typed('video', 'video/x-flv', 'flv');
-  if (text.startsWith('\x00\x00\x01\xba') || text.startsWith('\x00\x00\x01\xb3')) return typed('video', 'video/mpeg', 'mpeg');
-  if (text.startsWith('RIFF') && text.slice(8, 12) === 'WAVE') return typed('audio', 'audio/wav', 'wav');
+  if (file && typeof file.size === 'number' && file.size > 0) {
+    const ext = extension(file.name);
+    if (/^(mp4|mov|webm|mkv|avi|3gp)$/i.test(ext)) return typed('video', 'video/mp4', ext);
+    return typed('image', 'image/jpeg', ext || 'jpg');
+  }
   return info;
 }
 

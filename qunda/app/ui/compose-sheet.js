@@ -1542,6 +1542,8 @@ export class ComposeSheet {
     this.reviewPanel.hidden = true;
     this.form.dataset.view = 'camera';
     this.stageMessage.textContent = message;
+    toast(message);
+    console.error('[compose media error]', message);
   }
 
   #releaseMedia(invalidate = true) {
@@ -1621,7 +1623,10 @@ export class ComposeSheet {
     } catch (error) {
       if (selection === this.mediaSelection) {
         this.#releaseMedia(false);
-        this.#showMediaError(readableError(error, t('mediaType')));
+        const errMsg = readableError(error, t('mediaType'));
+        this.#showMediaError(errMsg);
+        toast(errMsg);
+        console.error('[compose pickMedia error]', error);
       }
     } finally {
       if (selection === this.mediaSelection) {
