@@ -7,6 +7,15 @@ export function isDuplicateEmailError(error) {
     || /user already (?:registered|exists)|already been registered|email.{0,30}(already|exists|registered)|duplicate key.*email/i.test(message);
 }
 
+export function isInvalidCredentialsError(error) {
+  const message = String(error?.message || '');
+  const code = String(error?.code || error?.error_code || '').toLowerCase();
+  const status = Number(error?.status || error?.statusCode);
+  return code === 'invalid_credentials' || code === 'invalid_grant'
+    || status === 400
+    || /invalid login credentials|invalid credentials|invalid grant|bad credentials/i.test(message);
+}
+
 export function authErrorMessage(error) {
   const message = String(error?.message || '');
   const code = String(error?.code || error?.error_code || '').toLowerCase();
@@ -18,7 +27,7 @@ export function authErrorMessage(error) {
   if (/username.*3.?20|username.*lowercase/i.test(message)) return t('usernameRule');
   if (isDuplicateEmailError(error)) return t('authEmailAlreadyRegistered');
   if (code === 'email_not_confirmed' || /email not confirmed|email address.*not confirmed/i.test(message)) return t('authEmailNotConfirmed');
-  if (/invalid login credentials|invalid credentials/i.test(message)) return t('authInvalidCredentials');
+  if (isInvalidCredentialsError(error)) return t('authInvalidCredentials');
   if (/invalid email/i.test(message)) return t('authInvalidEmail');
   if (/password.*(weak|short|least|length|contain)/i.test(message) || code === 'weak_password') return t('passwordRule');
   if (/email.*(otp|token|link|confirmation).*(expired|invalid)|(?:otp|token|link).*(expired|invalid)/i.test(message)

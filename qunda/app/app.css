@@ -2012,7 +2012,13 @@ html[data-low-end] .call-btn, html[data-low-end] .call-controls, html[data-low-e
 .auth-subtitle { margin: 0 0 2px; color: var(--muted); font-size: 14px; line-height: 1.5; }
 .auth-form .field { width: 100%; height: 48px; min-height: 48px; padding: 0 14px; border: 1px solid rgba(190,181,255,.2); border-radius: 12px; background: rgba(255,255,255,.055); color: var(--fg); font: inherit; outline: none; transition: border-color .16s, box-shadow .16s, background .16s; }
 .auth-form .field:focus { border-color: var(--accent-2); background: rgba(255,255,255,.08); box-shadow: 0 0 0 3px rgba(79,180,255,.14); }
-.auth-form .field[aria-invalid="true"] { border-color: #ff7189; box-shadow: 0 0 0 3px rgba(255,59,107,.14); }
+.auth-form .field[aria-invalid="true"] { border-color: #ff7189; box-shadow: 0 0 0 3px rgba(255,59,107,.24); }
+@keyframes auth-field-shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+.auth-field-shake { animation: auth-field-shake 0.4s ease-in-out; }
 .auth-field-wrap { display: grid; min-width: 0; gap: 7px; color: var(--fg); }
 .auth-label { font-size: 13px; font-weight: 650; }
 .auth-field-error { color: #ff9aab; font-size: 12px; line-height: 1.35; }

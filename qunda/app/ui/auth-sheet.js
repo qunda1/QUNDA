@@ -1,7 +1,7 @@
 // Sign-in sheet (email + password through supabase-js, loaded only when this opens).
 import { t, lang, languages, setLanguage } from '../core/i18n.js';
 import { auth, beginGoogleOAuth, supabase } from '../core/net.js';
-import { normalizeAuthEmail } from '../core/auth-errors.js';
+import { normalizeAuthEmail, authErrorMessage, isInvalidCredentialsError } from '../core/auth-errors.js';
 import { bus } from '../core/events.js';
 import { Sheet } from './sheet.js';
 import { h, icon, toast } from './dom.js';
@@ -108,7 +108,29 @@ export class AuthSheet {
       message.setAttribute('aria-live', kind === 'error' ? 'assertive' : 'polite');
     };
     const showInlineError = error => {
-      showInlineMessage(describeAuthError(error), 'error');
+      const userMessage = authErrorMessage(error);
+      showInlineMessage(userMessage, 'error');
+      toast(userMessage);
+
+      if (password.type === 'text') {
+        password.type = 'password';
+        const toggle = password.parentElement?.querySelector('.auth-password-toggle');
+        if (toggle) {
+          toggle.setAttribute('aria-label', t('showPassword'));
+          toggle.setAttribute('aria-pressed', 'false');
+        }
+      }
+
+      if (isInvalidCredentialsError(error) || mode === 'signin') {
+        email.setAttribute('aria-invalid', 'true');
+        password.setAttribute('aria-invalid', 'true');
+
+        emailWrap.classList.remove('auth-field-shake');
+        passwordWrap.classList.remove('auth-field-shake');
+        void emailWrap.offsetWidth;
+        emailWrap.classList.add('auth-field-shake');
+        passwordWrap.classList.add('auth-field-shake');
+      }
     };
     const close = h('button', {
       class: 'auth-close', type: 'button', 'aria-label': t('close'), title: t('close'),
@@ -195,8 +217,20 @@ export class AuthSheet {
     };
     document.addEventListener('mw:languagechange', updateFormLanguage);
     for (const input of fieldErrors.keys()) {
-      input.addEventListener('blur', () => validate(input));
+      input.addEventListener('blur', () => {
+        if (input === password && input.type === 'text') {
+          input.type = 'password';
+          const toggle = input.parentElement?.querySelector('.auth-password-toggle');
+          if (toggle) {
+            toggle.setAttribute('aria-label', t('showPassword'));
+            toggle.setAttribute('aria-pressed', 'false');
+          }
+        }
+        validate(input);
+      });
       input.addEventListener('input', () => {
+        emailWrap.classList.remove('auth-field-shake');
+        passwordWrap.classList.remove('auth-field-shake');
         if (input.getAttribute('aria-invalid') === 'true') validate(input);
         if (input === password && confirmPassword.getAttribute('aria-invalid') === 'true') validate(confirmPassword);
       });
@@ -228,6 +262,8 @@ export class AuthSheet {
       delete message.dataset.kind;
       message.setAttribute('role', 'status');
       message.setAttribute('aria-live', 'polite');
+      emailWrap.classList.remove('auth-field-shake');
+      passwordWrap.classList.remove('auth-field-shake');
       for (const input of fieldErrors.keys()) {
         input.removeAttribute('aria-invalid');
         fieldErrors.get(input).textContent = '';
