@@ -68,6 +68,21 @@ function canvasToBlob(canvas, type, quality) {
   });
 }
 
+async function readFileAsUrl(file) {
+  return new Promise((resolve) => {
+    try {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => {
+        try { resolve(URL.createObjectURL(file)); } catch { resolve(''); }
+      };
+      reader.readAsDataURL(file);
+    } catch {
+      try { resolve(URL.createObjectURL(file)); } catch { resolve(''); }
+    }
+  });
+}
+
 async function decodeEditableImage(file, fallbackUrl = '') {
   if (typeof createImageBitmap === 'function' && file) {
     try {
@@ -239,7 +254,18 @@ export class ComposeSheet {
     this.audioPending = false;
     this.publishing = false;
     this.preview = h('div', { class: 'compose-preview' });
-    this.mediaInput = h('input', { type: 'file', accept: 'image/*,video/*,.heic,.heif,.avif,.bmp,.tif,.tiff,.avi,.mkv,.mpg,.mpeg,.mpe,.m2v,.qt,.ts,.mts,.m2ts,.flv,.wmv,.asf,.ogv,.3gp,.3g2', multiple: true, hidden: true, onchange: () => { void this.#pickMedia([...(this.mediaInput.files || [])]); } });
+    this.mediaInput = h('input', {
+      type: 'file',
+      accept: 'image/*,video/*,.heic,.heif,.avif,.bmp,.tif,.tiff,.avi,.mkv,.mpg,.mpeg,.mpe,.m2v,.qt,.ts,.mts,.m2ts,.flv,.wmv,.asf,.ogv,.3gp,.3g2',
+      multiple: true,
+      hidden: true,
+    });
+    this.mediaInput.addEventListener('change', () => {
+      const files = [...(this.mediaInput.files || [])];
+      console.log('[compose] mediaInput change fired, files count:', files.length);
+      toast(files.length ? `Selected ${files.length} file(s)` : 'No file selected');
+      void this.#pickMedia(files);
+    });
     this.audioInput = h('input', { type: 'file', accept: 'audio/*,.m4a,.aac,.wav,.ogg,.opus,.mp3', hidden: true, onchange: () => { void this.#pickAudio(this.audioInput.files?.[0] || null); } });
     this.caption = h('textarea', { class: 'field area', maxlength: '2200', placeholder: t('captionPlaceholder') });
     this.captionCount = h('small', { class: 'compose-count', 'aria-live': 'polite' }, `0 / ${this.caption.maxLength}`);
@@ -892,8 +918,11 @@ export class ComposeSheet {
     this.form.dataset.view = 'editor';
     this.reviewPanel.hidden = true;
     this.photoEditor.hidden = false;
+    this.photoEditor.style.display = 'grid';
+    this.photoEditor.style.zIndex = '9999';
     this.createHub.hidden = true;
     this.#paintPhotoEditor();
+    toast('Photo editor opened');
     return true;
   }
 
@@ -1609,7 +1638,10 @@ export class ComposeSheet {
         if ((!video && entry.kind !== 'image') || (video && entry !== videos[0])) throw new Error(t('mediaType'));
         if (!video && entry.file.size > MAX_IMAGE) throw new Error(t('imageTooBig'));
       }
-      this.files = entries.map(entry => ({ ...entry, url: URL.createObjectURL(entry.file) }));
+      this.files = await Promise.all(entries.map(async entry => ({
+        ...entry,
+        url: await readFileAsUrl(entry.file),
+      })));
       this.message.textContent = '';
       this.stage.classList.add('has-media');
       this.#renderPreview();
