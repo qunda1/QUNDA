@@ -939,7 +939,10 @@ export class ComposeSheet {
   }
 
   showPhotoEditor() {
-    if (!this.files.length || this.files.some(entry => entry.kind !== 'image')) return false;
+    if (!this.files.length) return false;
+    for (const entry of this.files) {
+      if (entry.kind !== 'video') entry.kind = 'image';
+    }
     this.editorIndex = Math.min(this.editorIndex, this.files.length - 1);
     this.stopCamera();
     this.message.textContent = '';
@@ -1630,6 +1633,13 @@ export class ComposeSheet {
       return;
     }
 
+    const info = mediaInfo(file);
+    let kind = info.kind;
+    if (kind !== 'video') {
+      const isVideo = /^(?:video\/|\.(?:mp4|mov|webm|mkv|avi|3gp|m4v))$/i.test(file.type || file.name || '');
+      kind = isVideo ? 'video' : 'image';
+    }
+
     let url = '';
     try {
       url = URL.createObjectURL(file);
@@ -1646,11 +1656,22 @@ export class ComposeSheet {
       return;
     }
 
-    this.files = [{ file, kind: 'image', type: file.type || 'image/jpeg', extension: 'jpg', url }];
+    this.files = [{
+      file,
+      kind,
+      type: file.type || (kind === 'video' ? 'video/mp4' : 'image/jpeg'),
+      extension: info.extension || (kind === 'video' ? 'mp4' : 'jpg'),
+      url
+    }];
     this.message.textContent = '';
     this.stage?.classList?.add('has-media');
     this.renderPreview();
-    this.openPhotoEditor();
+
+    if (kind === 'image') {
+      this.openPhotoEditor();
+    } else {
+      this.showReview();
+    }
   }
 
   removePhoto(index) {
