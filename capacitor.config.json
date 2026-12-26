@@ -6,9 +6,7 @@
     "path": "android/capacitor"
   },
   "server": {
-    "androidScheme": "http",
-    "hostname": "localhost",
-    "url": "https://masiyatunda.com/qunda/",
+    "androidScheme": "https",
     "allowNavigation": [
       "www.masiyatunda.com",
       "masiyatunda.com"
