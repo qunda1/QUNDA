@@ -36,11 +36,15 @@ public class MainActivity extends BridgeActivity {
     }
 
     private boolean isSiteUrl(Uri uri) {
-        if (uri == null || !"https".equalsIgnoreCase(uri.getScheme())) return false;
-        String host = uri.getHost();
-        return host != null
-            && (uri.getPort() == -1 || uri.getPort() == 443)
-            && (host.equalsIgnoreCase("masiyatunda.com") || host.equalsIgnoreCase("www.masiyatunda.com"));
+        if (uri == null) return false;
+        String scheme = uri.getScheme();
+        if (scheme == null) return true;
+        if ("capacitor".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme)) {
+            String host = uri.getHost();
+            if (host == null || host.isEmpty() || "localhost".equalsIgnoreCase(host)) return true;
+            if (host.equalsIgnoreCase("masiyatunda.com") || host.equalsIgnoreCase("www.masiyatunda.com")) return true;
+        }
+        return false;
     }
 
     private boolean handleNavigation(Uri uri) {

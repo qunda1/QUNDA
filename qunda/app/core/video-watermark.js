@@ -27,7 +27,7 @@ function updateVideo(video) {
       width: 'clamp(24px, 6vw, 44px)',
       maxWidth: '14%',
       height: 'auto',
-      opacity: '0.7',
+      opacity: '0.82',
       objectFit: 'contain',
       background: 'transparent',
       border: '0',

@@ -931,7 +931,7 @@ export class FeedView {
         const uid = target.dataset.uid;
         if (act === 'suggest-follow' && uid) { event.stopPropagation(); if (this.hooks.requireLogin()) actions.follow(uid, true).catch(error => toast(displayText(error?.message) || t('retry'))); return; }
         if (act === 'suggest-profile' && uid) { event.stopPropagation(); const person = this.promo.people.find(p => p.id === uid); this.hooks.openProfile(person || { id: uid }); return; }
-        if (act === 'media' && mediaKind(post) === 'video') this.#tap(slide);
+        if (act === 'media') this.#tap(slide);
         return;
       }
       if (act === 'media') {
@@ -968,19 +968,10 @@ export class FeedView {
   #tap(slide) {
     const post = slide._post;
     if (!post) return;
-    const kind = mediaKind(post);
-    if (kind === 'image') {
-      if (slide._refs.missing.hidden) this.hooks.openPost?.(post);
-      return;
-    }
     const isClean = slide.classList.toggle('feed-clean-view');
     document.documentElement.classList.toggle('feed-clean-active', isClean);
-    if (kind === 'video') {
-      const video = slide._refs.video;
+    if (mediaKind(post) === 'video') {
       this.#showVideoControls(slide);
-      if (playback.muted) { playback.setMuted(false); if (video.paused) playback.toggle(video); return; }
-      const playing = playback.toggle(video);
-      slide._refs.paused.hidden = playing;
     }
   }
 
