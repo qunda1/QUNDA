@@ -21,7 +21,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
-    private static final String APP_URL = "https://masiyatunda.com/qunda/";
     private static final int MEDIA_PERMISSION_REQUEST = 1001;
     private static final int FILE_CHOOSER_REQUEST = 1002;
 
@@ -107,26 +106,16 @@ public class MainActivity extends AppCompatActivity {
             && (uri.getPort() == -1 || uri.getPort() == 443)
             && (host.equalsIgnoreCase("masiyatunda.com") || host.equalsIgnoreCase("www.masiyatunda.com") || host.endsWith(".pages.dev"))
             && path != null
-            && (path.equals("/qunda/") || path.startsWith("/qunda/"));
+            && path.startsWith("/qunda/");
     }
 
-    private boolean isSiteUrl(Uri uri) {
-        if (uri == null || !"https".equalsIgnoreCase(uri.getScheme())) return false;
-        String host = uri.getHost();
-        String path = uri.getPath();
-        return host != null
-            && (uri.getPort() == -1 || uri.getPort() == 443)
-            && (host.equalsIgnoreCase("masiyatunda.com") || host.equalsIgnoreCase("www.masiyatunda.com") || host.endsWith(".pages.dev"))
-            && path != null
-            && (path.equals("/qunda/") || path.startsWith("/qunda/"));
-    }
 
     private boolean handleNavigation(WebView view, Uri uri) {
         if (uri == null) return false;
         String host = uri.getHost();
         String path = uri.getPath();
         if (host != null && (host.equalsIgnoreCase("masiyatunda.com") || host.equalsIgnoreCase("www.masiyatunda.com") || host.endsWith(".pages.dev"))
-            && path != null && (path.equals("/qunda/") || path.startsWith("/qunda/"))) {
+            && path != null && path.startsWith("/qunda/")) {
             if (host.equalsIgnoreCase("masiyatunda.com")) {
                 String secureUrl = uri.toString().replace("https://masiyatunda.com/qunda", "https://www.masiyatunda.com/qunda");
                 view.loadUrl(secureUrl);
@@ -205,9 +194,6 @@ public class MainActivity extends AppCompatActivity {
         request.grant(request.getResources());
     }
 
-    public void onPermissionRequestCanceled(PermissionRequest request) {
-        if (pendingWebPermission == request) pendingWebPermission = null;
-    }
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
