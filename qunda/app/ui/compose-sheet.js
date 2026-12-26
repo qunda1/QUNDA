@@ -1593,92 +1593,46 @@ export class ComposeSheet {
 
   async pickMedia(files) {
     toast('pickMedia-enter');
-    const selection = ++this.mediaSelection;
-    const applyAutoStyle = this.autoStyleNextSelection;
-    this.autoStyleNextSelection = false;
     this.releaseMedia(false);
     this.photoEditor.hidden = true;
     this.reviewPanel.hidden = true;
     this.form.dataset.view = 'camera';
     this.stageMessage.textContent = '';
     this.mediaPending = false;
-    if (!this.publishing && !this.audioPending) this.submit.disabled = false;
     this.mediaInput.value = '';
     this.preview.replaceChildren();
-    if (!files || !files.length || !files[0]) {
-      this.wait.stop('media');
-      toast(t('mediaType') || 'No file selected');
-      if (!this.audioFile) this.backToCamera();
+
+    const file = files && files[0];
+    if (!file) {
+      alert('No photo selected');
+      toast('No file selected');
+      this.backToCamera();
       return;
     }
-    this.message.textContent = t('loading');
-    this.mediaPending = true;
-    this.submit.disabled = true;
-    const waitKey = 'media';
-    this.wait.start(waitKey, t('preparingMedia'));
-    let ready = false;
+
+    let url = '';
     try {
-      const entries = await Promise.all(files.map(async file => {
-        let info;
-        try {
-          info = await identifyMediaFile(file);
-        } catch {
-          info = { kind: 'image', type: file.type || 'image/jpeg', extension: 'jpg' };
-        }
-        if (!info || info.kind === 'unknown') {
-          info = { kind: 'image', type: file.type || 'image/jpeg', extension: 'jpg' };
-        }
-        return { file, ...info };
-      }));
-      const videos = entries.filter(entry => entry.kind === 'video');
-      if (entries.some(entry => entry.kind === 'audio')) throw new Error(t('mediaType'));
-      if (videos.length && (files.length > 1 || videos.length > 1)) throw new Error(t('oneVideoOnly'));
-      if (files.length > MAX_PHOTOS) throw new Error(t('slideshowPhotoLimit'));
-      const video = videos.length === 1;
-      for (const entry of entries) {
-        if ((!video && entry.kind !== 'image') || (video && entry !== videos[0])) throw new Error(t('mediaType'));
-      }
-      this.files = await Promise.all(entries.map(async entry => {
-        let url = '';
-        try {
-          url = await readFileAsUrl(entry.file);
-        } catch {
-          url = URL.createObjectURL(entry.file);
-        }
-        if (!url) url = URL.createObjectURL(entry.file);
-        return { ...entry, url };
-      }));
-      this.message.textContent = '';
-      this.stage.classList.add('has-media');
-      this.renderPreview();
-      ready = true;
-    } catch (error) {
-      const errMsg = readableError(error, t('mediaType'));
-      this.showMediaError(errMsg);
-      toast(`catch: ${errMsg}`);
-      console.error('[compose pickMedia error]', error);
-    } finally {
-      this.mediaPending = false;
-      this.wait.stop(waitKey);
-      if (!this.publishing && !this.audioPending) this.submit.disabled = false;
-      if (!ready && files.length && files[0]) {
-        try {
-          this.files = [{ file: files[0], kind: 'image', type: files[0].type || 'image/jpeg', extension: 'jpg', url: URL.createObjectURL(files[0]) }];
-          this.renderPreview();
-          ready = true;
-        } catch (err) {
-          console.error('[compose fallback error]', err);
-        }
+      url = await readFileAsUrl(file);
+    } catch {
+      try {
+        url = URL.createObjectURL(file);
+      } catch (err) {
+        alert(`URL error: ${err?.message || err}`);
+        toast(`URL error: ${err?.message || err}`);
       }
     }
-    if (!ready || !this.files.length) {
-      toast(t('mediaType') || 'Could not load media');
+
+    if (!url) {
+      alert('Empty preview URL for photo');
+      toast('Empty photo URL');
       return;
     }
-    this.showCurrentMediaStep();
-    if (applyAutoStyle && this.files.length > 1) {
-      await this.autoStyle();
-    }
+
+    this.files = [{ file, kind: 'image', type: file.type || 'image/jpeg', extension: 'jpg', url }];
+    this.message.textContent = '';
+    this.stage.classList.add('has-media');
+    this.renderPreview();
+    this.showPhotoEditor();
   }
 
   removePhoto(index) {
