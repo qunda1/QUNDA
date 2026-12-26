@@ -939,7 +939,6 @@ export class ComposeSheet {
   }
 
   showPhotoEditor() {
-    toast('editor-open');
     if (!this.files.length || this.files.some(entry => entry.kind !== 'image')) return false;
     this.editorIndex = Math.min(this.editorIndex, this.files.length - 1);
     this.stopCamera();
@@ -954,7 +953,6 @@ export class ComposeSheet {
     this.photoEditor.style.zIndex = '99999';
     this.photoEditor.style.pointerEvents = 'auto';
     this.paintPhotoEditor();
-    toast('Photo editor opened');
     return true;
   }
 
@@ -1622,40 +1620,35 @@ export class ComposeSheet {
   }
 
   async pickMedia(files) {
-    toast('pickMedia-enter');
     this.releaseMedia(false);
-    this.mediaInput.value = '';
+    if (this.mediaInput) this.mediaInput.value = '';
     this.preview.replaceChildren();
 
     const file = files && files[0];
     if (!file) {
-      alert('No photo selected');
-      toast('No file selected');
       this.backToCamera();
       return;
     }
 
     let url = '';
     try {
-      url = await readFileAsUrl(file);
+      url = URL.createObjectURL(file);
     } catch {
       try {
-        url = URL.createObjectURL(file);
+        url = await readFileAsUrl(file);
       } catch (err) {
-        alert(`URL error: ${err?.message || err}`);
-        toast(`URL error: ${err?.message || err}`);
+        console.error('[compose] Failed to create preview URL for file:', err);
       }
     }
 
     if (!url) {
-      alert('Empty preview URL for photo');
-      toast('Empty photo URL');
+      this.backToCamera();
       return;
     }
 
     this.files = [{ file, kind: 'image', type: file.type || 'image/jpeg', extension: 'jpg', url }];
     this.message.textContent = '';
-    this.stage.classList.add('has-media');
+    this.stage?.classList?.add('has-media');
     this.renderPreview();
     this.openPhotoEditor();
   }
