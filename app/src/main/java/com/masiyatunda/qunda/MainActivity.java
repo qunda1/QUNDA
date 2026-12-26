@@ -45,12 +45,12 @@ public class MainActivity extends AppCompatActivity {
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                return handleNavigation(request.getUrl());
+                return handleNavigation(view, request.getUrl());
             }
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                return handleNavigation(Uri.parse(url));
+                return handleNavigation(view, Uri.parse(url));
             }
 
             @Override
@@ -91,11 +91,12 @@ public class MainActivity extends AppCompatActivity {
 
     private Uri routeForIntent(Intent intent) {
         Uri incoming = intent == null ? null : intent.getData();
-        if (!isQundaLink(incoming)) return Uri.parse(APP_URL);
-        return Uri.parse(APP_URL).buildUpon()
-            .encodedQuery(incoming.getEncodedQuery())
-            .encodedFragment(incoming.getEncodedFragment())
-            .build();
+        if (!isQundaLink(incoming)) return Uri.parse("https://www.masiyatunda.com/qunda/");
+        String urlStr = incoming.toString();
+        if (urlStr.contains("masiyatunda.com/qunda")) {
+            urlStr = urlStr.replace("https://masiyatunda.com/qunda", "https://www.masiyatunda.com/qunda");
+        }
+        return Uri.parse(urlStr);
     }
 
     private boolean isQundaLink(Uri uri) {
@@ -120,8 +121,19 @@ public class MainActivity extends AppCompatActivity {
             && (path.equals("/qunda/") || path.startsWith("/qunda/"));
     }
 
-    private boolean handleNavigation(Uri uri) {
+    private boolean handleNavigation(WebView view, Uri uri) {
         if (uri == null) return false;
+        String host = uri.getHost();
+        String path = uri.getPath();
+        if (host != null && (host.equalsIgnoreCase("masiyatunda.com") || host.equalsIgnoreCase("www.masiyatunda.com") || host.endsWith(".pages.dev"))
+            && path != null && (path.equals("/qunda/") || path.startsWith("/qunda/"))) {
+            if (host.equalsIgnoreCase("masiyatunda.com")) {
+                String secureUrl = uri.toString().replace("https://masiyatunda.com/qunda", "https://www.masiyatunda.com/qunda");
+                view.loadUrl(secureUrl);
+                return true;
+            }
+            return false;
+        }
         String scheme = uri.getScheme();
         if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) {
             return false;

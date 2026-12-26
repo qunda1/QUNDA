@@ -24,12 +24,12 @@ public class MainActivity extends BridgeActivity {
             webView.setWebViewClient(new WebViewClient() {
                 @Override
                 public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                    return handleNavigation(request.getUrl());
+                    return handleNavigation(view, request.getUrl());
                 }
 
                 @Override
                 public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                    return handleNavigation(Uri.parse(url));
+                    return handleNavigation(view, Uri.parse(url));
                 }
 
                 @Override
@@ -55,8 +55,16 @@ public class MainActivity extends BridgeActivity {
         return false;
     }
 
-    private boolean handleNavigation(Uri uri) {
-        if (isSiteUrl(uri)) return false;
+    private boolean handleNavigation(WebView view, Uri uri) {
+        if (isSiteUrl(uri)) {
+            String host = uri.getHost();
+            if (host != null && host.equalsIgnoreCase("masiyatunda.com")) {
+                String secureUrl = uri.toString().replace("https://masiyatunda.com/qunda", "https://www.masiyatunda.com/qunda");
+                view.loadUrl(secureUrl);
+                return true;
+            }
+            return false;
+        }
         String scheme = uri == null ? null : uri.getScheme();
         if (!"https".equalsIgnoreCase(scheme)
             && !"http".equalsIgnoreCase(scheme)
