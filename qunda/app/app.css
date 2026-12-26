@@ -2643,21 +2643,21 @@ html:is([data-mw-tone="light"],[data-mw-appearance="light"],[data-mw-appearance=
 }
 .creator-tool-rail::-webkit-scrollbar { display: none; }
 .creator-tool { min-width: 78px; gap: 4px; padding: 2px; touch-action: manipulation; }
-.creator-tool > span { width: 52px; height: 52px; border-color: rgba(255,255,255,.25); background: rgba(10,11,30,.32); font-size: 25px; backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
-.creator-tool > span svg { width: 25px; height: 25px; }
+.creator-tool > span { width: 38px !important; height: 38px !important; background: transparent !important; border: none !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; font-size: 22px; }
+.creator-tool > span svg { width: 22px; height: 22px; }
 .creator-tool small {
   max-width: 78px;
   padding: 1px 3px;
   border-radius: 4px;
-  background: rgba(5,6,18,.28);
+  background: transparent !important;
   font-size: 11px;
   font-weight: 700;
   line-height: 1.15;
-  text-shadow: 0 1px 2px rgba(0,0,0,.5);
+  text-shadow: 0 1px 3px rgba(0,0,0,.7);
 }
 .creator-close,
 .creator-sound-button { background: rgba(8,9,25,.38); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); }
-.creator-capture-row { width: min(360px, calc(100% - 32px)); min-height: 76px; gap: clamp(14px, 6vw, 24px); }
+.creator-capture-row { width: min(360px, calc(100% - 32px)); min-height: 64px !important; gap: 16px !important; margin-bottom: 2px !important; }
 .creator-gallery,
 .creator-effects-shortcut { width: 52px; height: 52px; border-radius: 15px; font-size: 25px; }
 .creator-gallery svg,
@@ -2665,9 +2665,9 @@ html:is([data-mw-tone="light"],[data-mw-appearance="light"],[data-mw-appearance=
 .creator-shutter { width: 72px; height: 72px; border-width: 3px; }
 .creator-shutter > span { width: 54px; height: 54px; }
 .creator-shutter.video-mode > span { width: 28px; height: 28px; }
-.creator-mode-row { min-height: 52px; gap: clamp(3px, 1.2vw, 8px); }
-.creator-mode { min-height: 52px; padding: 9px 10px; font-size: 13px; font-weight: 820; }
-.creator-bottom-dock { gap: 12px; padding-inline: 12px; }
+.creator-mode-row { min-height: 44px !important; margin-bottom: 2px !important; gap: clamp(3px, 1.2vw, 8px); }
+.creator-mode { min-height: 44px !important; padding: 6px 10px; font-size: 12px; font-weight: 820; }
+.creator-bottom-dock { gap: 8px !important; padding-inline: 10px !important; }
 .creator-live-shortcut { min-height: 48px; padding-inline: 13px; font-size: 12px; font-weight: 900; }
 .creator-bottom-switch { gap: 4px; padding: 3px; }
 .creator-view-mode { min-width: 90px; min-height: 48px; padding: 9px 12px; font-size: 12px; font-weight: 850; }

@@ -319,16 +319,10 @@ export class ComposeSheet {
     const flipButton = tool('flip', '↻', t('flipCamera'), () => { void this.#flipCamera(); });
     const flashButton = tool('flash', 'ϟ', t('flash'), () => { void this.#toggleFlash(flashButton); });
     const effectsButton = tool('effects', '✧', t('effects'), () => this.#cycleCameraFilter(effectsButton));
-    const timerButton = tool('timer', '◷', t('timer'), () => this.#toggleCaptureTimer(timerButton));
-    const settingsButton = tool('settings', '⚙', t('cameraSettings'), () => {
-      this.cameraSettingsPanel.hidden = !this.cameraSettingsPanel.hidden;
-      settingsButton.classList.toggle('is-active', !this.cameraSettingsPanel.hidden);
-      settingsButton.setAttribute('aria-expanded', String(!this.cameraSettingsPanel.hidden));
-    });
     const moreButton = tool('more', '···', t('moreOptions'), () => {
-      this.#showReview();
-      this.creatorDetails.hidden = false;
-      this.detailsToggle.setAttribute('aria-expanded', 'true');
+      this.cameraSettingsPanel.hidden = !this.cameraSettingsPanel.hidden;
+      moreButton.classList.toggle('is-active', !this.cameraSettingsPanel.hidden);
+      moreButton.setAttribute('aria-expanded', String(!this.cameraSettingsPanel.hidden));
     });
     const galleryButton = h('button', {
       class: 'creator-gallery', type: 'button', 'aria-label': t('choosePhotosOrVideo'), title: t('choosePhotosOrVideo'),
@@ -590,7 +584,7 @@ export class ComposeSheet {
     h('div', { class: 'creator-stage-wrap' },
       this.stage, this.textStage, this.stageMessage,
       this.cameraSettingsPanel,
-      h('aside', { class: 'creator-tool-rail', 'aria-label': t('camera') }, flipButton, flashButton, effectsButton, timerButton, settingsButton, moreButton)),
+      h('aside', { class: 'creator-tool-rail', 'aria-label': t('camera') }, flipButton, flashButton, effectsButton, moreButton)),
     this.createHub,
     modeRow,
     h('div', { class: 'creator-capture-row' }, galleryButton, this.shutter, effectsShortcut),

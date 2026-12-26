@@ -1079,23 +1079,30 @@ export class LiveView {
       class: 'gl-tool', type: 'button', 'aria-label': label, onclick: handler,
     }, h('span', { 'aria-hidden': 'true', ...(symbol.trimStart().startsWith('<svg') ? { html: symbol } : {}) },
       symbol.trimStart().startsWith('<svg') ? '' : symbol), h('small', {}, label));
-    const toolRows = h('div', { class: 'gl-tool-grid' },
-      tool(t('flipCamera'), '↻', () => { void this.#flipGoLivePreview(); }),
-      tool(t('beautify'), '✧', event => togglePreviewEffect(event.currentTarget, 'beautified')),
-      tool(t('effects'), '✦', event => togglePreviewEffect(event.currentTarget, 'effects-on')),
-      tool(t('liveSettings'), '⚙', () => preliveSettings.open()),
-      tool(t('multiGuest'), '♧', () => guestSheet.open()),
+    const moreToolsSheet = new Sheet({ title: t('more') || 'More', className: 'lc-sheet gl-more-sheet', autoFocus: false });
+    const moreToolsGrid = h('div', { class: 'gl-tool-grid' },
+      tool(t('liveSettings'), '⚙', () => { moreToolsSheet.close(); preliveSettings.open(); }),
+      tool(t('multiGuest'), '♧', () => { moreToolsSheet.close(); guestSheet.open(); }),
       tool(t('servicePlus'), '✚', async () => {
+        moreToolsSheet.close();
         sheet.close();
         try {
           if (!this.hooks.openServiceStudio) throw new Error(t('studioServiceUnavailable'));
           await this.hooks.openServiceStudio();
         } catch (error) { toast(error?.message || t('studioServiceUnavailable')); }
       }),
-      tool(t('fanClub'), '♕', () => openFanClub()),
-      tool(t('interact'), '♡', () => openInteract()),
-      tool(t('share'), '↗', () => openPreliveShare()),
-      tool(t('promote'), '↟', () => openPromotion()));
+      tool(t('fanClub'), '♕', () => { moreToolsSheet.close(); openFanClub(); }),
+      tool(t('interact'), '♡', () => { moreToolsSheet.close(); openInteract(); }),
+      tool(t('share'), '↗', () => { moreToolsSheet.close(); openPreliveShare(); }),
+      tool(t('promote'), '↟', () => { moreToolsSheet.close(); openPromotion(); })
+    );
+    moreToolsSheet.body.append(h('section', { class: 'gl-panel-section' }, moreToolsGrid));
+
+    const toolRows = h('div', { class: 'gl-tool-grid' },
+      tool(t('flipCamera'), '↻', () => { void this.#flipGoLivePreview(); }),
+      tool(t('beautify'), '✧', event => togglePreviewEffect(event.currentTarget, 'beautified')),
+      tool(t('effects'), '✦', event => togglePreviewEffect(event.currentTarget, 'effects-on')),
+      tool(t('more') || 'More', '⋯', () => moreToolsSheet.open()));
     const title = h('input', { class: 'gl-title', type: 'text', maxlength: '80', placeholder: t('liveTitle'), 'aria-label': t('liveTitle'), enterkeyhint: 'go' });
     const goalInput = h('input', { class: 'gl-goal-input', type: 'text', maxlength: '80', placeholder: t('liveGoalPlaceholder'), 'aria-label': t('liveGoalPlaceholder'), hidden: true });
     const goal = h('button', { class: 'gl-goal-button', type: 'button', onclick: () => {
