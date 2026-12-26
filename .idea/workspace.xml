@@ -11,22 +11,11 @@
   <component name="ChangeListManager">
     <list default="true" id="f4971aae-4a7c-4eb0-995a-8e2d2f9e3df6" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/android/capacitor/app/capacitor.build.gradle" beforeDir="false" afterPath="$PROJECT_DIR$/android/capacitor/app/capacitor.build.gradle" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/android/capacitor/app/build.gradle" beforeDir="false" afterPath="$PROJECT_DIR$/android/capacitor/app/build.gradle" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/android/capacitor/app/src/main/AndroidManifest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/android/capacitor/app/src/main/AndroidManifest.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/android/capacitor/capacitor.settings.gradle" beforeDir="false" afterPath="$PROJECT_DIR$/android/capacitor/capacitor.settings.gradle" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/qunda/app/ui/compose-sheet.js" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/app/ui/compose-sheet.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/qunda/assets/qunda-icon-180.png" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/assets/qunda-icon-180.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/qunda/assets/qunda-icon-192.png" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/assets/qunda-icon-192.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/qunda/assets/qunda-icon-512.png" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/assets/qunda-icon-512.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/qunda/assets/qunda-icon.png" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/assets/qunda-icon.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/qunda/assets/qunda_watermark.png" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/assets/qunda_watermark.png" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/qunda/brand/qunda-icon.webp" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/brand/qunda-icon.webp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/qunda/download/QUNDA.apk" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/download/QUNDA.apk" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/qunda/icon-180.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/qunda/icon-192.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/qunda/icon-512.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/qunda/icon-maskable-192.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/qunda/icon-maskable-512.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/android/capacitor/app/src/main/res/values/strings.xml" beforeDir="false" afterPath="$PROJECT_DIR$/android/capacitor/app/src/main/res/values/strings.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/build.gradle" beforeDir="false" afterPath="$PROJECT_DIR$/app/build.gradle" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tools/build-android-web.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tools/build-android-web.mjs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -166,7 +155,7 @@
       <list>
         <HostState>
           <option name="agentId" value="android-studio-agent-v2" />
-          <option name="conversationId" value="210e1eb7-dbc9-42de-9c09-3e418770b623" />
+          <option name="conversationId" value="34fe769a-3a89-47e2-85c8-2000fe261051" />
           <option name="hostId" value="TOOL_WINDOW" />
         </HostState>
       </list>

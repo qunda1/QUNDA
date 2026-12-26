@@ -14,7 +14,6 @@ const requiredFiles = [
   'app/main.js',
   'app/core/video-watermark.js',
 ];
-const brandImages = ['47261.webp', '47262.webp', '47263.webp', '47264.webp'];
 
 for (const file of requiredFiles) {
   if (!existsSync(path.join(source, file))) {
@@ -31,11 +30,6 @@ cpSync(source, webDir, {
 
 const stagedImageDir = path.join(webDir, 'img');
 mkdirSync(stagedImageDir, { recursive: true });
-for (const file of brandImages) {
-  const image = path.resolve('img', file);
-  if (!existsSync(image)) throw new Error(`QUNDA brand image is missing: img/${file}.`);
-  cpSync(image, path.join(stagedImageDir, file));
-}
 
 for (const file of requiredFiles) {
   if (!existsSync(path.join(webDir, file))) {
