@@ -387,8 +387,8 @@ export class ComposeSheet {
       h('header', { class: 'creator-settings-head' }, h('strong', {}, t('cameraSettings')),
         h('button', { class: 'creator-settings-close', type: 'button', 'aria-label': t('close'), onclick: () => {
           this.cameraSettingsPanel.hidden = true;
-          settingsButton.classList.remove('is-active');
-          settingsButton.setAttribute('aria-expanded', 'false');
+          moreButton.classList.remove('is-active');
+          moreButton.setAttribute('aria-expanded', 'false');
         } }, '×')),
       h('label', { class: 'creator-settings-label' }, t('cameraOrientation')),
       orientationGroup,
@@ -559,7 +559,7 @@ export class ComposeSheet {
       },
     }, t('create'));
     this.viewModeButtons = { camera: cameraViewButton, create: createViewButton };
-    this.cameraToolButtons = { flashButton, effectsButton, timerButton, settingsButton, moreButton };
+    this.cameraToolButtons = { flashButton, effectsButton, moreButton };
     this.scheduleToggle.id = 'composeScheduleToggle';
     const scheduleLabel = h('label', { class: 'compose-schedule-toggle', for: this.scheduleToggle.id },
       h('span', { class: 'compose-schedule-copy' },
@@ -1020,8 +1020,8 @@ export class ComposeSheet {
     this.form.dataset.mode = showCreate ? 'create' : 'camera';
     this.stage.dataset.orientation = this.cameraOrientation;
     this.cameraSettingsPanel.hidden = true;
-    this.cameraToolButtons.settingsButton.classList.remove('is-active');
-    this.cameraToolButtons.settingsButton.setAttribute('aria-expanded', 'false');
+    moreButton.classList.remove('is-active');
+    moreButton.setAttribute('aria-expanded', 'false');
     this.zoomSlider.value = String(this.cameraZoom);
     this.#paintCameraZoom();
     this.autoStyleNextSelection = false;
