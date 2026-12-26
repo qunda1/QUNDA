@@ -1677,7 +1677,6 @@ export class ComposeSheet {
       await this.#autoStyle();
     }
   }
-  }
 
   #removePhoto(index) {
     const [removed] = this.files.splice(index, 1);
