@@ -12,7 +12,7 @@
     "test": "node --test tools/core-architecture.test.mjs",
     "check:syntax": "node tools/check-syntax.mjs",
     "android:add": "cap add android",
-    "android:sync": "node tools/build-android-web.mjs && cap sync android && node tools/prepare-capacitor-android.mjs",
+    "android:sync": "node tools/build-android-web.mjs && npx cap sync android && node tools/prepare-capacitor-android.mjs",
     "android:assemble": "npm run android:sync && cd android/capacitor && gradlew.bat assembleRelease",
     "android:package": "node tools/publish-android-version.mjs",
     "release:check": "node tools/release-readiness.mjs"
