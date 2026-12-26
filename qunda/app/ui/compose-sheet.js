@@ -924,6 +924,31 @@ export class ComposeSheet {
     this.photoEditor.style.pointerEvents = 'auto';
     this.createHub.hidden = true;
     this.paintPhotoEditor();
+
+    const openTime = Date.now();
+    this.editorOpenTimestamp = openTime;
+    this.editorLockedOpen = true;
+
+    if (!this.editorObserverGuarded && this.photoEditor) {
+      this.editorObserverGuarded = true;
+      const editorEl = this.photoEditor;
+      const observer = new MutationObserver(() => {
+        if (!this.editorLockedOpen) return;
+        if (Date.now() - openTime > 3000) { this.editorLockedOpen = false; return; }
+        if (editorEl.hidden || editorEl.style.display === 'none') {
+          const stack = new Error().stack || '';
+          const caller = stack.split('\n')[2]?.trim() || 'pickMedia/async reset';
+          console.warn('[compose editor guard] editor was hidden/reset by caller:', caller);
+          toast(`Blocked reset by: ${caller}`);
+          editorEl.hidden = false;
+          editorEl.style.display = 'grid';
+          editorEl.style.zIndex = '99999';
+          editorEl.style.pointerEvents = 'auto';
+        }
+      });
+      observer.observe(editorEl, { attributes: true, attributeFilter: ['hidden', 'style'] });
+    }
+
     toast('Photo editor opened');
     return true;
   }
