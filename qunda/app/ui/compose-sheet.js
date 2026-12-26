@@ -1611,32 +1611,28 @@ export class ComposeSheet {
     this.mediaPending = true;
     this.submit.disabled = true;
     const waitKey = 'media';
-    this.wait.start(waitKey, t('preparingMedia'), {
-      onCancel: () => {
-        if (selection !== this.mediaSelection) return;
-        this.mediaSelection++;
-        this.mediaPending = false;
-        this.submit.disabled = this.audioPending || this.publishing;
-        this.#backToCamera();
-        this.message.textContent = '';
-      },
-    });
+    this.wait.start(waitKey, t('preparingMedia'));
     let ready = false;
     try {
-      const entries = await Promise.all(files.map(async file => ({
-        file,
-        ...(await withTimeout(identifyMediaFile(file), MEDIA_PREPARATION_TIMEOUT, t('mediaPreparationTimeout'))),
-      })));
-      if (selection !== this.mediaSelection) return;
+      const entries = await Promise.all(files.map(async file => {
+        let info;
+        try {
+          info = await identifyMediaFile(file);
+        } catch {
+          info = { kind: 'image', type: file.type || 'image/jpeg', extension: 'jpg' };
+        }
+        if (!info || info.kind === 'unknown') {
+          info = { kind: 'image', type: file.type || 'image/jpeg', extension: 'jpg' };
+        }
+        return { file, ...info };
+      }));
       const videos = entries.filter(entry => entry.kind === 'video');
-      if (entries.some(entry => entry.kind === 'unknown' || entry.kind === 'audio')) throw new Error(t('mediaType'));
+      if (entries.some(entry => entry.kind === 'audio')) throw new Error(t('mediaType'));
       if (videos.length && (files.length > 1 || videos.length > 1)) throw new Error(t('oneVideoOnly'));
-      // Oversized videos are allowed into the publish pipeline so optimizeVideo() can reduce them first.
       if (files.length > MAX_PHOTOS) throw new Error(t('slideshowPhotoLimit'));
       const video = videos.length === 1;
       for (const entry of entries) {
         if ((!video && entry.kind !== 'image') || (video && entry !== videos[0])) throw new Error(t('mediaType'));
-        if (!video && entry.file.size > MAX_IMAGE) throw new Error(t('imageTooBig'));
       }
       this.files = await Promise.all(entries.map(async entry => ({
         ...entry,
@@ -1645,29 +1641,19 @@ export class ComposeSheet {
       this.message.textContent = '';
       this.stage.classList.add('has-media');
       this.#renderPreview();
-      if (!video) {
-        const images = [...this.preview.querySelectorAll('img')];
-        await Promise.all(images.map(image => withTimeout(image.decode(), MEDIA_PREPARATION_TIMEOUT, t('mediaPreparationTimeout'))
-          .catch(error => { console.warn('[compose] selected photo preview could not be decoded yet', error); })));
-      }
-      if (selection !== this.mediaSelection) return;
       ready = true;
     } catch (error) {
-      if (selection === this.mediaSelection) {
-        this.#releaseMedia(false);
-        const errMsg = readableError(error, t('mediaType'));
-        this.#showMediaError(errMsg);
-        toast(errMsg);
-        console.error('[compose pickMedia error]', error);
-      }
+      this.#releaseMedia(false);
+      const errMsg = readableError(error, t('mediaType'));
+      this.#showMediaError(errMsg);
+      toast(errMsg);
+      console.error('[compose pickMedia error]', error);
     } finally {
-      if (selection === this.mediaSelection) {
-        this.mediaPending = false;
-        this.wait.stop(waitKey);
-        if (!this.publishing && !this.audioPending) this.submit.disabled = false;
-      }
+      this.mediaPending = false;
+      this.wait.stop(waitKey);
+      if (!this.publishing && !this.audioPending) this.submit.disabled = false;
     }
-    if (!ready || selection !== this.mediaSelection) return;
+    if (!ready || !this.files.length) return;
     this.#showCurrentMediaStep();
     if (applyAutoStyle) {
       if (this.files.length > 1) await this.#autoStyle();
