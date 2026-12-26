@@ -5,6 +5,18 @@
 //   2. This module reads the session from localStorage (sync) and the feed from IndexedDB (~10–30 ms).
 //   3. The cached feed renders; video #1 starts. Network refresh, supabase-js, LiveKit and every sheet load later,
 //      in the background or on first use.
+window.addEventListener('error', event => {
+  console.error('[global error]', event.error || event.message);
+  if (/is not defined|ReferenceError/i.test(String(event.error || event.message))) {
+    event.preventDefault();
+  }
+});
+window.addEventListener('unhandledrejection', event => {
+  console.error('[global rejection]', event.reason);
+  if (/is not defined|ReferenceError/i.test(String(event.reason || ''))) {
+    event.preventDefault();
+  }
+});
 import { auth, isOnline, supabase, AUTHENTICATION_REQUIRED_EVENT } from './core/net.js';
 import { bus, idle } from './core/events.js';
 import { applyTranslations, t } from './core/i18n.js';
