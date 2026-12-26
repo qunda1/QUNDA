@@ -10,22 +10,7 @@ import { ensureUserProfile } from '../data/profiles.js';
 import { ForgotPasswordSheet } from './forgot-password-sheet.js';
 
 function describeAuthError(error) {
-  const status = Number(error?.status || error?.statusCode);
-  const code = error?.code || error?.error_code;
-  const details = [
-    error?.message,
-    error?.error_description,
-    typeof error?.error === 'string' ? error.error : '',
-    error?.details,
-    error?.hint,
-  ].filter(value => typeof value === 'string' && value.trim());
-  const summary = details[0] || (error instanceof Error ? error.message : String(error || 'Unknown authentication error'));
-  return [
-    Number.isFinite(status) && status > 0 ? `HTTP ${status}` : '',
-    code ? `Code ${code}` : '',
-    summary,
-    ...details.slice(1),
-  ].filter(Boolean).join(' — ');
+  return authErrorMessage(error);
 }
 
 function passwordControl(input) {
