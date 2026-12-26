@@ -920,7 +920,8 @@ export class ComposeSheet {
     this.reviewPanel.hidden = true;
     this.photoEditor.hidden = false;
     this.photoEditor.style.display = 'grid';
-    this.photoEditor.style.zIndex = '9999';
+    this.photoEditor.style.zIndex = '99999';
+    this.photoEditor.style.pointerEvents = 'auto';
     this.createHub.hidden = true;
     this.paintPhotoEditor();
     toast('Photo editor opened');
