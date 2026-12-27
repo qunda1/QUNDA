@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { readFileSync, statSync, existsSync, copyFileSync } from 'node:fs';
+import { readFileSync, statSync, existsSync, copyFileSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 
@@ -10,10 +10,18 @@ const apkPath = path.resolve('qunda/download/QUNDA.apk');
 const alignedApkPath = path.resolve('qunda/download/QUNDA_aligned.apk');
 const publicDir = path.resolve('android/capacitor/app/src/main/assets/public');
 
-// 2. Update assets inside APK using PowerShell ZipFile
+// 2. Update assets inside APK and clear old signatures using PowerShell ZipFile
 const psUpdate = `
 Add-Type -A "System.IO.Compression.FileSystem"
 $zip = [System.IO.Compression.ZipFile]::Open("${apkPath.replace(/\\/g, '\\\\')}", "Update")
+$entriesToRemove = @()
+foreach ($entry in $zip.Entries) {
+    if ($entry.FullName -like "META-INF/*.SF" -or $entry.FullName -like "META-INF/*.RSA" -or $entry.FullName -like "META-INF/*.DSA" -or $entry.FullName -like "META-INF/CERT.*" -or $entry.FullName -like "META-INF/*.MF") {
+        $entriesToRemove += $entry
+    }
+}
+foreach ($entry in $entriesToRemove) { $entry.Delete() }
+
 $publicDir = "${publicDir.replace(/\\/g, '\\\\')}"
 Get-ChildItem -Path $publicDir -Recurse -File | ForEach-Object {
     $rel = $_.FullName.Substring($publicDir.length + 1).Replace('\\', '/')
@@ -26,11 +34,11 @@ $zip.Dispose()
 `;
 spawnSync('powershell.exe', ['-Command', psUpdate], { encoding: 'utf8', shell: true });
 
-// 3. Zipalign
+// 3. Zipalign (-f -v 4)
 const zipalign = path.join(process.env.LOCALAPPDATA || '', 'Android', 'Sdk', 'build-tools', '35.0.0', 'zipalign.exe');
-spawnSync(zipalign, ['-p', '-f', '4', apkPath, alignedApkPath], { encoding: 'utf8', shell: true });
+spawnSync(zipalign, ['-f', '-v', '4', apkPath, alignedApkPath], { encoding: 'utf8', shell: true });
 
-// 4. Apksigner
+// 4. Apksigner (v1 + v2 + v3)
 const apksigner = path.join(process.env.LOCALAPPDATA || '', 'Android', 'Sdk', 'build-tools', '35.0.0', 'apksigner.bat');
 const keystore = path.join(process.env.USERPROFILE || '', '.android', 'debug.keystore');
 
@@ -50,12 +58,14 @@ if (existsSync(alignedApkPath)) {
   copyFileSync(alignedApkPath, apkPath);
 }
 
-const distApk = path.resolve('dist/qunda/download/QUNDA.apk');
-if (existsSync(path.dirname(distApk))) {
-  copyFileSync(apkPath, distApk);
-}
+const distDir = path.resolve('dist/qunda/download');
+mkdirSync(distDir, { recursive: true });
+const distApk = path.join(distDir, 'QUNDA.apk');
+const distVersionApk = path.join(distDir, 'QUNDA-37.apk');
+copyFileSync(apkPath, distApk);
+copyFileSync(apkPath, distVersionApk);
 
-// 5. Verify
+// 5. Verify (apksigner verify --verbose)
 const verifyRes = spawnSync(apksigner, ['verify', '--verbose', apkPath], { encoding: 'utf8', shell: true, env: { ...process.env, JAVA_HOME: 'C:\\Program Files\\Android\\Android Studio\\jbr' } });
 
 const stat = statSync(apkPath);
