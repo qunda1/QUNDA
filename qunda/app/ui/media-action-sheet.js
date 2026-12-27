@@ -18,9 +18,9 @@ export class MediaActionSheet {
     this.layer.onclick = event => { if (event.target === this.layer) this.close(); };
   }
 
-  open({ row, onDelete, kind = 'image' } = {}) {
+  open({ row, kind = 'image' } = {}) {
     this.row = row;
-    this.deleteBtn.hidden = !onDelete;
+    this.deleteBtn.hidden = !row?.onDelete;
     this.downloadBtn.onclick = async () => {
       this.close();
       try {
@@ -44,7 +44,7 @@ export class MediaActionSheet {
     };
     this.deleteBtn.onclick = () => {
       this.close();
-      onDelete?.(row);
+      row.onDelete?.();
     };
     this.layer.hidden = false;
     requestAnimationFrame(() => this.layer.classList.add('open'));

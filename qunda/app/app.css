@@ -1905,8 +1905,8 @@ html[data-low-end] .create-orb, html[data-low-end] .gift-card, html[data-low-end
 .dm-voice-message { display: grid; gap: 4px; min-width: min(230px, 55vw); }
 .dm-voice-message audio { width: 100%; height: 34px; }
 .dm-image-message, .dm-video-message { display: block; max-width: min(280px, 68vw); max-height: 340px; border-radius: 12px; object-fit: contain; background: #080916; }
-.msg:has(.dm-image-message), .msg:has(.dm-video-message) { padding: 4px; overflow: hidden; background: transparent; border: none; }
-.msg.mine:has(.dm-image-message), .msg.mine:has(.dm-video-message) { background: transparent; border: none; }
+.msg:has(.dm-image-message), .msg:has(.dm-video-message) { align-self: flex-start; padding: 4px; overflow: hidden; background: transparent; border: none; }
+.msg.mine:has(.dm-image-message), .msg.mine:has(.dm-video-message) { align-self: flex-end; background: transparent; border: none; }
 .dm-media-wrap { position: relative; display: inline-block; max-width: min(280px, 68vw); border-radius: 12px; overflow: hidden; background: #080916; }
 .dm-media-wrap .dm-image-message, .dm-media-wrap .dm-video-message { width: 100%; max-width: 100%; }
 .dm-media-download { position: absolute; right: 8px; bottom: 8px; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; border: none; background: rgba(0,0,0,.68); color: #fff; cursor: pointer; z-index: 2; transition: transform .15s, background .15s; }

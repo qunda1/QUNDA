@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, mkdirSync, statSync, utimesSync, existsSync, copyFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, statSync, utimesSync, existsSync, copyFileSync, unlinkSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
@@ -161,7 +161,11 @@ spawnSync('powershell.exe', ['-Command', ps], { encoding: 'utf8' });
 // Zipalign
 const zipalign = path.join(process.env.LOCALAPPDATA || '', 'Android', 'Sdk', 'build-tools', '35.0.0', 'zipalign.exe');
 spawnSync(zipalign, ['-f', '-v', '4', apkPath, alignedApkPath], { encoding: 'utf8', shell: true });
-if (existsSync(alignedApkPath)) copyFileSync(alignedApkPath, apkPath);
+if (existsSync(alignedApkPath)) {
+  if (existsSync(apkPath)) try { unlinkSync(apkPath); } catch {}
+  copyFileSync(alignedApkPath, apkPath);
+  try { unlinkSync(alignedApkPath); } catch {}
+}
 
 // Apksigner (v1 + v2 + v3)
 const apksigner = path.join(process.env.LOCALAPPDATA || '', 'Android', 'Sdk', 'build-tools', '35.0.0', 'apksigner.bat');
@@ -181,8 +185,11 @@ spawnSync(apksigner, [
 
 // Copy to dist/QUNDA.apk and dist/qunda/download/QUNDA.apk
 mkdirSync(path.dirname(distApkPath), { recursive: true });
+if (existsSync(distApkPath)) try { unlinkSync(distApkPath); } catch {}
 copyFileSync(apkPath, distApkPath);
-copyFileSync(apkPath, path.resolve('dist/qunda/download/QUNDA.apk'));
+const distSub = path.resolve('dist/qunda/download/QUNDA.apk');
+if (existsSync(distSub)) try { unlinkSync(distSub); } catch {}
+copyFileSync(apkPath, distSub);
 
 const now = new Date();
 utimesSync(apkPath, now, now);
