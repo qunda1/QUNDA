@@ -353,7 +353,7 @@ export class ComposeSheet {
       class: 'creator-gallery', type: 'button', 'aria-label': t('choosePhotosOrVideo'), title: t('choosePhotosOrVideo'),
       onclick: () => this.openPicker(this.mediaInput),
     },
-      h('svg', { viewBox: '0 0 24 24', width: '26', height: '26', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', focusable: 'false', 'shape-rendering': 'geometricPrecision' },
+      h('svg', { viewBox: '0 0 24 24', width: '26', height: '26', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', focusable: 'false', 'shape-rendering': 'geometricPrecision', style: 'display: block; width: 24px; height: 24px; color: #fff;' },
         h('rect', { x: '3', y: '3', width: '18', height: '18', rx: '3', ry: '3' }),
         h('circle', { cx: '8.5', cy: '8.5', r: '1.5' }),
         h('polyline', { points: '21 15 16 10 5 21' })
