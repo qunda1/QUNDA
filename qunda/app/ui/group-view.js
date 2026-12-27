@@ -228,7 +228,7 @@ export class GroupChatSheet {
     const rows = [...this.messages.values()].sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
     if (!rows.length) { this.list.replaceChildren(h('p', { class: 'muted center msg-empty' }, t('groupSayHello'))); return; }
     this.list.replaceChildren(...rows.map(row => {
-      const mine = Boolean(auth.userId && row.sender_id && String(row.sender_id) === String(auth.userId));
+      const mine = Boolean(auth.userId && row.sender_id && String(row.sender_id).trim() === String(auth.userId).trim());
       row.onDelete = () => this.#openMessageActions(row);
       const profile = profiles.peek(row.sender_id);
       const revealed = this.revealed.get(row.id);

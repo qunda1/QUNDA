@@ -1652,7 +1652,7 @@ html[data-low-end] .create-orb, html[data-low-end] .gift-card, html[data-low-end
 .group-message-sender { font-weight: 700; }
 .chat-row { text-align: start; }
 .chat-sheet { height: 92dvh; max-height: 92dvh; }
-.chat-sheet .sheet-body { flex: 1; gap: 0; overflow: hidden; }
+.chat-sheet .sheet-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0; overflow: hidden; }
 .chat-head { display: flex; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 .chat-head .icon-btn { font-size: 20px; flex: none; }
 .chat-head .icon-btn:hover { background: rgba(255,255,255,.08); }

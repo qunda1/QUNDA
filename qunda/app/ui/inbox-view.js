@@ -398,7 +398,7 @@ class ChatSheet {
   }
 
   #bubble(row) {
-    const mine = Boolean(auth.userId && row.sender_id && String(row.sender_id) === String(auth.userId));
+    const mine = Boolean(auth.userId && row.sender_id && String(row.sender_id).trim() === String(auth.userId).trim());
     row.onDelete = () => this.#hide(row);
     const status = String(row.status || '').toLowerCase();
     const read = Boolean(row.read_at || row.seen_at || ['read', 'seen'].includes(status));
