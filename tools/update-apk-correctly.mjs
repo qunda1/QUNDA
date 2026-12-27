@@ -25,26 +25,18 @@ const updateCheckFiles = [
   'dist/qunda/app/core/update-check.js'
 ];
 
-const giftCatalogFiles = [
-  'qunda/gift-catalog.js',
-  'android/capacitor-web/gift-catalog.js',
-  'android/capacitor/app/src/main/assets/public/gift-catalog.js',
-  'dist/gift-catalog.js',
-  'dist/qunda/gift-catalog.js'
+const profileViewFiles = [
+  'qunda/app/ui/profile-view.js',
+  'android/capacitor-web/app/ui/profile-view.js',
+  'android/capacitor/app/src/main/assets/public/app/ui/profile-view.js',
+  'dist/qunda/app/ui/profile-view.js'
 ];
 
-const giftDataFiles = [
-  'qunda/app/data/gifts.js',
-  'android/capacitor-web/app/data/gifts.js',
-  'android/capacitor/app/src/main/assets/public/app/data/gifts.js',
-  'dist/qunda/app/data/gifts.js'
-];
-
-const giftTrayFiles = [
-  'qunda/app/ui/gift-tray.js',
-  'android/capacitor-web/app/ui/gift-tray.js',
-  'android/capacitor/app/src/main/assets/public/app/ui/gift-tray.js',
-  'dist/qunda/app/ui/gift-tray.js'
+const authSheetFiles = [
+  'qunda/app/ui/auth-sheet.js',
+  'android/capacitor-web/app/ui/auth-sheet.js',
+  'android/capacitor/app/src/main/assets/public/app/ui/auth-sheet.js',
+  'dist/qunda/app/ui/auth-sheet.js'
 ];
 
 const hashes = {};
@@ -62,17 +54,15 @@ const syncGroup = (files) => {
 syncGroup(composeFiles);
 syncGroup(domFiles);
 syncGroup(updateCheckFiles);
-syncGroup(giftCatalogFiles);
-syncGroup(giftDataFiles);
-syncGroup(giftTrayFiles);
+syncGroup(profileViewFiles);
+syncGroup(authSheetFiles);
 
 const apkPath = path.resolve('qunda/download/QUNDA.apk');
 const assetCompose = path.resolve('android/capacitor/app/src/main/assets/public/app/ui/compose-sheet.js');
 const assetDom = path.resolve('android/capacitor/app/src/main/assets/public/app/ui/dom.js');
 const assetUpdateCheck = path.resolve('android/capacitor/app/src/main/assets/public/app/core/update-check.js');
-const assetGiftCatalog = path.resolve('android/capacitor/app/src/main/assets/public/gift-catalog.js');
-const assetGiftData = path.resolve('android/capacitor/app/src/main/assets/public/app/data/gifts.js');
-const assetGiftTray = path.resolve('android/capacitor/app/src/main/assets/public/app/ui/gift-tray.js');
+const assetProfileView = path.resolve('android/capacitor/app/src/main/assets/public/app/ui/profile-view.js');
+const assetAuthSheet = path.resolve('android/capacitor/app/src/main/assets/public/app/ui/auth-sheet.js');
 
 const ps = `
 Add-Type -A "System.IO.Compression.FileSystem"
@@ -87,9 +77,8 @@ function Add-ZipEntry($zip, $filePath, $entryName) {
 Add-ZipEntry $zip "${assetCompose.replace(/\\/g, '\\\\')}" "assets/public/app/ui/compose-sheet.js"
 Add-ZipEntry $zip "${assetDom.replace(/\\/g, '\\\\')}" "assets/public/app/ui/dom.js"
 Add-ZipEntry $zip "${assetUpdateCheck.replace(/\\/g, '\\\\')}" "assets/public/app/core/update-check.js"
-Add-ZipEntry $zip "${assetGiftCatalog.replace(/\\/g, '\\\\')}" "assets/public/gift-catalog.js"
-Add-ZipEntry $zip "${assetGiftData.replace(/\\/g, '\\\\')}" "assets/public/app/data/gifts.js"
-Add-ZipEntry $zip "${assetGiftTray.replace(/\\/g, '\\\\')}" "assets/public/app/ui/gift-tray.js"
+Add-ZipEntry $zip "${assetProfileView.replace(/\\/g, '\\\\')}" "assets/public/app/ui/profile-view.js"
+Add-ZipEntry $zip "${assetAuthSheet.replace(/\\/g, '\\\\')}" "assets/public/app/ui/auth-sheet.js"
 
 $zip.Dispose()
 `;

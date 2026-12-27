@@ -2103,7 +2103,12 @@ export class ProfileView {
           if (!saveResult.error) cacheCover(auth.userId, coverUrl || profileText(profile.cover));
         }
         const { data: saved, error } = saveResult;
-        if (error) throw error;
+        if (error) {
+          if (error.code === '23505' || /duplicate|unique|username/i.test(error.message || '')) {
+            throw Object.assign(new Error(t('usernameTaken')), { code: 'MW_USERNAME_TAKEN' });
+          }
+          throw error;
+        }
         if (!saved) {
           throw Object.assign(new Error('Profile update returned no row; verify the mw_profiles row and owner UPDATE/SELECT policies.'), {
             code: 'MW_PROFILE_UPDATE_NO_ROW',

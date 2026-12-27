@@ -42,10 +42,12 @@ export class AuthSheet {
   constructor() {
     this.sheet = new Sheet({ title: t('signIn'), className: 'auth-sheet' });
     const email = h('input', {
-      id: 'auth-email', class: 'field', type: 'email', autocomplete: 'off', inputmode: 'email', autocapitalize: 'none',
+      id: 'auth-email', class: 'field', type: 'email', autocomplete: 'email username', autofillHint: 'email', inputmode: 'email', autocapitalize: 'none',
       placeholder: t('emailPlaceholder'),
       'aria-label': t('email'), required: true,
+      disabled: false, readOnly: false,
     });
+    this.emailInput = email;
     const password = h('input', {
       id: 'auth-password', class: 'field', type: 'password', autocomplete: 'off',
       placeholder: t('passwordPlaceholder'), 'aria-label': t('password'), required: true,
@@ -376,7 +378,18 @@ export class AuthSheet {
   }
   open(mode = 'signin', { email = '' } = {}) {
     this.setMode(mode === 'signup' ? 'signup' : 'signin');
-    this.prefillEmail(email);
+    const suggestedEmail = email || (typeof localStorage !== 'undefined' ? localStorage.getItem('mw_user_email') : '') || '';
+    if (suggestedEmail) {
+      this.prefillEmail(suggestedEmail);
+    } else if (typeof navigator !== 'undefined' && navigator.credentials?.get) {
+      navigator.credentials.get({ password: true, unauthenticated: true, signal: AbortSignal.timeout(1500) }).then(cred => {
+        if (cred?.id && !email && !this.emailInput.value) {
+          this.prefillEmail(cred.id);
+        }
+      }).catch(() => {});
+    }
+    this.emailInput.disabled = false;
+    this.emailInput.readOnly = false;
     this.sheet.open();
   }
 }
