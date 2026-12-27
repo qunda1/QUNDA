@@ -1,31 +1,36 @@
 // Gift tray: catalog and balance come from the device cache instantly, then refresh. Works for posts and Lives.
-import { t } from '../core/i18n.js';
-import { catalog, wallet, sendGift } from '../data/gifts.js';
+import { lang } from '../core/i18n.js';
+import { catalog, wallet, sendGift, tGift } from '../data/gifts.js';
 import { Sheet } from './sheet.js';
 import { formatNumber, h, toast } from './dom.js';
 
 export class GiftTray {
   constructor({ onTopUp } = {}) {
     this.onTopUp = onTopUp;
-    this.sheet = new Sheet({ title: t('gift'), className: 'gift-sheet' });
+    this.sheet = new Sheet({ title: tGift('gift', 'Gift'), className: 'gift-sheet' });
     this.balance = h('b', {}, '–');
     this.grid = h('div', { class: 'gift-grid' });
-    this.sendButton = h('button', { class: 'pill-btn hot wide gift-send', type: 'button', disabled: true, hidden: true, onclick: () => this.#sendSelected() }, t('send'));
+    this.sendButton = h('button', { class: 'pill-btn hot wide gift-send', type: 'button', disabled: true, hidden: true, onclick: () => this.#sendSelected() }, tGift('send', 'Send'));
     this.topUpPrompt = h('div', { class: 'gift-topup-prompt', hidden: true },
-      h('p', { class: 'muted center', role: 'status' }, `${t('giftFailed')}: ${t('topUp')}`),
+      h('p', { class: 'muted center', role: 'status' }, `${tGift('giftFailed', 'Gift not sent')}: ${tGift('topUp', 'Top up')}`),
       h('button', { class: 'pill-btn wide', type: 'button', onclick: () => {
         this.sheet.close();
         if (this.onTopUp) this.onTopUp();
-        else toast(t('topUp'));
-      } }, t('topUp')));
+        else toast(tGift('topUp', 'Top up'));
+      } }, tGift('topUp', 'Top up')));
     this.sheet.body.append(
-      h('div', { class: 'gift-head' }, h('span', {}, '🪙 ', this.balance, ' ', t('coins'))),
+      h('div', { class: 'gift-head' }, h('span', {}, '🪙 ', this.balance, ' ', tGift('coins', 'coins'))),
       this.grid, this.topUpPrompt, this.sendButton);
     catalog.subscribe(items => this.#render(items));
     wallet.subscribe(value => { this.balance.textContent = value?.coins == null ? '–' : formatNumber(value.coins); });
     this.grid.addEventListener('click', event => {
       const button = event.target.closest('[data-gift]');
       if (button) this.#select(button.dataset.gift);
+    });
+    document.addEventListener('mw:languagechange', () => {
+      this.sheet.title = this.target?.to?.name ? `${tGift('gift', 'Gift')} → ${this.target.to.name}` : tGift('gift', 'Gift');
+      this.sendButton.textContent = tGift('send', 'Send');
+      catalog.load();
     });
   }
 
@@ -34,7 +39,8 @@ export class GiftTray {
     this.target = target;
     this.selectedGift = null;
     this.topUpPrompt.hidden = true;
-    this.sheet.title = `${t('gift')} → ${target.to?.name || ''}`;
+    const recipientName = target.to?.name || target.recipientName || '';
+    this.sheet.title = recipientName ? `${tGift('gift', 'Gift')} → ${recipientName}` : tGift('gift', 'Gift');
     catalog.load(); wallet.load(); wallet.refresh();
     this.#select(null);
     this.sheet.open();
@@ -42,8 +48,16 @@ export class GiftTray {
 
   #render(items) {
     this.grid.replaceChildren(...(items || []).map(item =>
-      h('button', { class: `gift-item${item.key === this.selectedGift ? ' selected' : ''}`, type: 'button', 'data-gift': item.key, 'aria-pressed': item.key === this.selectedGift ? 'true' : 'false' },
-        h('span', { class: 'gift-icon' }, item.icon), h('small', {}, item.name), h('em', {}, `🪙 ${formatNumber(item.coins)}`))));
+      h('button', {
+        class: `gift-item${item.key === this.selectedGift ? ' selected' : ''}`,
+        type: 'button',
+        'data-gift': item.key,
+        'aria-pressed': item.key === this.selectedGift ? 'true' : 'false',
+        title: `${item.name} - ${item.description || ''}`.trim()
+      },
+        h('span', { class: 'gift-icon' }, item.icon || '🎁'),
+        h('small', {}, item.name),
+        h('em', {}, `🪙 ${formatNumber(item.coins)}`))));
   }
 
   #select(key) {
@@ -63,7 +77,8 @@ export class GiftTray {
     const key = this.selectedGift;
     if (!key || this.sendButton.disabled) return;
     const target = this.target;
-    const button = [...this.grid.querySelectorAll('[data-gift]')].find(item => item.dataset.gift === key);
+    const item = catalog.value?.find(i => i.key === key);
+    const button = [...this.grid.querySelectorAll('[data-gift]')].find(i => i.dataset.gift === key);
     this.sendButton.disabled = true;
     try {
       const ready = await import('./wallet-onboarding.js').then(m => m.ensureWalletProfile());
@@ -72,10 +87,10 @@ export class GiftTray {
       else await sendGift({ gift: key, postId: target.postId });
       button?.classList.add('sent');
       setTimeout(() => button?.classList.remove('sent'), 600);
-      if (!target.session) toast(`${catalog.value?.find(item => item.key === key)?.icon || '🎁'} ${t('sent')}`);
+      if (!target.session) toast(`${item?.icon || '🎁'} ${tGift('sent', 'sent')}`);
     } catch (error) {
       if (error?.status === 402 || /not enough coins/i.test(error?.message || '')) this.topUpPrompt.hidden = false;
-      else toast(`${t('giftFailed')}: ${error.message}`);
+      else toast(`${tGift('giftFailed', 'Gift not sent')}: ${error.message}`);
     } finally { this.sendButton.disabled = !this.selectedGift; }
   }
 }

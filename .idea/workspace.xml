@@ -10,8 +10,8 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="f4971aae-4a7c-4eb0-995a-8e2d2f9e3df6" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/qunda/app/core/update-check.js" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/app/core/update-check.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/qunda/app/data/gifts.js" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/app/data/gifts.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/qunda/app/ui/gift-tray.js" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/app/ui/gift-tray.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/qunda/download/QUNDA.apk" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/download/QUNDA.apk" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/tools/update-apk-correctly.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tools/update-apk-correctly.mjs" afterDir="false" />
     </list>

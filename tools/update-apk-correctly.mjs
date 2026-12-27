@@ -25,51 +25,71 @@ const updateCheckFiles = [
   'dist/qunda/app/core/update-check.js'
 ];
 
+const giftCatalogFiles = [
+  'qunda/gift-catalog.js',
+  'android/capacitor-web/gift-catalog.js',
+  'android/capacitor/app/src/main/assets/public/gift-catalog.js',
+  'dist/gift-catalog.js',
+  'dist/qunda/gift-catalog.js'
+];
+
+const giftDataFiles = [
+  'qunda/app/data/gifts.js',
+  'android/capacitor-web/app/data/gifts.js',
+  'android/capacitor/app/src/main/assets/public/app/data/gifts.js',
+  'dist/qunda/app/data/gifts.js'
+];
+
+const giftTrayFiles = [
+  'qunda/app/ui/gift-tray.js',
+  'android/capacitor-web/app/ui/gift-tray.js',
+  'android/capacitor/app/src/main/assets/public/app/ui/gift-tray.js',
+  'dist/qunda/app/ui/gift-tray.js'
+];
+
 const hashes = {};
-const sourceComposeContent = readFileSync(composeFiles[0]);
-for (const f of composeFiles) {
-  mkdirSync(path.dirname(f), { recursive: true });
-  writeFileSync(f, sourceComposeContent);
-  hashes[f] = createHash('sha256').update(readFileSync(f)).digest('hex');
-}
 
-const sourceDomContent = readFileSync(domFiles[0]);
-for (const f of domFiles) {
-  mkdirSync(path.dirname(f), { recursive: true });
-  writeFileSync(f, sourceDomContent);
-  hashes[f] = createHash('sha256').update(readFileSync(f)).digest('hex');
-}
+const syncGroup = (files) => {
+  const src = files[0];
+  const content = readFileSync(src);
+  for (const f of files) {
+    mkdirSync(path.dirname(f), { recursive: true });
+    writeFileSync(f, content);
+    hashes[f] = createHash('sha256').update(readFileSync(f)).digest('hex');
+  }
+};
 
-const sourceUpdateCheckContent = readFileSync(updateCheckFiles[0]);
-for (const f of updateCheckFiles) {
-  mkdirSync(path.dirname(f), { recursive: true });
-  writeFileSync(f, sourceUpdateCheckContent);
-  hashes[f] = createHash('sha256').update(readFileSync(f)).digest('hex');
-}
+syncGroup(composeFiles);
+syncGroup(domFiles);
+syncGroup(updateCheckFiles);
+syncGroup(giftCatalogFiles);
+syncGroup(giftDataFiles);
+syncGroup(giftTrayFiles);
 
 const apkPath = path.resolve('qunda/download/QUNDA.apk');
 const assetCompose = path.resolve('android/capacitor/app/src/main/assets/public/app/ui/compose-sheet.js');
 const assetDom = path.resolve('android/capacitor/app/src/main/assets/public/app/ui/dom.js');
 const assetUpdateCheck = path.resolve('android/capacitor/app/src/main/assets/public/app/core/update-check.js');
+const assetGiftCatalog = path.resolve('android/capacitor/app/src/main/assets/public/gift-catalog.js');
+const assetGiftData = path.resolve('android/capacitor/app/src/main/assets/public/app/data/gifts.js');
+const assetGiftTray = path.resolve('android/capacitor/app/src/main/assets/public/app/ui/gift-tray.js');
 
 const ps = `
 Add-Type -A "System.IO.Compression.FileSystem"
 $zip = [System.IO.Compression.ZipFile]::Open("${apkPath.replace(/\\/g, '\\\\')}", "Update")
 
-$entry1 = "assets/public/app/ui/compose-sheet.js"
-$existing1 = $zip.GetEntry($entry1)
-if ($existing1) { $existing1.Delete() }
-[System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, "${assetCompose.replace(/\\/g, '\\\\')}", $entry1)
+function Add-ZipEntry($zip, $filePath, $entryName) {
+    $existing = $zip.GetEntry($entryName)
+    if ($existing) { $existing.Delete() }
+    [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $filePath, $entryName)
+}
 
-$entry2 = "assets/public/app/ui/dom.js"
-$existing2 = $zip.GetEntry($entry2)
-if ($existing2) { $existing2.Delete() }
-[System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, "${assetDom.replace(/\\/g, '\\\\')}", $entry2)
-
-$entry3 = "assets/public/app/core/update-check.js"
-$existing3 = $zip.GetEntry($entry3)
-if ($existing3) { $existing3.Delete() }
-[System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, "${assetUpdateCheck.replace(/\\/g, '\\\\')}", $entry3)
+Add-ZipEntry $zip "${assetCompose.replace(/\\/g, '\\\\')}" "assets/public/app/ui/compose-sheet.js"
+Add-ZipEntry $zip "${assetDom.replace(/\\/g, '\\\\')}" "assets/public/app/ui/dom.js"
+Add-ZipEntry $zip "${assetUpdateCheck.replace(/\\/g, '\\\\')}" "assets/public/app/core/update-check.js"
+Add-ZipEntry $zip "${assetGiftCatalog.replace(/\\/g, '\\\\')}" "assets/public/gift-catalog.js"
+Add-ZipEntry $zip "${assetGiftData.replace(/\\/g, '\\\\')}" "assets/public/app/data/gifts.js"
+Add-ZipEntry $zip "${assetGiftTray.replace(/\\/g, '\\\\')}" "assets/public/app/ui/gift-tray.js"
 
 $zip.Dispose()
 `;
