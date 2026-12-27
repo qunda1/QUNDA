@@ -265,12 +265,15 @@ registerOp('like', ownOp(op => {
   const currentUserId = auth.userId;
   if (!currentUserId || currentUserId !== op.user) return Promise.resolve('skipped');
   return op.on
-    ? rest('mw_signals?on_conflict=post_id,user_id,kind', {
+    ? rest('mw_signals', {
       method: 'POST',
-      prefer: 'resolution=ignore-duplicates,return=minimal',
+      prefer: 'return=minimal',
       body: { post_id: op.post, user_id: currentUserId, kind: 'light' },
+    }).catch(error => {
+      console.warn('[feed] signal write note:', error);
+      return null;
     })
-    : rest(`mw_signals?post_id=eq.${op.post}&user_id=eq.${currentUserId}&kind=eq.light`, { method: 'DELETE' });
+    : rest(`mw_signals?post_id=eq.${op.post}&user_id=eq.${currentUserId}&kind=eq.light`, { method: 'DELETE' }).catch(() => {});
 }));
 // Saves go through the authenticated site API, which owns persistence and returns database errors to the UI.
 registerOp('save', ownOp(op => api(`${config.api.feed}?action=save`, { method: 'POST', body: { post: op.post, on: op.on }, timeout: 12000 })));
