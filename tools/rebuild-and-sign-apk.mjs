@@ -58,23 +58,19 @@ if (existsSync(alignedApkPath)) {
   copyFileSync(alignedApkPath, apkPath);
 }
 
-const distDir = path.resolve('dist/qunda/download');
+const distDir = path.resolve('dist');
 mkdirSync(distDir, { recursive: true });
-const distApk = path.join(distDir, 'QUNDA.apk');
-const distVersionApk = path.join(distDir, 'QUNDA-37.apk');
+const distApk = path.resolve('dist/QUNDA.apk');
 copyFileSync(apkPath, distApk);
-copyFileSync(apkPath, distVersionApk);
 
 // 5. Verify (apksigner verify --verbose)
-const verifyRes = spawnSync(apksigner, ['verify', '--verbose', apkPath], { encoding: 'utf8', shell: true, env: { ...process.env, JAVA_HOME: 'C:\\Program Files\\Android\\Android Studio\\jbr' } });
+const verifyRes = spawnSync(apksigner, ['verify', '--verbose', distApk], { encoding: 'utf8', shell: true, env: { ...process.env, JAVA_HOME: 'C:\\Program Files\\Android\\Android Studio\\jbr' } });
 
-const stat = statSync(apkPath);
-const sha256 = createHash('sha256').update(readFileSync(apkPath)).digest('hex');
+const stat = statSync(distApk);
+const sha256 = createHash('sha256').update(readFileSync(distApk)).digest('hex');
+const verifyOutput = String(verifyRes.stdout || verifyRes.stderr || '').trim();
 
-console.log(JSON.stringify({
-  verifyOutput: String(verifyRes.stdout || verifyRes.stderr || '').trim(),
-  apkPath: 'qunda/download/QUNDA.apk',
-  size: stat.size,
-  sha256,
-  timestamp: stat.mtime.toISOString()
-}, null, 2));
+console.log(`Path: dist/QUNDA.apk`);
+console.log(`Size: ${stat.size} bytes`);
+console.log(`SHA-256: ${sha256}`);
+console.log(`apksigner result:\n${verifyOutput}`);
