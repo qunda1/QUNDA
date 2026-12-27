@@ -301,9 +301,11 @@ html[data-view="home"].feed-clean-active .bottombar {
   .live-pager { width: min(100%, calc((100dvh - var(--nav-h)) * 9 / 16)); margin: 0 auto; }
 }
 .feed-pager, .live-pager { height: 100%; }
-.feed-status, .live-empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; pointer-events: none; }
-.feed-status[hidden], .live-empty[hidden] { display: none !important; }
-.feed-status:empty { display: none !important; }
+.feed-status, .live-empty { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; text-align: center; padding: 24px; pointer-events: none; }
+.feed-status[data-state="loading"] { pointer-events: none; }
+.feed-status .pill-btn { pointer-events: auto; }
+.feed-status[hidden], .live-empty[hidden] { display: none !important; pointer-events: none !important; }
+.feed-status:empty { display: none !important; pointer-events: none !important; }
 .feed-offline-notice {
   position: absolute;
   z-index: 15;
