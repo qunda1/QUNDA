@@ -12,6 +12,7 @@
     <list default="true" id="f4971aae-4a7c-4eb0-995a-8e2d2f9e3df6" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/qunda/app/ui/compose-sheet.js" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/app/ui/compose-sheet.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/qunda/assets/qunda_watermark.png" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/assets/qunda_watermark.png" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -32,7 +33,12 @@
       <state>
         <projects_view>
           <tree_state>
-            <expand />
+            <expand>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="QUNDA" type="f1a62948:ProjectNode" />
+              </path>
+            </expand>
             <select />
           </tree_state>
         </projects_view>

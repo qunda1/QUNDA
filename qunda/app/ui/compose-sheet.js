@@ -1,7 +1,7 @@
 // Create photo, slideshow, video or text posts. All slideshow assistance runs locally on the device.
 import { t } from '../core/i18n.js';
 import { auth, supabase } from '../core/net.js';
-import { identifyMediaFile, openFilePicker } from '../core/media-files.js';
+import { identifyMediaFile, mediaInfo, openFilePicker } from '../core/media-files.js';
 import { createVideoPreview, optimizeImage, optimizeVideo, yieldToBrowser } from '../core/media-optimizer.js';
 import { deleteMediaObjects, uploadMediaObject } from '../core/media-storage.js';
 import { ensureUserProfile, profiles } from '../data/profiles.js';
@@ -352,7 +352,11 @@ export class ComposeSheet {
     const galleryButton = h('button', {
       class: 'creator-gallery', type: 'button', 'aria-label': t('choosePhotosOrVideo'), title: t('choosePhotosOrVideo'),
       onclick: () => this.openPicker(this.mediaInput),
-    }, '▧');
+    }, h('span', { class: 'creator-gallery-thumb', 'aria-hidden': 'true' },
+        h('svg', { viewBox: '0 0 24 24', width: '22', height: '22', fill: 'currentColor' },
+          h('path', { d: 'M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H5V5h14v12zm-5.04-6.71l-2.75 3.54-1.96-2.36L6.5 17h11l-3.54-4.71z' })
+        )
+      ));
     this.shutter = h('button', {
       class: 'creator-shutter', type: 'button', 'aria-label': t('camera'), title: t('camera'),
       onclick: () => { void this.capture(); },
@@ -1634,7 +1638,7 @@ export class ComposeSheet {
       return;
     }
 
-    const info = mediaInfo(file);
+    const info = typeof mediaInfo === 'function' ? mediaInfo(file) : { kind: 'image', type: file?.type || 'image/jpeg', extension: 'jpg' };
     let kind = info.kind;
     if (kind !== 'video') {
       const isVideo = /^(?:video\/|\.(?:mp4|mov|webm|mkv|avi|3gp|m4v))$/i.test(file.type || file.name || '');
