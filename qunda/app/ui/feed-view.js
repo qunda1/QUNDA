@@ -970,7 +970,7 @@ export class FeedView {
         return;
       }
       event.stopPropagation();
-      if (act === 'like') this.#like(post, !post.liked);
+      if (act === 'like') this.#like(post, true);
       else if (act === 'save') { if (this.hooks.requireLogin()) actions.save(post, !post.saved).catch(error => this.#actionFailed(error)); }
       else if (act === 'follow') { if (this.hooks.requireLogin()) actions.follow(post.author.id, true).catch(error => toast(displayText(error?.message) || t('retry'))); }
       else if (act === 'comment') this.hooks.openComments(post);
@@ -993,11 +993,11 @@ export class FeedView {
 
   #like(post, on) {
     if (!this.hooks.requireLogin()) return;
-    if (navigator.vibrate && on) navigator.vibrate([8, 12, 16]);
+    if (navigator.vibrate) navigator.vibrate([8, 12, 16]);
 
     this.copaCombos ||= new Map();
     let combo = this.copaCombos.get(post.id) || { count: 0, timer: null };
-    combo.count = on ? combo.count + 1 : 1;
+    combo.count += 1;
     clearTimeout(combo.timer);
 
     const slide = [...this.surface.querySelectorAll('.slide')].find(s => s._post?.id === post.id);
@@ -1006,15 +1006,21 @@ export class FeedView {
       const x = rect.width / 2 + (Math.random() * 60 - 30);
       const y = rect.height / 2 + (Math.random() * 60 - 30);
       this.#spawnCopaBadge(slide, x, y, combo.count);
-      if (combo.count > 0 && combo.count % 15 === 0) {
+      if (combo.count > 0 && combo.count % 12 === 0) {
         this.#spawnFireworks(slide, rect.width / 2, rect.height / 2);
       }
     }
 
+    post.liked = true;
+    post.likes = (post.likes || 0) + 1;
+    this.pager.mounted.forEach(s => {
+      if (s._post?.id === post.id) this.#paintCounts(s, post);
+    });
+
     combo.timer = setTimeout(() => {
       this.copaCombos.delete(post.id);
-      actions.like(post, on).then(result => { if (result === 'queued') toast(t('queued')); }).catch(error => this.#actionFailed(error));
-    }, 700);
+      actions.like(post, true).then(result => { if (result === 'queued') toast(t('queued')); }).catch(error => this.#actionFailed(error));
+    }, 600);
 
     this.copaCombos.set(post.id, combo);
   }
