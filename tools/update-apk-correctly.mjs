@@ -60,6 +60,14 @@ const chatComposerFiles = [
   'dist/qunda/app/ui/chat-composer.js'
 ];
 
+const cssFiles = [
+  'qunda/app/app.css',
+  'android/capacitor-web/app/app.css',
+  'android/capacitor/app/src/main/assets/public/app/app.css',
+  'dist/qunda/app/app.css',
+  'dist/app/app.css'
+];
+
 const hashes = {};
 
 const syncGroup = (files) => {
@@ -80,6 +88,7 @@ syncGroup(authSheetFiles);
 syncGroup(liveSessionFiles);
 syncGroup(postViewerFiles);
 syncGroup(chatComposerFiles);
+syncGroup(cssFiles);
 
 const apkPath = path.resolve('qunda/download/QUNDA.apk');
 const assetCompose = path.resolve('android/capacitor/app/src/main/assets/public/app/ui/compose-sheet.js');
@@ -90,6 +99,7 @@ const assetAuthSheet = path.resolve('android/capacitor/app/src/main/assets/publi
 const assetLiveSession = path.resolve('android/capacitor/app/src/main/assets/public/app/ui/live-session.js');
 const assetPostViewer = path.resolve('android/capacitor/app/src/main/assets/public/app/ui/post-viewer.js');
 const assetChatComposer = path.resolve('android/capacitor/app/src/main/assets/public/app/ui/chat-composer.js');
+const assetCss = path.resolve('android/capacitor/app/src/main/assets/public/app/app.css');
 
 const ps = `
 Add-Type -A "System.IO.Compression.FileSystem"
@@ -109,6 +119,7 @@ Add-ZipEntry $zip "${assetAuthSheet.replace(/\\/g, '\\\\')}" "assets/public/app/
 Add-ZipEntry $zip "${assetLiveSession.replace(/\\/g, '\\\\')}" "assets/public/app/ui/live-session.js"
 Add-ZipEntry $zip "${assetPostViewer.replace(/\\/g, '\\\\')}" "assets/public/app/ui/post-viewer.js"
 Add-ZipEntry $zip "${assetChatComposer.replace(/\\/g, '\\\\')}" "assets/public/app/ui/chat-composer.js"
+Add-ZipEntry $zip "${assetCss.replace(/\\/g, '\\\\')}" "assets/public/app/app.css"
 
 $zip.Dispose()
 `;

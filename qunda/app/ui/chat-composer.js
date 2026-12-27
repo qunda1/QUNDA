@@ -3,6 +3,7 @@ import { identifyMediaFile } from '../core/media-files.js';
 import { t } from '../core/i18n.js';
 import { h, toast } from './dom.js';
 import { createVoiceEffects, VOICE_PRESETS } from './voice-effects.js';
+import { poster } from '../core/media.js';
 
 const fileInput = () => h('input', {
   class: 'chat-media-picker', type: 'file',
@@ -439,7 +440,10 @@ export function mediaMessageContent(row, { onViewOnce, mine = false } = {}) {
       h('audio', { controls: true, preload: 'none', src: row.media_url }));
   }
   if (row.message_type === 'video_note') {
-    return h('video', { class: 'video-note-playback', controls: true, playsinline: true, preload: 'metadata', src: row.media_url });
+    const video = h('video', { class: 'video-note-playback', controls: true, playsinline: true, preload: 'metadata', src: row.media_url });
+    const still = poster(row.media_url, 480);
+    if (still) video.poster = still;
+    return video;
   }
   if (row.media_type.startsWith('image/')) {
     const img = h('img', { class: 'dm-image-message', src: row.media_url, alt: t('attachment'), loading: 'lazy' });
@@ -465,6 +469,19 @@ export function mediaMessageContent(row, { onViewOnce, mine = false } = {}) {
       }
       lastTap = now;
     };
+    const downloadBtn = h('button', {
+      class: 'dm-media-download', type: 'button', 'aria-label': t('save'),
+      onclick: async e => {
+        e.stopPropagation();
+        try {
+          const { downloadPostMedia } = await import('../core/post-download.js');
+          await downloadPostMedia({ url: row.media_url, postId: row.id, kind: 'image' });
+          toast(t('saved'));
+        } catch (error) {
+          toast(error?.message || t('retry'));
+        }
+      }
+    }, h('span', { html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4L11 13.2V3zM5 20h14v2H5v-2z"/></svg>' }));
     let pressTimer = 0;
     img.addEventListener('pointerdown', () => {
       pressTimer = setTimeout(async () => {
@@ -479,8 +496,40 @@ export function mediaMessageContent(row, { onViewOnce, mine = false } = {}) {
     });
     img.addEventListener('pointerup', () => clearTimeout(pressTimer));
     img.addEventListener('pointercancel', () => clearTimeout(pressTimer));
-    return img;
+    return h('div', { class: 'dm-media-wrap' }, img, downloadBtn);
   }
-  if (row.media_type.startsWith('video/')) return h('video', { class: 'dm-video-message', controls: true, playsinline: true, preload: 'metadata', src: row.media_url });
+  if (row.media_type.startsWith('video/')) {
+    const video = h('video', { class: 'dm-video-message', controls: true, playsinline: true, preload: 'metadata', src: row.media_url });
+    const still = poster(row.media_url, 480);
+    if (still) video.poster = still;
+    const downloadBtn = h('button', {
+      class: 'dm-media-download', type: 'button', 'aria-label': t('save'),
+      onclick: async e => {
+        e.stopPropagation();
+        try {
+          const { downloadPostMedia } = await import('../core/post-download.js');
+          await downloadPostMedia({ url: row.media_url, postId: row.id, kind: 'video' });
+          toast(t('saved'));
+        } catch (error) {
+          toast(error?.message || t('retry'));
+        }
+      }
+    }, h('span', { html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4L11 13.2V3zM5 20h14v2H5v-2z"/></svg>' }));
+    let pressTimer = 0;
+    video.addEventListener('pointerdown', () => {
+      pressTimer = setTimeout(async () => {
+        try {
+          const { downloadPostMedia } = await import('../core/post-download.js');
+          await downloadPostMedia({ url: row.media_url, postId: row.id, kind: 'video' });
+          toast(t('saved'));
+        } catch (error) {
+          toast(error?.message || t('retry'));
+        }
+      }, 600);
+    });
+    video.addEventListener('pointerup', () => clearTimeout(pressTimer));
+    video.addEventListener('pointercancel', () => clearTimeout(pressTimer));
+    return h('div', { class: 'dm-media-wrap' }, video, downloadBtn);
+  }
   return h('a', { href: row.media_url, target: '_blank', rel: 'noopener noreferrer' }, t('attachment'));
 }
