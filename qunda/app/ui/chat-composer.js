@@ -426,6 +426,20 @@ export class ChatComposer {
   }
 }
 
+let mediaSheetInstance = null;
+const openMediaActionSheet = (row, kind) => {
+  import('./media-action-sheet.js').then(({ MediaActionSheet }) => {
+    mediaSheetInstance ||= new MediaActionSheet();
+    mediaSheetInstance.open({
+      row,
+      kind,
+      onDelete: () => {
+        row.onDelete?.(row);
+      }
+    });
+  });
+};
+
 export function mediaMessageContent(row, { onViewOnce, mine = false } = {}) {
   if (row.view_once) {
     return h('div', { class: 'view-once-card' },
@@ -445,9 +459,16 @@ export function mediaMessageContent(row, { onViewOnce, mine = false } = {}) {
     if (still) video.poster = still;
     return video;
   }
-  if (row.media_type.startsWith('image/')) {
-    const img = h('img', { class: 'dm-image-message', src: row.media_url, alt: t('attachment'), loading: 'lazy' });
-    let lastTap = 0;
+  if (row.media_type.startsWith('image/') || row.media_type.startsWith('video/')) {
+    const isVideo = row.media_type.startsWith('video/');
+    const mediaEl = isVideo
+      ? h('video', { class: 'dm-video-message', controls: true, playsinline: true, preload: 'metadata', src: row.media_url })
+      : h('img', { class: 'dm-image-message', src: row.media_url, alt: t('attachment'), loading: 'lazy' });
+    if (isVideo) {
+      const still = poster(row.media_url, 480);
+      if (still) mediaEl.poster = still;
+    }
+
     const openLightbox = () => {
       import('./post-viewer.js').then(({ PostViewer }) => {
         if (!globalThis.mwChatViewer) {
@@ -462,74 +483,31 @@ export function mediaMessageContent(row, { onViewOnce, mine = false } = {}) {
         }], 0);
       }).catch(err => console.warn('[chat] lightbox failed to open', err));
     };
-    img.onclick = () => {
-      const now = Date.now();
-      if (now - lastTap < 300 || true) {
-        openLightbox();
-      }
-      lastTap = now;
+
+    mediaEl.onclick = event => {
+      event.stopPropagation();
+      openLightbox();
     };
+
     const downloadBtn = h('button', {
       class: 'dm-media-download', type: 'button', 'aria-label': t('save'),
       onclick: async e => {
         e.stopPropagation();
         try {
           const { downloadPostMedia } = await import('../core/post-download.js');
-          await downloadPostMedia({ url: row.media_url, postId: row.id, kind: 'image' });
+          await downloadPostMedia({ url: row.media_url, postId: row.id, kind: isVideo ? 'video' : 'image' });
           toast(t('saved'));
         } catch (error) {
           toast(error?.message || t('retry'));
         }
       }
     }, h('span', { html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4L11 13.2V3zM5 20h14v2H5v-2z"/></svg>' }));
-    let pressTimer = 0;
-    img.addEventListener('pointerdown', () => {
-      pressTimer = setTimeout(async () => {
-        try {
-          const { downloadPostMedia } = await import('../core/post-download.js');
-          await downloadPostMedia({ url: row.media_url, postId: row.id, kind: 'image' });
-          toast(t('saved'));
-        } catch (error) {
-          toast(error?.message || t('retry'));
-        }
-      }, 600);
+
+    const wrap = h('div', { class: 'dm-media-wrap' }, mediaEl, downloadBtn);
+    import('./long-press.js').then(({ bindLongPress }) => {
+      bindLongPress(wrap, () => openMediaActionSheet(row, isVideo ? 'video' : 'image'));
     });
-    img.addEventListener('pointerup', () => clearTimeout(pressTimer));
-    img.addEventListener('pointercancel', () => clearTimeout(pressTimer));
-    return h('div', { class: 'dm-media-wrap' }, img, downloadBtn);
-  }
-  if (row.media_type.startsWith('video/')) {
-    const video = h('video', { class: 'dm-video-message', controls: true, playsinline: true, preload: 'metadata', src: row.media_url });
-    const still = poster(row.media_url, 480);
-    if (still) video.poster = still;
-    const downloadBtn = h('button', {
-      class: 'dm-media-download', type: 'button', 'aria-label': t('save'),
-      onclick: async e => {
-        e.stopPropagation();
-        try {
-          const { downloadPostMedia } = await import('../core/post-download.js');
-          await downloadPostMedia({ url: row.media_url, postId: row.id, kind: 'video' });
-          toast(t('saved'));
-        } catch (error) {
-          toast(error?.message || t('retry'));
-        }
-      }
-    }, h('span', { html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4L11 13.2V3zM5 20h14v2H5v-2z"/></svg>' }));
-    let pressTimer = 0;
-    video.addEventListener('pointerdown', () => {
-      pressTimer = setTimeout(async () => {
-        try {
-          const { downloadPostMedia } = await import('../core/post-download.js');
-          await downloadPostMedia({ url: row.media_url, postId: row.id, kind: 'video' });
-          toast(t('saved'));
-        } catch (error) {
-          toast(error?.message || t('retry'));
-        }
-      }, 600);
-    });
-    video.addEventListener('pointerup', () => clearTimeout(pressTimer));
-    video.addEventListener('pointercancel', () => clearTimeout(pressTimer));
-    return h('div', { class: 'dm-media-wrap' }, video, downloadBtn);
+    return wrap;
   }
   return h('a', { href: row.media_url, target: '_blank', rel: 'noopener noreferrer' }, t('attachment'));
 }

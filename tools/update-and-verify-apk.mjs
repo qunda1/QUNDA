@@ -74,6 +74,13 @@ const groupViewFiles = [
   'dist/qunda/app/ui/group-view.js'
 ];
 
+const mediaActionSheetFiles = [
+  'qunda/app/ui/media-action-sheet.js',
+  'android/capacitor-web/app/ui/media-action-sheet.js',
+  'android/capacitor/app/src/main/assets/public/app/ui/media-action-sheet.js',
+  'dist/qunda/app/ui/media-action-sheet.js'
+];
+
 const cssFiles = [
   'qunda/app/app.css',
   'android/capacitor-web/app/app.css',
@@ -104,6 +111,7 @@ syncGroup(postViewerFiles);
 syncGroup(chatComposerFiles);
 syncGroup(inboxViewFiles);
 syncGroup(groupViewFiles);
+syncGroup(mediaActionSheetFiles);
 syncGroup(cssFiles);
 
 const apkPath = path.resolve('qunda/download/QUNDA.apk');
@@ -120,6 +128,7 @@ const assetPostViewer = path.resolve('android/capacitor/app/src/main/assets/publ
 const assetChatComposer = path.resolve('android/capacitor/app/src/main/assets/public/app/ui/chat-composer.js');
 const assetInboxView = path.resolve('android/capacitor/app/src/main/assets/public/app/ui/inbox-view.js');
 const assetGroupView = path.resolve('android/capacitor/app/src/main/assets/public/app/ui/group-view.js');
+const assetMediaActionSheet = path.resolve('android/capacitor/app/src/main/assets/public/app/ui/media-action-sheet.js');
 const assetCss = path.resolve('android/capacitor/app/src/main/assets/public/app/app.css');
 
 const ps = `
@@ -142,6 +151,7 @@ Add-ZipEntry $zip "${assetPostViewer.replace(/\\/g, '\\\\')}" "assets/public/app
 Add-ZipEntry $zip "${assetChatComposer.replace(/\\/g, '\\\\')}" "assets/public/app/ui/chat-composer.js"
 Add-ZipEntry $zip "${assetInboxView.replace(/\\/g, '\\\\')}" "assets/public/app/ui/inbox-view.js"
 Add-ZipEntry $zip "${assetGroupView.replace(/\\/g, '\\\\')}" "assets/public/app/ui/group-view.js"
+Add-ZipEntry $zip "${assetMediaActionSheet.replace(/\\/g, '\\\\')}" "assets/public/app/ui/media-action-sheet.js"
 Add-ZipEntry $zip "${assetCss.replace(/\\/g, '\\\\')}" "assets/public/app/app.css"
 
 $zip.Dispose()
