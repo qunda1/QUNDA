@@ -81,6 +81,13 @@ const mediaActionSheetFiles = [
   'dist/qunda/app/ui/media-action-sheet.js'
 ];
 
+const feedViewFiles = [
+  'qunda/app/ui/feed-view.js',
+  'android/capacitor-web/app/ui/feed-view.js',
+  'android/capacitor/app/src/main/assets/public/app/ui/feed-view.js',
+  'dist/qunda/app/ui/feed-view.js'
+];
+
 const feedFiles = [
   'qunda/app/data/feed.js',
   'android/capacitor-web/app/data/feed.js',
@@ -128,6 +135,7 @@ syncGroup(chatComposerFiles);
 syncGroup(inboxViewFiles);
 syncGroup(groupViewFiles);
 syncGroup(mediaActionSheetFiles);
+syncGroup(feedViewFiles);
 syncGroup(feedFiles);
 syncGroup(cssFiles);
 syncGroup(swFiles);
@@ -147,6 +155,7 @@ const assetChatComposer = path.resolve('android/capacitor/app/src/main/assets/pu
 const assetInboxView = path.resolve('android/capacitor/app/src/main/assets/public/app/ui/inbox-view.js');
 const assetGroupView = path.resolve('android/capacitor/app/src/main/assets/public/app/ui/group-view.js');
 const assetMediaActionSheet = path.resolve('android/capacitor/app/src/main/assets/public/app/ui/media-action-sheet.js');
+const assetFeedView = path.resolve('android/capacitor/app/src/main/assets/public/app/ui/feed-view.js');
 const assetFeed = path.resolve('android/capacitor/app/src/main/assets/public/app/data/feed.js');
 const assetCss = path.resolve('android/capacitor/app/src/main/assets/public/app/app.css');
 const assetSw = path.resolve('android/capacitor/app/src/main/assets/public/sw.js');
@@ -172,6 +181,7 @@ Add-ZipEntry $zip "${assetChatComposer.replace(/\\/g, '\\\\')}" "assets/public/a
 Add-ZipEntry $zip "${assetInboxView.replace(/\\/g, '\\\\')}" "assets/public/app/ui/inbox-view.js"
 Add-ZipEntry $zip "${assetGroupView.replace(/\\/g, '\\\\')}" "assets/public/app/ui/group-view.js"
 Add-ZipEntry $zip "${assetMediaActionSheet.replace(/\\/g, '\\\\')}" "assets/public/app/ui/media-action-sheet.js"
+Add-ZipEntry $zip "${assetFeedView.replace(/\\/g, '\\\\')}" "assets/public/app/ui/feed-view.js"
 Add-ZipEntry $zip "${assetFeed.replace(/\\/g, '\\\\')}" "assets/public/app/data/feed.js"
 Add-ZipEntry $zip "${assetCss.replace(/\\/g, '\\\\')}" "assets/public/app/app.css"
 Add-ZipEntry $zip "${assetSw.replace(/\\/g, '\\\\')}" "assets/public/sw.js"

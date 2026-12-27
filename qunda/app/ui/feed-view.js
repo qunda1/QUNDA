@@ -977,8 +977,59 @@ export class FeedView {
 
   #like(post, on) {
     if (!this.hooks.requireLogin()) return;
-    if (navigator.vibrate && on) navigator.vibrate(8);
-    actions.like(post, on).then(result => { if (result === 'queued') toast(t('queued')); }).catch(error => this.#actionFailed(error));
+    if (navigator.vibrate && on) navigator.vibrate([8, 12, 16]);
+
+    this.copaCombos ||= new Map();
+    let combo = this.copaCombos.get(post.id) || { count: 0, timer: null };
+    combo.count = on ? combo.count + 1 : 1;
+    clearTimeout(combo.timer);
+
+    const slide = [...this.surface.querySelectorAll('.slide')].find(s => s._post?.id === post.id);
+    if (slide) {
+      const rect = slide.getBoundingClientRect();
+      const x = rect.width / 2 + (Math.random() * 60 - 30);
+      const y = rect.height / 2 + (Math.random() * 60 - 30);
+      this.#spawnCopaBadge(slide, x, y, combo.count);
+      if (combo.count > 0 && combo.count % 15 === 0) {
+        this.#spawnFireworks(slide, rect.width / 2, rect.height / 2);
+      }
+    }
+
+    combo.timer = setTimeout(() => {
+      this.copaCombos.delete(post.id);
+      actions.like(post, on).then(result => { if (result === 'queued') toast(t('queued')); }).catch(error => this.#actionFailed(error));
+    }, 700);
+
+    this.copaCombos.set(post.id, combo);
+  }
+
+  #spawnCopaBadge(slide, x, y, count) {
+    const badge = h('div', { class: 'copa-badge' }, count > 1 ? `COPA x${count}! ` + icon.heart : icon.heart);
+    badge.style.left = `${x}px`;
+    badge.style.top = `${y}px`;
+    badge.addEventListener('animationend', () => badge.remove(), { once: true });
+    slide.append(badge);
+  }
+
+  #spawnFireworks(slide, cx, cy) {
+    const particleCount = 24;
+    const existingParticles = slide.querySelectorAll('.copa-particle').length;
+    if (existingParticles > 60) return;
+
+    for (let i = 0; i < particleCount; i++) {
+      const angle = (i / particleCount) * Math.PI * 2 + (Math.random() * 0.2);
+      const speed = 60 + Math.random() * 90;
+      const dx = Math.cos(angle) * speed;
+      const dy = Math.sin(angle) * speed;
+      const particle = h('span', { class: 'copa-particle' });
+      particle.style.left = `${cx}px`;
+      particle.style.top = `${cy}px`;
+      particle.style.setProperty('--dx', `${dx}px`);
+      particle.style.setProperty('--dy', `${dy}px`);
+      particle.style.setProperty('--dur', `${0.6 + Math.random() * 0.4}s`);
+      particle.addEventListener('animationend', () => particle.remove(), { once: true });
+      slide.append(particle);
+    }
   }
 
   #actionFailed(error) {
