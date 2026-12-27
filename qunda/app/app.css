@@ -1457,6 +1457,7 @@ html[data-low-end] .create-orb, html[data-low-end] .gift-card, html[data-low-end
 .pv-media.zoomed { overflow: hidden; touch-action: none; overscroll-behavior: contain; }
 .pv-media.zoomed img { cursor: zoom-out; }
 .pv-text { padding: 32px 28px; max-width: 560px; font-size: clamp(20px, 5.4vw, 28px); font-weight: 700; line-height: 1.3; text-align: center; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pv-back { position: absolute; z-index: 3; top: 10px; left: 10px; background: rgba(0,0,0,.45); font-size: 20px; }
 .pv-close { position: absolute; z-index: 3; top: 10px; right: 10px; background: rgba(0,0,0,.45); }
 .pv-nav { position: absolute; z-index: 3; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,.4); font-size: 30px; line-height: 1; }
 .pv-prev { left: 8px; }

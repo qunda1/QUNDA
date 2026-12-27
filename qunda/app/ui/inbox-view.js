@@ -413,7 +413,6 @@ class ChatSheet {
         ? watchableUrl(row.media_url) : '');
     const bubble = h('div', { class: `msg${mine ? ' mine' : ''}${row.pending ? ' pending' : ''}${row.failed ? ' failed' : ''}`, 'data-id': row.id },
       content,
-      sharedUrl ? h('button', { class: 'pill-btn watch-message-action', type: 'button', onclick: () => this.watchParty.startFromLink(sharedUrl) }, t('watchTogether')) : null,
       h('small', {}, formatDateTime(row.created_at, { hour: '2-digit', minute: '2-digit' }), row.edited_at ? ` · ${t('edited')}` : '',
         mine && sent ? h('span', {
           class: `msg-ticks${read ? ' read' : ''}`,

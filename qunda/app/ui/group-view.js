@@ -234,13 +234,9 @@ export class GroupChatSheet {
       const content = revealed
         ? mediaMessageContent({ ...row, ...revealed, view_once: false })
         : mediaMessageContent(row, { mine, onViewOnce: row.view_once && !mine ? () => this.#viewOnce(row) : undefined });
-      const sharedUrl = watchableUrl(row.body)
-        || (row.message_type !== 'video_note' && (row.message_type === 'video' || row.media_type?.startsWith('video/'))
-          ? watchableUrl(row.media_url) : '');
       const bubble = h('div', { class: `msg${mine ? ' mine' : ''}`, 'data-id': row.id },
         !mine ? h('small', { class: 'group-message-sender' }, profile?.name || 'QUNDA') : null,
         content,
-        sharedUrl ? h('button', { class: 'pill-btn watch-message-action', type: 'button', onclick: () => this.watchParty.startFromLink(sharedUrl) }, t('watchTogether')) : null,
         h('small', {}, formatDateTime(row.created_at, { hour: '2-digit', minute: '2-digit' }), row.edited_at ? ` · ${t('edited')}` : ''));
       if (this.#canDeleteMessage(row)) bindLongPress(bubble, () => this.#openMessageActions(row));
       return bubble;

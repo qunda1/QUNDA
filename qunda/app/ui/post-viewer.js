@@ -39,14 +39,16 @@ export class PostViewer {
     this.deleteBtn = h('button', { class: 'pill-btn danger pv-delete', type: 'button' }, t('deletePost'));
     this.prevBtn = h('button', { class: 'icon-btn pv-nav pv-prev', type: 'button', 'aria-label': t('previous'), html: '‹' });
     this.nextBtn = h('button', { class: 'icon-btn pv-nav pv-next', type: 'button', 'aria-label': t('next'), html: '›' });
+    this.backBtn = h('button', { class: 'icon-btn pv-back', type: 'button', 'aria-label': t('previous'), html: '←' });
     this.closeBtn = h('button', { class: 'icon-btn pv-close', type: 'button', 'aria-label': t('close'), html: icon.close });
     this.root = h('div', { class: 'pv-layer', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('post'), hidden: true, tabindex: '-1' },
-      h('div', { class: 'pv-frame' }, this.stage, brandMark(), this.prevBtn, this.nextBtn, this.closeBtn),
+      h('div', { class: 'pv-frame' }, this.stage, brandMark(), this.backBtn, this.prevBtn, this.nextBtn, this.closeBtn),
       h('div', { class: 'pv-info' }, this.caption, this.when, this.sound,
         h('div', { class: 'pv-actions' }, this.likeBtn, this.commentBtn, this.shareBtn, this.downloadBtn, this.deleteBtn)));
     document.body.append(this.root);
 
     this.closeBtn.onclick = () => this.close();
+    this.backBtn.onclick = () => this.close();
     this.prevBtn.onclick = () => this.step(-1);
     this.nextBtn.onclick = () => this.step(1);
     this.likeBtn.onclick = () => this.#like();
