@@ -352,11 +352,13 @@ export class ComposeSheet {
     const galleryButton = h('button', {
       class: 'creator-gallery', type: 'button', 'aria-label': t('choosePhotosOrVideo'), title: t('choosePhotosOrVideo'),
       onclick: () => this.openPicker(this.mediaInput),
-    }, h('span', { class: 'creator-gallery-thumb', 'aria-hidden': 'true' },
-        h('svg', { viewBox: '0 0 24 24', width: '22', height: '22', fill: 'currentColor' },
-          h('path', { d: 'M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H5V5h14v12zm-5.04-6.71l-2.75 3.54-1.96-2.36L6.5 17h11l-3.54-4.71z' })
-        )
-      ));
+    },
+      h('svg', { viewBox: '0 0 24 24', width: '26', height: '26', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' },
+        h('rect', { x: '3', y: '3', width: '18', height: '18', rx: '3', ry: '3' }),
+        h('circle', { cx: '8.5', cy: '8.5', r: '1.5' }),
+        h('polyline', { points: '21 15 16 10 5 21' })
+      )
+    );
     this.shutter = h('button', {
       class: 'creator-shutter', type: 'button', 'aria-label': t('camera'), title: t('camera'),
       onclick: () => { void this.capture(); },
