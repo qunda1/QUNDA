@@ -46,6 +46,20 @@ const liveSessionFiles = [
   'dist/qunda/app/ui/live-session.js'
 ];
 
+const postViewerFiles = [
+  'qunda/app/ui/post-viewer.js',
+  'android/capacitor-web/app/ui/post-viewer.js',
+  'android/capacitor/app/src/main/assets/public/app/ui/post-viewer.js',
+  'dist/qunda/app/ui/post-viewer.js'
+];
+
+const chatComposerFiles = [
+  'qunda/app/ui/chat-composer.js',
+  'android/capacitor-web/app/ui/chat-composer.js',
+  'android/capacitor/app/src/main/assets/public/app/ui/chat-composer.js',
+  'dist/qunda/app/ui/chat-composer.js'
+];
+
 const hashes = {};
 
 const syncGroup = (files) => {
@@ -64,6 +78,8 @@ syncGroup(updateCheckFiles);
 syncGroup(profileViewFiles);
 syncGroup(authSheetFiles);
 syncGroup(liveSessionFiles);
+syncGroup(postViewerFiles);
+syncGroup(chatComposerFiles);
 
 const apkPath = path.resolve('qunda/download/QUNDA.apk');
 const assetCompose = path.resolve('android/capacitor/app/src/main/assets/public/app/ui/compose-sheet.js');
@@ -72,6 +88,8 @@ const assetUpdateCheck = path.resolve('android/capacitor/app/src/main/assets/pub
 const assetProfileView = path.resolve('android/capacitor/app/src/main/assets/public/app/ui/profile-view.js');
 const assetAuthSheet = path.resolve('android/capacitor/app/src/main/assets/public/app/ui/auth-sheet.js');
 const assetLiveSession = path.resolve('android/capacitor/app/src/main/assets/public/app/ui/live-session.js');
+const assetPostViewer = path.resolve('android/capacitor/app/src/main/assets/public/app/ui/post-viewer.js');
+const assetChatComposer = path.resolve('android/capacitor/app/src/main/assets/public/app/ui/chat-composer.js');
 
 const ps = `
 Add-Type -A "System.IO.Compression.FileSystem"
@@ -89,6 +107,8 @@ Add-ZipEntry $zip "${assetUpdateCheck.replace(/\\/g, '\\\\')}" "assets/public/ap
 Add-ZipEntry $zip "${assetProfileView.replace(/\\/g, '\\\\')}" "assets/public/app/ui/profile-view.js"
 Add-ZipEntry $zip "${assetAuthSheet.replace(/\\/g, '\\\\')}" "assets/public/app/ui/auth-sheet.js"
 Add-ZipEntry $zip "${assetLiveSession.replace(/\\/g, '\\\\')}" "assets/public/app/ui/live-session.js"
+Add-ZipEntry $zip "${assetPostViewer.replace(/\\/g, '\\\\')}" "assets/public/app/ui/post-viewer.js"
+Add-ZipEntry $zip "${assetChatComposer.replace(/\\/g, '\\\\')}" "assets/public/app/ui/chat-composer.js"
 
 $zip.Dispose()
 `;

@@ -441,7 +441,46 @@ export function mediaMessageContent(row, { onViewOnce, mine = false } = {}) {
   if (row.message_type === 'video_note') {
     return h('video', { class: 'video-note-playback', controls: true, playsinline: true, preload: 'metadata', src: row.media_url });
   }
-  if (row.media_type.startsWith('image/')) return h('img', { class: 'dm-image-message', src: row.media_url, alt: t('attachment'), loading: 'lazy' });
+  if (row.media_type.startsWith('image/')) {
+    const img = h('img', { class: 'dm-image-message', src: row.media_url, alt: t('attachment'), loading: 'lazy' });
+    let lastTap = 0;
+    const openLightbox = () => {
+      import('./post-viewer.js').then(({ PostViewer }) => {
+        if (!globalThis.mwChatViewer) {
+          globalThis.mwChatViewer = new PostViewer();
+        }
+        globalThis.mwChatViewer.open([{
+          id: row.id,
+          media_url: row.media_url,
+          media_type: row.media_type,
+          caption: row.body || '',
+          created_at: row.created_at || row.createdAt,
+        }], 0);
+      }).catch(err => console.warn('[chat] lightbox failed to open', err));
+    };
+    img.onclick = () => {
+      const now = Date.now();
+      if (now - lastTap < 300 || true) {
+        openLightbox();
+      }
+      lastTap = now;
+    };
+    let pressTimer = 0;
+    img.addEventListener('pointerdown', () => {
+      pressTimer = setTimeout(async () => {
+        try {
+          const { downloadPostMedia } = await import('../core/post-download.js');
+          await downloadPostMedia({ url: row.media_url, postId: row.id, kind: 'image' });
+          toast(t('saved'));
+        } catch (error) {
+          toast(error?.message || t('retry'));
+        }
+      }, 600);
+    });
+    img.addEventListener('pointerup', () => clearTimeout(pressTimer));
+    img.addEventListener('pointercancel', () => clearTimeout(pressTimer));
+    return img;
+  }
   if (row.media_type.startsWith('video/')) return h('video', { class: 'dm-video-message', controls: true, playsinline: true, preload: 'metadata', src: row.media_url });
   return h('a', { href: row.media_url, target: '_blank', rel: 'noopener noreferrer' }, t('attachment'));
 }

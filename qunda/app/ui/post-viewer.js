@@ -35,6 +35,7 @@ export class PostViewer {
     this.likeBtn = h('button', { class: 'pv-act', type: 'button', 'aria-label': t('like') }, h('span', { html: icon.heart }), h('b', {}, '0'));
     this.commentBtn = h('button', { class: 'pv-act', type: 'button', 'aria-label': t('comments') }, h('span', { html: icon.comment }), h('b', {}, '0'));
     this.shareBtn = h('button', { class: 'pv-act', type: 'button', 'aria-label': t('share') }, h('span', { html: icon.share }), h('b', {}, ''));
+    this.downloadBtn = h('button', { class: 'pv-act pv-download', type: 'button', 'aria-label': t('save') }, h('span', { html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4L11 13.2V3zM5 20h14v2H5v-2z"/></svg>' }), h('b', {}, t('save')));
     this.deleteBtn = h('button', { class: 'pill-btn danger pv-delete', type: 'button' }, t('deletePost'));
     this.prevBtn = h('button', { class: 'icon-btn pv-nav pv-prev', type: 'button', 'aria-label': t('previous'), html: '‹' });
     this.nextBtn = h('button', { class: 'icon-btn pv-nav pv-next', type: 'button', 'aria-label': t('next'), html: '›' });
@@ -42,7 +43,7 @@ export class PostViewer {
     this.root = h('div', { class: 'pv-layer', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('post'), hidden: true, tabindex: '-1' },
       h('div', { class: 'pv-frame' }, this.stage, brandMark(), this.prevBtn, this.nextBtn, this.closeBtn),
       h('div', { class: 'pv-info' }, this.caption, this.when, this.sound,
-        h('div', { class: 'pv-actions' }, this.likeBtn, this.commentBtn, this.shareBtn, this.deleteBtn)));
+        h('div', { class: 'pv-actions' }, this.likeBtn, this.commentBtn, this.shareBtn, this.downloadBtn, this.deleteBtn)));
     document.body.append(this.root);
 
     this.closeBtn.onclick = () => this.close();
@@ -51,6 +52,21 @@ export class PostViewer {
     this.likeBtn.onclick = () => this.#like();
     this.commentBtn.onclick = () => { if (this.post) this.hooks.openComments?.(this.#feedShape()); };
     this.shareBtn.onclick = () => this.#share();
+    this.downloadBtn.onclick = async () => {
+      const post = this.post;
+      if (!post) return;
+      try {
+        const { downloadPostMedia } = await import('../core/post-download.js');
+        await downloadPostMedia({
+          url: post.media_url || post.media?.url || '',
+          postId: post.id,
+          kind: postKind(post),
+        });
+        toast(t('saved'));
+      } catch (error) {
+        toast(error?.message || t('retry'));
+      }
+    };
     this.#armDelete();
     this.root.addEventListener('keydown', event => {
       if (event.key === 'Escape') this.close();
