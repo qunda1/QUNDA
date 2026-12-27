@@ -247,27 +247,17 @@ export class FeedView {
     this.interacted = false;
     this.source = feed(scope);
     this.lastValue = null;
+    this.pager.setItems([], { keepKey: false });
+    this.#setStatus('loading');
     const source = this.source;
     this.unsubscribe = source.source.subscribe(value => this.#apply(value, source));
-
-    if (hasFeedPosts(source.source.value)) {
-      this.#apply(source.source.value, source);
-      this.#setStatus(null);
-    } else {
-      this.#setStatus('loading');
-    }
-
     source.load()
       .then(() => this.#emptyCheck(source))
       .catch(error => {
         if (source !== this.source) return;
         if (error !== source.source.error) console.error('[feed] scope could not be loaded', error);
         this.#updateOfflineNotice();
-        if (hasFeedPosts(source.source.value) || this.pager.items.length) {
-          this.#setStatus(null);
-        } else {
-          this.#setStatus('feedLoadFailed', error);
-        }
+        this.#setStatus('feedLoadFailed', error);
       });
   }
 
@@ -496,12 +486,6 @@ export class FeedView {
   #setStatus(kind, error = null) {
     clearTimeout(this.initialLoadTimer);
     this.initialLoadTimer = null;
-    if (kind && (hasFeedPosts(this.source?.source?.value) || this.pager.items.some(post => post && !post.kind && post.id && !deletedPosts.has(post.id)))) {
-      this.statusKind = null;
-      this.status.hidden = true;
-      this.#updateOfflineNotice();
-      return;
-    }
     this.statusKind = kind;
     this.status.dataset.state = kind || 'ready';
     this.status.hidden = this.statusSuppressed || !kind;
@@ -970,7 +954,7 @@ export class FeedView {
         return;
       }
       event.stopPropagation();
-      if (act === 'like') this.#like(post, true);
+      if (act === 'like') this.#like(post, !post.liked);
       else if (act === 'save') { if (this.hooks.requireLogin()) actions.save(post, !post.saved).catch(error => this.#actionFailed(error)); }
       else if (act === 'follow') { if (this.hooks.requireLogin()) actions.follow(post.author.id, true).catch(error => toast(displayText(error?.message) || t('retry'))); }
       else if (act === 'comment') this.hooks.openComments(post);
@@ -993,71 +977,8 @@ export class FeedView {
 
   #like(post, on) {
     if (!this.hooks.requireLogin()) return;
-    if (navigator.vibrate) navigator.vibrate([8, 12, 16]);
-
-    this.copaCombos ||= new Map();
-    let combo = this.copaCombos.get(post.id) || { count: 0, timer: null };
-    combo.count += 1;
-    clearTimeout(combo.timer);
-
-    const slide = [...this.surface.querySelectorAll('.slide')].find(s => s._post?.id === post.id);
-    if (slide) {
-      const rect = slide.getBoundingClientRect();
-      const x = rect.width / 2 + (Math.random() * 60 - 30);
-      const y = rect.height / 2 + (Math.random() * 60 - 30);
-      this.#spawnCopaBadge(slide, x, y, combo.count);
-      if (combo.count > 0 && combo.count % 12 === 0) {
-        this.#spawnFireworks(slide, rect.width / 2, rect.height / 2);
-      }
-    }
-
-    post.liked = true;
-    post.likes = (post.likes || 0) + 1;
-    this.pager.mounted.forEach(s => {
-      if (s._post?.id === post.id) this.#paintCounts(s, post);
-    });
-
-    combo.timer = setTimeout(() => {
-      this.copaCombos.delete(post.id);
-      actions.like(post, true).then(result => { if (result === 'queued') toast(t('queued')); }).catch(error => this.#actionFailed(error));
-    }, 600);
-
-    this.copaCombos.set(post.id, combo);
-  }
-
-const COPA_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M18.5 3H5.5C4.67 3 4 3.67 4 4.5V7C4 9.21 5.79 11 8 11.23V13.5C8 15.43 9.57 17 11.5 17H12.5C14.43 17 16 15.43 16 13.5V11.23C18.21 11 20 9.21 20 7V4.5C20 3.67 19.33 3 18.5 3ZM6 5H8V7C7.45 7 7 6.55 7 6V5H6ZM18 7C18 7.55 17.55 8 17 8H16V5H18V7ZM14 13.5C14 14.33 13.33 15 12.5 15H11.5C10.67 15 10 14.33 10 13.5V5H14V13.5ZM19 5H22V7C22 8.1 21.1 9 20 9V7C20 5.9 19.1 5 18 5V5H19ZM5 5V7C5 5.9 4.1 5 3 5V7C1.9 7 1 6.1 1 5V3H4V5H5ZM12 19H8V21H16V19H12Z"/></svg>';
-
-  #spawnCopaBadge(slide, x, y, count) {
-    const scale = Math.min(2.4, 1 + (count - 1) * 0.08);
-    const badge = h('div', { class: 'copa-badge', style: `--scale: ${scale}; transform: scale(${scale});` },
-      h('span', { class: 'copa-badge-icon', html: COPA_SVG }),
-      h('span', {}, `COPA x${count}`)
-    );
-    badge.style.left = `${x}px`;
-    badge.style.top = `${y}px`;
-    badge.addEventListener('animationend', () => badge.remove(), { once: true });
-    slide.append(badge);
-  }
-
-  #spawnFireworks(slide, cx, cy) {
-    const particleCount = 28;
-    const existingParticles = slide.querySelectorAll('.copa-particle').length;
-    if (existingParticles > 80) return;
-
-    for (let i = 0; i < particleCount; i++) {
-      const angle = (i / particleCount) * Math.PI * 2 + (Math.random() * 0.2);
-      const speed = 70 + Math.random() * 110;
-      const dx = Math.cos(angle) * speed;
-      const dy = Math.sin(angle) * speed;
-      const particle = h('span', { class: 'copa-particle', html: COPA_SVG });
-      particle.style.left = `${cx}px`;
-      particle.style.top = `${cy}px`;
-      particle.style.setProperty('--dx', `${dx}px`);
-      particle.style.setProperty('--dy', `${dy}px`);
-      particle.style.setProperty('--dur', `${0.7 + Math.random() * 0.4}s`);
-      particle.addEventListener('animationend', () => particle.remove(), { once: true });
-      slide.append(particle);
-    }
+    if (navigator.vibrate && on) navigator.vibrate(8);
+    actions.like(post, on).then(result => { if (result === 'queued') toast(t('queued')); }).catch(error => this.#actionFailed(error));
   }
 
   #actionFailed(error) {

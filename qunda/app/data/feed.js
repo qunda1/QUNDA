@@ -23,18 +23,13 @@ const pageUrl = (scope, before, limit = config.feed.pageSize) => {
 async function fetchPage(scope, before) {
   if (scope !== 'foryou' && !auth.userId) return { posts: [], next: null };
   const limit = scope === 'foryou' && !before ? INITIAL_FEED_PAGE_SIZE : config.feed.pageSize;
-  try {
-    const page = await api(pageUrl(scope, before, limit), { timeout: 9000 });
-    if (!page || typeof page !== 'object' || !Array.isArray(page.posts)) {
-      return { posts: [], next: null };
-    }
-    const posts = page.posts.filter(post => post && typeof post === 'object' && post.id != null);
-    profiles.prime(posts.map(post => post.author));
-    return { posts, next: typeof page.next === 'string' && page.next ? page.next : null };
-  } catch (error) {
-    console.warn('[feed] fetchPage network/server error handled gracefully:', error);
-    return { posts: [], next: null };
+  const page = await api(pageUrl(scope, before, limit), { timeout: 9000 });
+  if (!page || typeof page !== 'object' || !Array.isArray(page.posts)) {
+    throw new Error('The feed service returned an invalid posts page.');
   }
+  const posts = page.posts.filter(post => post && typeof post === 'object' && post.id != null);
+  profiles.prime(posts.map(post => post.author));
+  return { posts, next: typeof page.next === 'string' && page.next ? page.next : null };
 }
 
 export async function fetchSharedPost(id) {
@@ -270,15 +265,12 @@ registerOp('like', ownOp(op => {
   const currentUserId = auth.userId;
   if (!currentUserId || currentUserId !== op.user) return Promise.resolve('skipped');
   return op.on
-    ? rest('mw_signals', {
+    ? rest('mw_signals?on_conflict=post_id,user_id,kind', {
       method: 'POST',
-      prefer: 'return=minimal',
+      prefer: 'resolution=ignore-duplicates,return=minimal',
       body: { post_id: op.post, user_id: currentUserId, kind: 'light' },
-    }).catch(error => {
-      console.warn('[feed] signal write note:', error);
-      return null;
     })
-    : rest(`mw_signals?post_id=eq.${op.post}&user_id=eq.${currentUserId}&kind=eq.light`, { method: 'DELETE' }).catch(() => {});
+    : rest(`mw_signals?post_id=eq.${op.post}&user_id=eq.${currentUserId}&kind=eq.light`, { method: 'DELETE' });
 }));
 // Saves go through the authenticated site API, which owns persistence and returns database errors to the UI.
 registerOp('save', ownOp(op => api(`${config.api.feed}?action=save`, { method: 'POST', body: { post: op.post, on: op.on }, timeout: 12000 })));
