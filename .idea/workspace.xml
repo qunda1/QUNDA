@@ -9,7 +9,16 @@
     <option name="autoReloadType" value="NONE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="f4971aae-4a7c-4eb0-995a-8e2d2f9e3df6" name="Changes" comment="" />
+    <list default="true" id="f4971aae-4a7c-4eb0-995a-8e2d2f9e3df6" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/img/47262.webp" beforeDir="false" afterPath="$PROJECT_DIR$/img/47262.webp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/img/qunda-icon.webp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/manifest.webmanifest" beforeDir="false" afterPath="$PROJECT_DIR$/manifest.webmanifest" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/media.html" beforeDir="false" afterPath="$PROJECT_DIR$/media.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/sanaa.html" beforeDir="false" afterPath="$PROJECT_DIR$/sanaa.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tools/core-architecture.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tools/core-architecture.test.mjs" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />

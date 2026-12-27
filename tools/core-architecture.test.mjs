@@ -39,10 +39,10 @@ test('website identity stays Masiyatunda while the Android shell and APK are QUN
   assert.match(siteHead, /<title>MASIYATUNDA/);
   assert.match(siteHead, /og:site_name" content="MASIYATUNDA"/);
   assert.match(siteHead, /twitter:title" content="MASIYATUNDA/);
-  assert.match(siteHead, /\/img\/masiyatunda-logo-192\.webp/);
+  assert.match(siteHead, /\/img\/masiyatunda_logo_website_transparent\.png/);
   assert.doesNotMatch(siteHead, /QUNDA|qunda/i);
   assert.equal(websiteManifest.name, 'Masiyatunda Co. Ltd');
-  assert.match(websiteManifest.icons[0].src, /masiyatunda-logo/);
+  assert.match(websiteManifest.icons[0].src, /masiyatunda_logo_website_transparent/);
   assert.equal(appManifest.name, 'QUNDA');
   assert.match(appHtml, /QUNDA — FREEDOM\. TRUTH\. ONE VOICE\./);
   assert.match(apkPage, /href="\/milkyway\/download\/QUNDA\.apk"/);
