@@ -352,7 +352,7 @@ export class ComposeSheet {
     const galleryButton = h('button', {
       class: 'creator-gallery', type: 'button', 'aria-label': t('choosePhotosOrVideo'), title: t('choosePhotosOrVideo'),
       onclick: () => this.openPicker(this.mediaInput),
-    }, '🖼');
+    }, '▧');
     this.shutter = h('button', {
       class: 'creator-shutter', type: 'button', 'aria-label': t('camera'), title: t('camera'),
       onclick: () => { void this.capture(); },
