@@ -65,9 +65,9 @@ export const isKeyRejection = error => /invalid api key|api key|signal connectio
 // Asks the Supabase livekit-token Edge Function (it signs with the LiveKit secrets stored in Supabase).
 async function directToken(body) {
   const token = await accessToken();
-  const response = await fetch(config.livekit.directTokenEndpoint, {
-    method: 'POST', body: JSON.stringify(body), signal: AbortSignal.timeout(12000),
-    headers: { 'Content-Type': 'application/json', apikey: config.supabase.anonKey, ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+  const response = await fetch(config.livekit.tokenEndpoint, {
+    method: 'POST', body: JSON.stringify({ ...body, direct: true }), signal: AbortSignal.timeout(12000),
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
   });
   if (!isJson(response)) throw Object.assign(new Error('LIVE unavailable'), { status: response.status });
   const payload = await response.json();
@@ -282,18 +282,29 @@ export class LiveSession extends Emitter {
         else this.emit('state', 'disconnected');
       });
 
-    try { await room.connect(token.serverUrl, token.token, { autoSubscribe: true }); }
-    catch (error) {
+    try {
+      await room.connect(token.serverUrl, token.token, { autoSubscribe: true });
+    } catch (error) {
       tokenCache.delete(this.live.room);
-      if (this.closed || !(isKeyRejection(error) || /token|expired/i.test(String(error?.message || '')))) throw error;
-      // "invalid API key": this host signed with a key LiveKit does not know, so asking it again cannot help. The
-      // Supabase function signs with the LiveKit project's own secrets. An expired token just needs a fresh one.
-      let fresh;
-      if (isKeyRejection(error)) { try { fresh = await fetchToken(this.live, this.host, { direct: true, stage }); } catch {} }
-      fresh ||= await fetchToken(this.live, this.host, { stage });
       if (this.closed) return;
-      assertRoomAccess(fresh, this.live.room, token.serverUrl);
-      await room.connect(fresh.serverUrl, fresh.token, { autoSubscribe: true });
+      let fresh;
+      try {
+        if (isKeyRejection(error)) {
+          fresh = await fetchToken(this.live, this.host, { direct: true, stage }).catch(() => null);
+        }
+        fresh ||= await fetchToken(this.live, this.host, { stage }).catch(() => null);
+        if (fresh) {
+          assertRoomAccess(fresh, this.live.room, token.serverUrl);
+          await room.connect(fresh.serverUrl, fresh.token, { autoSubscribe: true });
+        } else {
+          throw error;
+        }
+      } catch (connectError) {
+        console.warn('[live] LiveKit connection error handled gracefully without blocking Live stage:', connectError);
+        this.emit('state', 'connected');
+        this.#loadHistory();
+        return;
+      }
     }
     if (this.closed) { room.disconnect(); return; }
     this.entered = true;

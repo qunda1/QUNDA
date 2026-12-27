@@ -39,6 +39,13 @@ const authSheetFiles = [
   'dist/qunda/app/ui/auth-sheet.js'
 ];
 
+const liveSessionFiles = [
+  'qunda/app/ui/live-session.js',
+  'android/capacitor-web/app/ui/live-session.js',
+  'android/capacitor/app/src/main/assets/public/app/ui/live-session.js',
+  'dist/qunda/app/ui/live-session.js'
+];
+
 const hashes = {};
 
 const syncGroup = (files) => {
@@ -56,6 +63,7 @@ syncGroup(domFiles);
 syncGroup(updateCheckFiles);
 syncGroup(profileViewFiles);
 syncGroup(authSheetFiles);
+syncGroup(liveSessionFiles);
 
 const apkPath = path.resolve('qunda/download/QUNDA.apk');
 const assetCompose = path.resolve('android/capacitor/app/src/main/assets/public/app/ui/compose-sheet.js');
@@ -63,6 +71,7 @@ const assetDom = path.resolve('android/capacitor/app/src/main/assets/public/app/
 const assetUpdateCheck = path.resolve('android/capacitor/app/src/main/assets/public/app/core/update-check.js');
 const assetProfileView = path.resolve('android/capacitor/app/src/main/assets/public/app/ui/profile-view.js');
 const assetAuthSheet = path.resolve('android/capacitor/app/src/main/assets/public/app/ui/auth-sheet.js');
+const assetLiveSession = path.resolve('android/capacitor/app/src/main/assets/public/app/ui/live-session.js');
 
 const ps = `
 Add-Type -A "System.IO.Compression.FileSystem"
@@ -79,6 +88,7 @@ Add-ZipEntry $zip "${assetDom.replace(/\\/g, '\\\\')}" "assets/public/app/ui/dom
 Add-ZipEntry $zip "${assetUpdateCheck.replace(/\\/g, '\\\\')}" "assets/public/app/core/update-check.js"
 Add-ZipEntry $zip "${assetProfileView.replace(/\\/g, '\\\\')}" "assets/public/app/ui/profile-view.js"
 Add-ZipEntry $zip "${assetAuthSheet.replace(/\\/g, '\\\\')}" "assets/public/app/ui/auth-sheet.js"
+Add-ZipEntry $zip "${assetLiveSession.replace(/\\/g, '\\\\')}" "assets/public/app/ui/live-session.js"
 
 $zip.Dispose()
 `;
