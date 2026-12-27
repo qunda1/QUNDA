@@ -268,7 +268,7 @@ registerOp('like', ownOp(op => {
     ? rest('mw_signals?on_conflict=post_id,user_id,kind', {
       method: 'POST',
       prefer: 'resolution=ignore-duplicates,return=minimal',
-      body: { post_id: op.post, sender_id: currentUserId, user_id: currentUserId, kind: 'light' },
+      body: { post_id: op.post, user_id: currentUserId, kind: 'light' },
     })
     : rest(`mw_signals?post_id=eq.${op.post}&user_id=eq.${currentUserId}&kind=eq.light`, { method: 'DELETE' });
 }));
