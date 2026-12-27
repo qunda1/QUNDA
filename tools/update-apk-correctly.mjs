@@ -17,6 +17,14 @@ const domFiles = [
   'dist/qunda/app/ui/dom.js'
 ];
 
+const updateCheckFiles = [
+  'qunda/app/core/update-check.js',
+  'android/capacitor-web/app/core/update-check.js',
+  'android/capacitor/app/src/main/assets/public/app/core/update-check.js',
+  'dist/app/core/update-check.js',
+  'dist/qunda/app/core/update-check.js'
+];
+
 const hashes = {};
 const sourceComposeContent = readFileSync(composeFiles[0]);
 for (const f of composeFiles) {
@@ -32,9 +40,17 @@ for (const f of domFiles) {
   hashes[f] = createHash('sha256').update(readFileSync(f)).digest('hex');
 }
 
+const sourceUpdateCheckContent = readFileSync(updateCheckFiles[0]);
+for (const f of updateCheckFiles) {
+  mkdirSync(path.dirname(f), { recursive: true });
+  writeFileSync(f, sourceUpdateCheckContent);
+  hashes[f] = createHash('sha256').update(readFileSync(f)).digest('hex');
+}
+
 const apkPath = path.resolve('qunda/download/QUNDA.apk');
 const assetCompose = path.resolve('android/capacitor/app/src/main/assets/public/app/ui/compose-sheet.js');
 const assetDom = path.resolve('android/capacitor/app/src/main/assets/public/app/ui/dom.js');
+const assetUpdateCheck = path.resolve('android/capacitor/app/src/main/assets/public/app/core/update-check.js');
 
 const ps = `
 Add-Type -A "System.IO.Compression.FileSystem"
@@ -49,6 +65,11 @@ $entry2 = "assets/public/app/ui/dom.js"
 $existing2 = $zip.GetEntry($entry2)
 if ($existing2) { $existing2.Delete() }
 [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, "${assetDom.replace(/\\/g, '\\\\')}", $entry2)
+
+$entry3 = "assets/public/app/core/update-check.js"
+$existing3 = $zip.GetEntry($entry3)
+if ($existing3) { $existing3.Delete() }
+[System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, "${assetUpdateCheck.replace(/\\/g, '\\\\')}", $entry3)
 
 $zip.Dispose()
 `;
