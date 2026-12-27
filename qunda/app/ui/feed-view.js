@@ -1003,8 +1003,14 @@ export class FeedView {
     this.copaCombos.set(post.id, combo);
   }
 
+const COPA_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M18.5 3H5.5C4.67 3 4 3.67 4 4.5V7C4 9.21 5.79 11 8 11.23V13.5C8 15.43 9.57 17 11.5 17H12.5C14.43 17 16 15.43 16 13.5V11.23C18.21 11 20 9.21 20 7V4.5C20 3.67 19.33 3 18.5 3ZM6 5H8V7C7.45 7 7 6.55 7 6V5H6ZM18 7C18 7.55 17.55 8 17 8H16V5H18V7ZM14 13.5C14 14.33 13.33 15 12.5 15H11.5C10.67 15 10 14.33 10 13.5V5H14V13.5ZM19 5H22V7C22 8.1 21.1 9 20 9V7C20 5.9 19.1 5 18 5V5H19ZM5 5V7C5 5.9 4.1 5 3 5V7C1.9 7 1 6.1 1 5V3H4V5H5ZM12 19H8V21H16V19H12Z"/></svg>';
+
   #spawnCopaBadge(slide, x, y, count) {
-    const badge = h('div', { class: 'copa-badge' }, count > 1 ? `COPA x${count}! ` + icon.heart : icon.heart);
+    const scale = Math.min(2.4, 1 + (count - 1) * 0.08);
+    const badge = h('div', { class: 'copa-badge', style: `--scale: ${scale}; transform: scale(${scale});` },
+      h('span', { class: 'copa-badge-icon', html: COPA_SVG }),
+      h('span', {}, `COPA x${count}`)
+    );
     badge.style.left = `${x}px`;
     badge.style.top = `${y}px`;
     badge.addEventListener('animationend', () => badge.remove(), { once: true });
@@ -1012,21 +1018,21 @@ export class FeedView {
   }
 
   #spawnFireworks(slide, cx, cy) {
-    const particleCount = 24;
+    const particleCount = 28;
     const existingParticles = slide.querySelectorAll('.copa-particle').length;
-    if (existingParticles > 60) return;
+    if (existingParticles > 80) return;
 
     for (let i = 0; i < particleCount; i++) {
       const angle = (i / particleCount) * Math.PI * 2 + (Math.random() * 0.2);
-      const speed = 60 + Math.random() * 90;
+      const speed = 70 + Math.random() * 110;
       const dx = Math.cos(angle) * speed;
       const dy = Math.sin(angle) * speed;
-      const particle = h('span', { class: 'copa-particle' });
+      const particle = h('span', { class: 'copa-particle', html: COPA_SVG });
       particle.style.left = `${cx}px`;
       particle.style.top = `${cy}px`;
       particle.style.setProperty('--dx', `${dx}px`);
       particle.style.setProperty('--dy', `${dy}px`);
-      particle.style.setProperty('--dur', `${0.6 + Math.random() * 0.4}s`);
+      particle.style.setProperty('--dur', `${0.7 + Math.random() * 0.4}s`);
       particle.addEventListener('animationend', () => particle.remove(), { once: true });
       slide.append(particle);
     }

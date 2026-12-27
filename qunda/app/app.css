@@ -302,7 +302,52 @@ html[data-view="home"].feed-clean-active .bottombar {
 }
 .feed-pager, .live-pager { height: 100%; }
 .feed-status, .live-empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; }
-.feed-offline-notice { position: absolute; z-index: 8; top: calc(var(--top-h) + env(safe-area-inset-top) + 8px); left: 50%; max-width: calc(100% - 32px); padding: 7px 12px; transform: translateX(-50%); border: 1px solid rgba(205,190,255,.25); border-radius: 999px; background: rgba(15,17,42,.88); color: #e8e2ff; font-size: 12px; font-weight: 700; text-align: center; pointer-events: none; backdrop-filter: blur(12px); }
+.feed-offline-notice {
+  position: absolute;
+  z-index: 15;
+  top: calc(var(--top-h) + env(safe-area-inset-top) + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 18px;
+  border-radius: 16px;
+  background: rgba(14, 16, 42, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.4), var(--glow);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  pointer-events: auto;
+  overflow: hidden;
+}
+.feed-offline-notice::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(from 0deg, #FFFFFF, #FACC15, #D4AF37, #FFFFFF);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.feed-offline-notice::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../assets/qunda_watermark.png") center / contain no-repeat;
+  opacity: 0.09;
+  pointer-events: none;
+}
+.feed-offline-notice span { position: relative; z-index: 2; }
+.feed-offline-notice .pill-btn { position: relative; z-index: 2; padding: 6px 14px; font-size: 11.5px; background: linear-gradient(135deg, #d4af37, #facc15); color: #071329; border: none; font-weight: 850; border-radius: 99px; cursor: pointer; }
 .feed-offline-notice[hidden] { display: none; }
 .explore-view { overflow-y: auto; overscroll-behavior: contain; padding: calc(env(safe-area-inset-top) + 22px) 14px calc(var(--nav-h) + 20px); background:
   radial-gradient(75% 34% at 0% 0%, rgba(155,92,255,.16), transparent 100%),
