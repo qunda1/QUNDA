@@ -29,6 +29,8 @@ public class MainActivity extends BridgeActivity {
             settings.setAllowFileAccess(true);
             settings.setJavaScriptEnabled(true);
             settings.setDomStorageEnabled(true);
+            settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+            settings.setDatabaseEnabled(true);
 
             webView.setWebChromeClient(new WebChromeClient() {
                 @Override
@@ -63,6 +65,14 @@ public class MainActivity extends BridgeActivity {
                 @Override
                 public void onReceivedSslError(WebView view, android.webkit.SslErrorHandler handler, android.net.http.SslError error) {
                     handler.cancel();
+                }
+
+                @Override
+                public void onReceivedError(WebView view, WebResourceRequest request, android.webkit.WebResourceError error) {
+                    if (request.isForMainFrame()) {
+                        view.getSettings().setCacheMode(WebSettings.LOAD_CACHE_ELSE_NETWORK);
+                    }
+                    super.onReceivedError(view, request, error);
                 }
             });
         }

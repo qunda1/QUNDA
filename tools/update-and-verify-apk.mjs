@@ -89,6 +89,14 @@ const cssFiles = [
   'dist/app/app.css'
 ];
 
+const swFiles = [
+  'qunda/sw.js',
+  'android/capacitor-web/sw.js',
+  'android/capacitor/app/src/main/assets/public/sw.js',
+  'dist/qunda/sw.js',
+  'dist/sw.js'
+];
+
 const hashes = {};
 
 const syncGroup = (files) => {
@@ -113,6 +121,7 @@ syncGroup(inboxViewFiles);
 syncGroup(groupViewFiles);
 syncGroup(mediaActionSheetFiles);
 syncGroup(cssFiles);
+syncGroup(swFiles);
 
 const apkPath = path.resolve('qunda/download/QUNDA.apk');
 const alignedApkPath = path.resolve('qunda/download/QUNDA_aligned.apk');
@@ -130,6 +139,7 @@ const assetInboxView = path.resolve('android/capacitor/app/src/main/assets/publi
 const assetGroupView = path.resolve('android/capacitor/app/src/main/assets/public/app/ui/group-view.js');
 const assetMediaActionSheet = path.resolve('android/capacitor/app/src/main/assets/public/app/ui/media-action-sheet.js');
 const assetCss = path.resolve('android/capacitor/app/src/main/assets/public/app/app.css');
+const assetSw = path.resolve('android/capacitor/app/src/main/assets/public/sw.js');
 
 const ps = `
 Add-Type -A "System.IO.Compression.FileSystem"
@@ -153,6 +163,7 @@ Add-ZipEntry $zip "${assetInboxView.replace(/\\/g, '\\\\')}" "assets/public/app/
 Add-ZipEntry $zip "${assetGroupView.replace(/\\/g, '\\\\')}" "assets/public/app/ui/group-view.js"
 Add-ZipEntry $zip "${assetMediaActionSheet.replace(/\\/g, '\\\\')}" "assets/public/app/ui/media-action-sheet.js"
 Add-ZipEntry $zip "${assetCss.replace(/\\/g, '\\\\')}" "assets/public/app/app.css"
+Add-ZipEntry $zip "${assetSw.replace(/\\/g, '\\\\')}" "assets/public/sw.js"
 
 $zip.Dispose()
 `;
