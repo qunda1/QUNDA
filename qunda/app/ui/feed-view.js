@@ -247,17 +247,27 @@ export class FeedView {
     this.interacted = false;
     this.source = feed(scope);
     this.lastValue = null;
-    this.pager.setItems([], { keepKey: false });
-    this.#setStatus('loading');
     const source = this.source;
     this.unsubscribe = source.source.subscribe(value => this.#apply(value, source));
+
+    if (hasFeedPosts(source.source.value)) {
+      this.#apply(source.source.value, source);
+      this.#setStatus(null);
+    } else {
+      this.#setStatus('loading');
+    }
+
     source.load()
       .then(() => this.#emptyCheck(source))
       .catch(error => {
         if (source !== this.source) return;
         if (error !== source.source.error) console.error('[feed] scope could not be loaded', error);
         this.#updateOfflineNotice();
-        this.#setStatus('feedLoadFailed', error);
+        if (hasFeedPosts(source.source.value) || this.pager.items.length) {
+          this.#setStatus(null);
+        } else {
+          this.#setStatus('feedLoadFailed', error);
+        }
       });
   }
 
@@ -486,6 +496,12 @@ export class FeedView {
   #setStatus(kind, error = null) {
     clearTimeout(this.initialLoadTimer);
     this.initialLoadTimer = null;
+    if (kind && (hasFeedPosts(this.source?.source?.value) || this.pager.items.some(post => post && !post.kind && post.id && !deletedPosts.has(post.id)))) {
+      this.statusKind = null;
+      this.status.hidden = true;
+      this.#updateOfflineNotice();
+      return;
+    }
     this.statusKind = kind;
     this.status.dataset.state = kind || 'ready';
     this.status.hidden = this.statusSuppressed || !kind;
