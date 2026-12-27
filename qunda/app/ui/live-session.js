@@ -65,14 +65,20 @@ export const isKeyRejection = error => /invalid api key|api key|signal connectio
 // Asks the Supabase livekit-token Edge Function (it signs with the LiveKit secrets stored in Supabase).
 async function directToken(body) {
   const token = await accessToken();
-  const response = await fetch(config.livekit.tokenEndpoint, {
+  const endpointUrl = config.livekit.tokenEndpoint;
+  const response = await fetch(endpointUrl, {
     method: 'POST', body: JSON.stringify({ ...body, direct: true }), signal: AbortSignal.timeout(12000),
     headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
   });
-  if (!isJson(response)) throw Object.assign(new Error('LIVE unavailable'), { status: response.status });
-  const payload = await response.json();
-  if (!response.ok) throw Object.assign(new Error(payload?.error || 'LIVE unavailable'), { status: response.status });
-  return payload;
+  if (!isJson(response) || !response.ok) {
+    if ([401, 403].includes(response.status)) {
+      console.warn(`[live] Endpoint URL: ${endpointUrl} | Status: ${response.status}`);
+      toast(`Invalid API key — Double check your API key. (${response.status}) [live-session.js:74]`);
+    }
+    const payload = await response.json().catch(() => null);
+    throw Object.assign(new Error(payload?.error || 'LIVE unavailable'), { status: response.status });
+  }
+  return await response.json();
 }
 
 // Viewers always enter as subscribers (no camera / mic rights). Only `stage` — an approved guest reconnecting — asks
