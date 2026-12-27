@@ -1651,9 +1651,9 @@ html[data-low-end] .create-orb, html[data-low-end] .gift-card, html[data-low-end
 .group-search-person span { flex: 1; }
 .group-message-sender { font-weight: 700; }
 .chat-row { text-align: start; }
-.chat-sheet { height: 92dvh; max-height: 92dvh; }
-.chat-sheet .sheet-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0; overflow: hidden; }
-.chat-head { display: flex; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.chat-sheet { height: 92dvh; max-height: 92dvh; display: flex; flex-direction: column; }
+.chat-sheet .sheet-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0; overflow: hidden; position: relative; box-sizing: border-box; }
+.chat-head { display: flex; align-items: center; gap: 8px; padding: calc(env(safe-area-inset-top) + 8px) 12px 8px; border-bottom: 1px solid var(--line); flex: none; background: var(--panel); }
 .chat-head .icon-btn { font-size: 20px; flex: none; }
 .chat-head .icon-btn:hover { background: rgba(255,255,255,.08); }
 [dir="rtl"] .chat-head .icon-btn:first-child svg { transform: scaleX(-1); }

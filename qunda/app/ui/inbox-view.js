@@ -346,6 +346,17 @@ class ChatSheet {
     this.messages = new Map();
     onMessage(event => this.#live(event));
     presence.subscribe(() => this.#paintState());
+    const updateKeyboardInset = () => {
+      const viewport = window.visualViewport;
+      if (!viewport) return;
+      const keyboardHeight = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+      this.sheet.body.style.paddingBottom = keyboardHeight > 0 ? `${keyboardHeight}px` : '';
+      if (keyboardHeight > 0) {
+        requestAnimationFrame(() => { this.list.scrollTop = this.list.scrollHeight; });
+      }
+    };
+    window.visualViewport?.addEventListener('resize', updateKeyboardInset);
+    window.visualViewport?.addEventListener('scroll', updateKeyboardInset);
   }
 
   open(person) {
