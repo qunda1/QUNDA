@@ -36,10 +36,7 @@ export class WaitIndicator {
     this.cancel = h('button', { class: 'mw-wait-cancel', type: 'button', hidden: true, 'data-i18n': 'cancel' }, t('cancel'));
     this.overlay = h('div', { class: 'mw-wait-overlay', hidden: true },
       h('div', { class: 'mw-wait-card' },
-        h('div', { class: 'mw-wait-brand' },
-          h('div', { class: 'mw-wait-brand-center', 'aria-hidden': 'true' }),
-          h('div', { class: 'mw-wait-brand-ring', 'aria-hidden': 'true' })
-        ),
+        h('div', { class: 'mw-wait-brand' }, brandMark('wait')),
         h('strong', { class: 'mw-wait-title', 'data-i18n': 'pleaseWait' }, t('pleaseWait')),
         this.status,
         h('span', { class: 'mw-wait-progress', 'aria-hidden': 'true' }),
@@ -133,7 +130,24 @@ export class WaitIndicator {
 /** Universal QUNDA watermark: a semi-transparent brand mark laid over posts, videos, audio and LIVE views.
  *  It is a display overlay only; uploaded originals are never modified. */
 export const BRAND_MARK_SRC = new URL('../../assets/qunda_watermark.png', import.meta.url).href;
-export const brandMark = (variant = 'post') => h('img', { class: `mw-mark mw-mark--${variant}`, src: BRAND_MARK_SRC, alt: '', 'aria-hidden': 'true', draggable: 'false', decoding: 'async', loading: 'eager' });
+export const brandMark = (variant = 'post') => {
+  const img = h('img', {
+    class: `mw-mark mw-mark--${variant}`,
+    src: BRAND_MARK_SRC,
+    alt: '',
+    'aria-hidden': 'true',
+    draggable: 'false',
+    decoding: 'async',
+    loading: 'eager',
+    onerror: (e) => {
+      e.target.replaceWith(h('svg', { viewBox: '0 0 100 100', class: `mw-mark mw-mark--${variant}`, 'aria-hidden': 'true', focusable: 'false', 'shape-rendering': 'geometricPrecision' },
+        h('circle', { cx: '50', cy: '50', r: '48', fill: 'currentColor', opacity: '0.12' }),
+        h('text', { x: '50', y: '54', 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: 'currentColor', 'font-size': '24', 'font-weight': 'bold', 'font-family': 'sans-serif' }, 'QUNDA')
+      ));
+    }
+  });
+  return img;
+};
 
 const svg = path => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${path}</svg>`;
 export const icon = {

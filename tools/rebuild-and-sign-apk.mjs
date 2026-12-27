@@ -44,7 +44,7 @@ spawnSync(apksigner, [
   '--v2-signing-enabled', 'true',
   '--v3-signing-enabled', 'true',
   alignedApkPath
-], { encoding: 'utf8', shell: true });
+], { encoding: 'utf8', shell: true, env: { ...process.env, JAVA_HOME: 'C:\\Program Files\\Android\\Android Studio\\jbr' } });
 
 if (existsSync(alignedApkPath)) {
   copyFileSync(alignedApkPath, apkPath);
@@ -56,7 +56,7 @@ if (existsSync(path.dirname(distApk))) {
 }
 
 // 5. Verify
-const verifyRes = spawnSync(apksigner, ['verify', '--verbose', apkPath], { encoding: 'utf8', shell: true });
+const verifyRes = spawnSync(apksigner, ['verify', '--verbose', apkPath], { encoding: 'utf8', shell: true, env: { ...process.env, JAVA_HOME: 'C:\\Program Files\\Android\\Android Studio\\jbr' } });
 
 const stat = statSync(apkPath);
 const sha256 = createHash('sha256').update(readFileSync(apkPath)).digest('hex');
