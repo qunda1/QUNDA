@@ -3,6 +3,7 @@ import { config } from '../config.js';
 import { api, rest, auth, isMissingColumn, supabase } from '../core/net.js';
 import { resource } from '../core/sync.js';
 import { profiles } from './profiles.js';
+import { clearEndedRoom } from '../ui/live-session.js';
 
 export const isLiveSession = row => typeof row?.is_live === 'boolean'
   ? row.is_live
@@ -99,14 +100,15 @@ export async function watchLives() {
 }
 
 export async function createSession({ room, title, scope = 'public' }) {
-  // One LIVE per host: sessions left open by an earlier broadcast (app closed, connection lost) end first,
-  // so viewers never land in an old room.
+  if (room) clearEndedRoom(room);
+  const freshRoom = room || `mw-video-live-${crypto.randomUUID()}`;
+  clearEndedRoom(freshRoom);
   await writeLiveSession(`mw_video_live_sessions?host_id=eq.${auth.userId}&is_live=eq.true`, {
     method: 'PATCH', body: { is_live: false, status: 'ended', ended_at: new Date().toISOString() },
   }).catch(() => {});
   const rows = await writeLiveSession('mw_video_live_sessions', {
     method: 'POST', prefer: 'return=representation',
-    body: { room_name: room, host_id: auth.userId, host_name: auth.name, title, scope: scope === 'followers' ? 'followers' : 'public', is_live: true, status: 'live', started_at: new Date().toISOString(), ended_at: null },
+    body: { room_name: freshRoom, host_id: auth.userId, host_name: auth.name, title, scope: scope === 'followers' ? 'followers' : 'public', is_live: true, status: 'live', started_at: new Date().toISOString(), ended_at: null },
   });
   return rows?.[0];
 }

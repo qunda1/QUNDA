@@ -1689,7 +1689,12 @@ export class LiveView {
     try {
       wait.start('broadcast', t('connectingLive'), { onCancel: () => { void finish(); } });
       if (!existingLive) {
-        await createSession({ room, title: live.title, scope: live.initialSettings.scope });
+        const created = await createSession({ room, title: live.title, scope: live.initialSettings.scope });
+        if (created?.room_name) {
+          room = created.room_name;
+          live.room = created.room_name;
+          session.live.room = created.room_name;
+        }
         this.resumeHint = { room, title: live.title, mode };
         try { sessionStorage.setItem('mw_active_live_broadcast', JSON.stringify(this.resumeHint)); } catch {}
       }

@@ -45,6 +45,7 @@ const HOST_GRACE_MS = 25_000;
 const tokenCache = new Map(); // room → { payload, at }
 const tokenRequests = new Map();
 const endedRooms = new Set();
+export const clearEndedRoom = room => { if (room) endedRooms.delete(room); };
 const roomMembers = status => Array.isArray(status?.members)
   ? status.members.filter(member => member && typeof member === 'object' && member.userId)
   : [];
@@ -144,6 +145,7 @@ export class LiveSession extends Emitter {
   constructor(live, { host = false, mode = live.mode || 'video', audioOnly = false } = {}) {
     super();
     this.live = live;
+    if (live?.room) clearEndedRoom(live.room);
     this.backgroundAudioKey = `live:${live.room}:${crypto.randomUUID()}`;
     this.host = host;
     this.mode = mode;
