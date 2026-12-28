@@ -16,12 +16,11 @@ const FX_RATES = {
   USD: 'US Dollar (USD)',
   KES: 'Kenyan Shilling (KES)',
   EUR: 'Euro (EUR)',
-  GBP: 'British Pound (GBP)',
 };
 
 const COUNTRY_CURRENCY_MAP = {
   TZ: 'TZS', KE: 'KES', UG: 'UGX', RW: 'RWF', ZA: 'ZAR',
-  US: 'USD', GB: 'GBP', CA: 'CAD', AU: 'AUD',
+  US: 'USD', CA: 'CAD', AU: 'AUD',
   DE: 'EUR', FR: 'EUR', IT: 'EUR', ES: 'EUR', NL: 'EUR',
 };
 
@@ -35,7 +34,6 @@ async function autoDetectCurrency() {
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
   if (lang.endsWith('-KE') || /nairobi/i.test(tz)) return 'KES';
   if (lang.endsWith('-US') || /america|new_york/i.test(tz)) return 'USD';
-  if (lang.endsWith('-GB') || /london/i.test(tz)) return 'GBP';
   if (lang.endsWith('-DE') || lang.endsWith('-FR') || /europe/i.test(tz)) return 'EUR';
   if (lang.endsWith('-TZ') || /dar_es_salaam|east/i.test(tz)) return 'TZS';
 
@@ -52,7 +50,7 @@ async function autoDetectCurrency() {
     }
   } catch {}
 
-  return 'TZS';
+  return 'TZS'; // TZ -> TZS default fallback
 }
 
 let sheet = null;

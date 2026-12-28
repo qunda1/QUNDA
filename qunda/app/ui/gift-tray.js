@@ -9,7 +9,6 @@ const FX_RATES = {
   USD: { name: 'US Dollar', symbol: '$', rate: 0.00038, decimals: 2 },
   KES: { name: 'Kenyan Shilling', symbol: 'KES', rate: 0.050, decimals: 0 },
   EUR: { name: 'Euro', symbol: '€', rate: 0.00035, decimals: 2 },
-  GBP: { name: 'British Pound', symbol: '£', rate: 0.00030, decimals: 2 },
 };
 
 function getUserCurrency() {
@@ -21,17 +20,21 @@ function getUserCurrency() {
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
   if (lang.endsWith('-KE') || /nairobi/i.test(tz)) return 'KES';
   if (lang.endsWith('-US') || /america|new_york/i.test(tz)) return 'USD';
-  if (lang.endsWith('-GB') || /london/i.test(tz)) return 'GBP';
   if (lang.endsWith('-DE') || lang.endsWith('-FR') || /europe/i.test(tz)) return 'EUR';
-  return 'TZS';
+  return 'TZS'; // TZ -> TZS default
 }
 
-function formatGiftMoney(coins, giftKey) {
-  // Flower (maua) base rate = 100 TZS. Scale other gifts cleanly.
-  const baseTzs = giftKey === 'maua' ? 100 : Math.max(100, coins * 10);
+function getGiftTzsPrice(item, index = 0) {
+  if (item?.key === 'maua' || index === 0) return 100; // Flower = 100 TZS
+  const rank = Math.max(1, index);
+  return Math.max(100, Math.round(100 * Math.pow(1.35, rank)));
+}
+
+function formatGiftMoney(coins, giftKey, index = 0) {
+  const tzs = getGiftTzsPrice({ key: giftKey, coins }, index);
   const currCode = getUserCurrency();
   const curr = FX_RATES[currCode] || FX_RATES.TZS;
-  const converted = Math.max(0.01, baseTzs * curr.rate);
+  const converted = Math.max(0.01, tzs * curr.rate);
   if (curr.decimals === 0) {
     return `${Math.max(1, Math.round(converted)).toLocaleString()} ${currCode}`;
   }
@@ -95,8 +98,8 @@ export class GiftTray {
 
   #render(items) {
     this.currencySelect.value = getUserCurrency();
-    this.grid.replaceChildren(...(items || []).map(item => {
-      const moneyStr = formatGiftMoney(item.coins, item.key);
+    this.grid.replaceChildren(...(items || []).map((item, index) => {
+      const moneyStr = formatGiftMoney(item.coins, item.key, index);
       return h('button', {
         class: `gift-item${item.key === this.selectedGift ? ' selected' : ''}`,
         type: 'button',

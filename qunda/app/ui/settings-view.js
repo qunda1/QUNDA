@@ -404,57 +404,67 @@ export class NovaMenu {
       const giftMeta = new Map((catalogList || catalog.value || []).map(item => [item.key, item]));
       const received = Array.isArray(info?.received) ? info.received : [];
 
-      // 2. Currency detection & FX rates (1,000 coins = 100 TZS base rate)
+      // 2. Currency detection & FX rates (Flower = 100 TZS base rate, scaling cleanly)
       const FX_RATES = {
         TZS: { name: 'Tanzanian Shilling', symbol: 'TZS', rate: 1.0 },
         USD: { name: 'US Dollar', symbol: '$', rate: 0.00038 },
         KES: { name: 'Kenyan Shilling', symbol: 'KES', rate: 0.050 },
         EUR: { name: 'Euro', symbol: '€', rate: 0.00035 },
-        GBP: { name: 'British Pound', symbol: '£', rate: 0.00030 },
       };
       const detectCurrency = () => {
+        try {
+          const override = localStorage.getItem('mw_user_currency');
+          if (override && FX_RATES[override]) return override;
+        } catch {}
         const lang = (navigator.language || '').toLowerCase();
         const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
         if (/ke\b/.test(lang) || /nairobi/i.test(tz)) return 'KES';
         if (/us\b|um\b|pr\b/.test(lang) || /america|new_york/i.test(tz)) return 'USD';
-        if (/gb\b/.test(lang) || /london/i.test(tz)) return 'GBP';
         if (/de\b|fr\b|es\b|it\b|eu\b/.test(lang) || /europe/i.test(tz)) return 'EUR';
-        return 'TZS';
+        return 'TZS'; // TZ -> TZS default fallback
       };
       const userCurrency = detectCurrency();
       const formatCurrency = (tzsValue) => {
         const curr = FX_RATES[userCurrency] || FX_RATES.TZS;
-        const converted = tzsValue * curr.rate;
-        if (userCurrency === 'TZS' || userCurrency === 'KES') return `${Math.round(converted).toLocaleString()} ${userCurrency}`;
-        return `${curr.symbol}${converted.toFixed(2)} ${userCurrency}`;
+        const converted = Math.max(0.01, tzsValue * curr.rate);
+        if (userCurrency === 'TZS' || userCurrency === 'KES') return `${Math.max(1, Math.round(converted)).toLocaleString()} ${userCurrency}`;
+        return `${curr.symbol}${converted.toFixed(2)}`;
+      };
+
+      const getGiftTzsPrice = (itemOrKey, index = 0) => {
+        const key = typeof itemOrKey === 'string' ? itemOrKey : itemOrKey?.key;
+        if (key === 'maua' || index === 0) return 100; // Flower = 100 TZS
+        const rank = Math.max(1, index);
+        return Math.max(100, Math.round(100 * Math.pow(1.35, rank)));
       };
 
       const totalCoins = Number(info?.coins) || 0;
       const totalGiftsCount = received.reduce((sum, item) => sum + (Number(item.count || item.quantity || 1) || 1), 0);
 
       let calcQty = 1;
+      let selectedGiftIndex = 0;
       let selectedGiftKey = catalogList?.[0]?.key || received?.[0]?.gift || 'maua';
       const getGiftCost = key => giftMeta.get(key)?.coins || 10;
-      const getBaseTzs = coins => coins * 0.1; // 1,000 coins = 100 TZS
 
       const unitCoins = getGiftCost(selectedGiftKey);
-      const unitTzs = getBaseTzs(unitCoins);
+      const unitTzs = getGiftTzsPrice(selectedGiftKey, selectedGiftIndex);
 
       const calcResultDisplay = h('b', { class: 'nova-big' }, count(calcQty * unitCoins));
       const calcTzsDisplay = h('span', { class: 'muted' }, `Base TZS: ${formatCurrency(calcQty * unitTzs)}`);
 
       const selectGift = h('select', { class: 'field', onchange: event => {
+        selectedGiftIndex = event.target.selectedIndex;
         selectedGiftKey = event.target.value;
         const uCoins = getGiftCost(selectedGiftKey);
-        const uTzs = getBaseTzs(uCoins);
+        const uTzs = getGiftTzsPrice(selectedGiftKey, selectedGiftIndex);
         calcResultDisplay.textContent = count(calcQty * uCoins);
         calcTzsDisplay.textContent = `Base TZS: ${formatCurrency(calcQty * uTzs)}`;
-      } }, ...(catalogList || []).map(g => h('option', { value: g.key, selected: g.key === selectedGiftKey }, `${g.icon || '🎁'} ${g.name} (${g.coins} coins / ${getBaseTzs(g.coins)} TZS)`)));
+      } }, ...(catalogList || []).map((g, idx) => h('option', { value: g.key, selected: g.key === selectedGiftKey }, `${g.icon || '🎁'} ${g.name} (${g.coins} coins / ${getGiftTzsPrice(g.key, idx)} TZS)`)));
 
       const qtyInput = h('input', { class: 'field', type: 'number', min: '1', max: '10000', value: String(calcQty), 'aria-label': 'Quantity', oninput: event => {
         calcQty = Math.max(1, parseInt(event.target.value) || 1);
         const uCoins = getGiftCost(selectedGiftKey);
-        const uTzs = getBaseTzs(uCoins);
+        const uTzs = getGiftTzsPrice(selectedGiftKey, selectedGiftIndex);
         calcResultDisplay.textContent = count(calcQty * uCoins);
         calcTzsDisplay.textContent = `Base TZS: ${formatCurrency(calcQty * uTzs)}`;
       } });
