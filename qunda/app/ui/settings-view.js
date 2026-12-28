@@ -404,49 +404,79 @@ export class NovaMenu {
       const giftMeta = new Map((catalogList || catalog.value || []).map(item => [item.key, item]));
       const received = Array.isArray(info?.received) ? info.received : [];
 
-      // 2. Balances & Live Gift-to-Money Calculator
+      // 2. Currency detection & FX rates (1,000 coins = 100 TZS base rate)
+      const FX_RATES = {
+        TZS: { name: 'Tanzanian Shilling', symbol: 'TZS', rate: 1.0 },
+        USD: { name: 'US Dollar', symbol: '$', rate: 0.00038 },
+        KES: { name: 'Kenyan Shilling', symbol: 'KES', rate: 0.050 },
+        EUR: { name: 'Euro', symbol: '€', rate: 0.00035 },
+        GBP: { name: 'British Pound', symbol: '£', rate: 0.00030 },
+      };
+      const detectCurrency = () => {
+        const lang = (navigator.language || '').toLowerCase();
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+        if (/ke\b/.test(lang) || /nairobi/i.test(tz)) return 'KES';
+        if (/us\b|um\b|pr\b/.test(lang) || /america|new_york/i.test(tz)) return 'USD';
+        if (/gb\b/.test(lang) || /london/i.test(tz)) return 'GBP';
+        if (/de\b|fr\b|es\b|it\b|eu\b/.test(lang) || /europe/i.test(tz)) return 'EUR';
+        return 'TZS';
+      };
+      const userCurrency = detectCurrency();
+      const formatCurrency = (tzsValue) => {
+        const curr = FX_RATES[userCurrency] || FX_RATES.TZS;
+        const converted = tzsValue * curr.rate;
+        if (userCurrency === 'TZS' || userCurrency === 'KES') return `${Math.round(converted).toLocaleString()} ${userCurrency}`;
+        return `${curr.symbol}${converted.toFixed(2)} ${userCurrency}`;
+      };
+
       const totalCoins = Number(info?.coins) || 0;
       const totalGiftsCount = received.reduce((sum, item) => sum + (Number(item.count || item.quantity || 1) || 1), 0);
 
       let calcQty = 1;
       let selectedGiftKey = catalogList?.[0]?.key || received?.[0]?.gift || 'maua';
-      const getUnitValue = key => giftMeta.get(key)?.coins || 10;
+      const getGiftCost = key => giftMeta.get(key)?.coins || 10;
+      const getBaseTzs = coins => coins * 0.1; // 1,000 coins = 100 TZS
 
-      const calcResultDisplay = h('b', { class: 'nova-big' }, count(calcQty * getUnitValue(selectedGiftKey)));
-      const payoutDisplay = h('span', { class: 'muted' }, `Estimated Payout: $${((calcQty * getUnitValue(selectedGiftKey)) * 0.01).toFixed(2)} USD`);
+      const unitCoins = getGiftCost(selectedGiftKey);
+      const unitTzs = getBaseTzs(unitCoins);
+
+      const calcResultDisplay = h('b', { class: 'nova-big' }, count(calcQty * unitCoins));
+      const calcTzsDisplay = h('span', { class: 'muted' }, `Base TZS: ${formatCurrency(calcQty * unitTzs)}`);
 
       const selectGift = h('select', { class: 'field', onchange: event => {
         selectedGiftKey = event.target.value;
-        const unit = getUnitValue(selectedGiftKey);
-        calcResultDisplay.textContent = count(calcQty * unit);
-        payoutDisplay.textContent = `Estimated Payout: $${((calcQty * unit) * 0.01).toFixed(2)} USD`;
-      } }, ...(catalogList || []).map(g => h('option', { value: g.key, selected: g.key === selectedGiftKey }, `${g.icon || '🎁'} ${g.name} (${g.coins} coins)`)));
+        const uCoins = getGiftCost(selectedGiftKey);
+        const uTzs = getBaseTzs(uCoins);
+        calcResultDisplay.textContent = count(calcQty * uCoins);
+        calcTzsDisplay.textContent = `Base TZS: ${formatCurrency(calcQty * uTzs)}`;
+      } }, ...(catalogList || []).map(g => h('option', { value: g.key, selected: g.key === selectedGiftKey }, `${g.icon || '🎁'} ${g.name} (${g.coins} coins / ${getBaseTzs(g.coins)} TZS)`)));
 
       const qtyInput = h('input', { class: 'field', type: 'number', min: '1', max: '10000', value: String(calcQty), 'aria-label': 'Quantity', oninput: event => {
         calcQty = Math.max(1, parseInt(event.target.value) || 1);
-        const unit = getUnitValue(selectedGiftKey);
-        calcResultDisplay.textContent = count(calcQty * unit);
-        payoutDisplay.textContent = `Estimated Payout: $${((calcQty * unit) * 0.01).toFixed(2)} USD`;
+        const uCoins = getGiftCost(selectedGiftKey);
+        const uTzs = getBaseTzs(uCoins);
+        calcResultDisplay.textContent = count(calcQty * uCoins);
+        calcTzsDisplay.textContent = `Base TZS: ${formatCurrency(calcQty * uTzs)}`;
       } });
 
       const calculatorSection = h('div', { class: 'wallet-calculator-card', style: 'background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 16px; margin: 12px 0;' },
-        h('h4', { style: 'margin-bottom: 8px;' }, '📊 Live Gift-to-Money Calculator'),
+        h('h4', { style: 'margin-bottom: 8px;' }, `📊 Gift-to-Money Calculator (${userCurrency})`),
         h('div', { class: 'stack', style: 'gap: 8px;' },
           h('label', {}, 'Select Gift Type:', selectGift),
           h('label', {}, 'Quantity:', qtyInput),
           h('div', { style: 'display: flex; justify-content: space-between; align-items: center; margin-top: 8px;' },
-            h('span', {}, 'Total Value: ', calcResultDisplay, ' coins'),
-            payoutDisplay)
+            h('span', {}, 'Total Coins: ', calcResultDisplay),
+            calcTzsDisplay)
         )
       );
 
-      // 3. Gifts Inventory & History Breakdown
+      // 3. Gifts Inventory & History Breakdown with TZS & Local Currency
       const inventoryMap = new Map();
       for (const item of received) {
         const key = item.gift || 'gift';
-        const existing = inventoryMap.get(key) || { count: 0, totalEarned: 0, lastAt: item.at };
+        const existing = inventoryMap.get(key) || { count: 0, totalCoins: 0, lastAt: item.at };
         existing.count += Number(item.count || item.quantity || 1) || 1;
-        existing.totalEarned += Number(item.earned || 0);
+        existing.totalCoins += Number(item.earned || 0);
         if (Date.parse(item.at || 0) > Date.parse(existing.lastAt || 0)) existing.lastAt = item.at;
         inventoryMap.set(key, existing);
       }
@@ -455,9 +485,15 @@ export class NovaMenu {
         const meta = giftMeta.get(giftKey);
         const iconSymbol = meta?.icon || '🎁';
         const name = meta?.name || titleCase(giftKey);
+        const unitC = meta?.coins || 10;
+        const totalC = stats.totalCoins || (stats.count * unitC);
+        const totalT = getBaseTzs(totalC);
         return h('div', { class: 'nova-list-row' },
           h('span', { class: 'gift-icon', style: 'font-size: 24px;' }, iconSymbol),
-          h('div', { class: 'chat-text' }, h('b', {}, name), h('span', { class: 'muted' }, `Count: ${stats.count} · Earned: ${count(stats.totalEarned)} coins`)),
+          h('div', { class: 'chat-text' },
+            h('b', {}, name),
+            h('span', { class: 'muted' }, `Count: ${stats.count} · Cost: ${unitC} coins (${getBaseTzs(unitC)} TZS)`),
+            h('small', { class: 'muted', style: 'display: block;' }, `Total: ${count(totalC)} coins · ${formatCurrency(totalT)}`)),
           h('em', { class: 'nova-coins' }, `Last: ${ago(stats.lastAt)}`)
         );
       });
@@ -466,15 +502,18 @@ export class NovaMenu {
         const meta = giftMeta.get(item.gift);
         const iconSymbol = meta?.icon || '🎁';
         const name = meta?.name || titleCase(item.gift || 'gift');
+        const qty = Number(item.count || item.quantity || 1) || 1;
+        const cEarned = Number(item.earned) || ((meta?.coins || 10) * qty);
+        const tEarned = getBaseTzs(cEarned);
         const sourceLabel = item.source === 'live' || item.room ? 'LIVE stream' : 'Direct / Other';
         const exactTime = item.at ? new Date(item.at).toLocaleString() : 'Recently';
         return h('div', { class: 'nova-list-row' },
           h('span', { class: 'gift-icon' }, iconSymbol),
           h('div', { class: 'chat-text' },
-            h('b', {}, `${name} (×${item.count || item.quantity || 1})`),
-            h('span', { class: 'muted' }, `From: ${item.from || 'QUNDA'} · Source: ${sourceLabel}`),
+            h('b', {}, `${name} (×${qty})`),
+            h('span', { class: 'muted' }, `From: ${item.from || 'QUNDA'} · Source: ${sourceLabel} · ${count(cEarned)} coins (${formatCurrency(tEarned)})`),
             h('small', { class: 'muted', style: 'display: block; font-size: 11px;' }, exactTime)),
-          h('em', { class: 'nova-coins' }, `+${count(Number(item.earned) || 0)}`)
+          h('em', { class: 'nova-coins' }, `+${count(cEarned)}`)
         );
       });
 
