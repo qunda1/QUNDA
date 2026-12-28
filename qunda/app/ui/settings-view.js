@@ -523,11 +523,17 @@ export class NovaMenu {
       const giftsCountBadge = h('b', { class: 'nova-big' }, count(totalGiftsCount));
       const playTopups = h('div', { class: 'play-topups', hidden: true });
 
+      const complianceCard = totalCoins >= 50 ? h('div', { class: 'wallet-compliance-card', style: 'background: rgba(212,175,55,0.08); border: 1px solid rgba(212,175,55,0.3); border-radius: 12px; padding: 14px; margin: 12px 0;' },
+        h('b', { style: 'color: #d4af37;' }, '⚖️ Payout Terms & Compliance Gate (50+ Coins)'),
+        h('p', { class: 'muted', style: 'font-size: 12px; margin-top: 4px;' }, 'Your wallet balance has reached 50+ coins. Send and withdrawal actions are subject to QUNDA Terms & Conditions and compliance verification.')
+      ) : null;
+
       box.replaceChildren(
         h('div', { class: 'nova-stats' },
           h('div', {}, h('small', { class: 'muted' }, t('balance')), h('span', {}, '🪙 ', balance)),
           h('div', {}, h('small', { class: 'muted' }, t('giftsTotal') || 'Gifts Total'), h('span', {}, '🎁 ', giftsCountBadge))),
         calculatorSection,
+        ...(complianceCard ? [complianceCard] : []),
         h('p', { class: 'nova-section' }, t('giftsInventory') || 'Gifts Inventory'),
         inventoryRows.length ? h('div', { class: 'nova-list' }, ...inventoryRows) : h('p', { class: 'muted center' }, t('empty')),
         h('p', { class: 'nova-section' }, t('giftsHistory') || 'Gifts History & Breakdown'),
@@ -535,6 +541,10 @@ export class NovaMenu {
         h('p', { class: 'nova-section' }, t('topUp')),
         h('form', { class: 'nova-inline', onsubmit: async event => {
           event.preventDefault();
+          if (totalCoins >= 50) {
+            const agreed = confirm('Compliance Verification: Send/Withdrawal of 50+ coins requires agreement to QUNDA Payout Terms & Conditions. Proceed?');
+            if (!agreed) return;
+          }
           if (!code.value.trim()) return;
           note.textContent = t('loading');
           try {
