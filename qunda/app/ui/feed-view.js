@@ -722,9 +722,19 @@ export class FeedView {
     });
     video.addEventListener('error', () => {
       const code = video.error?.code;
-      const message = navigator.onLine === false
-        ? t('offline')
+      const isOffline = navigator.onLine === false || !isOnline();
+      const message = isOffline
+        ? (t('videoUnavailableOffline') || 'Video unavailable offline')
         : code === 3 || code === 4 ? t('mediaPlaybackFailed') : t('mediaNetworkFailed');
+
+      const post = slide._post;
+      if (post && mediaKind(post) === 'video') {
+        const still = poster(postMediaUrl(post), device.mediaWidth);
+        if (still) {
+          setImage(slide._refs.img, still, Math.min(720, device.mediaWidth), { quality: 66, onFail: () => {} });
+          slide._refs.img.hidden = false;
+        }
+      }
       setVideoState(true, message);
     });
     videoState.querySelector('[data-act="video-retry"]').addEventListener('click', event => {
@@ -737,15 +747,6 @@ export class FeedView {
       video.load();
       video.src = url;
       video.load();
-    });
-    video.addEventListener('error', () => {
-      const post = slide._post;
-      if (!post || mediaKind(post) !== 'video' || video.getAttribute('src') !== postMediaUrl(post)) return;
-      video.hidden = true;
-      video.pause();
-      video.removeAttribute('src');
-      video.load();
-      slide._refs.missing.hidden = false;
     });
     playback.observe(video);
     return slide;
