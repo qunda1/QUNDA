@@ -38,12 +38,21 @@ async function uploadRequest(file, { key, scope, contentType, timeout, onProgres
         resolve({ key: payload.key, path: payload.path || key, url: payload.url || '' });
         return;
       }
-      reject(Object.assign(new Error(payload?.error || `Media upload failed (HTTP ${request.status}).`), {
-        statusCode: request.status,
-        code: payload?.code || '',
+      const statusCode = request.status || 500;
+      const errorCode = payload?.code || payload?.error || 'UPLOAD_FAILED';
+      console.warn(`[media-storage] R2 upload failed (HTTP ${statusCode}, code: ${errorCode})`);
+      reject(Object.assign(new Error(payload?.error || `Media upload failed (HTTP ${statusCode}).`), {
+        statusCode,
+        code: errorCode,
       }));
     }, { once: true });
-    request.addEventListener('error', () => reject(new Error('Network request failed during media upload.')), { once: true });
+    request.addEventListener('error', () => {
+      console.warn(`[media-storage] R2 upload network error (HTTP ${request.status || 0})`);
+      reject(Object.assign(new Error(`Network request failed during media upload (HTTP ${request.status || 0}).`), {
+        statusCode: request.status || 0,
+        code: 'NETWORK_ERROR',
+      }));
+    }, { once: true });
     request.addEventListener('timeout', () => reject(new Error('Media upload timed out.')), { once: true });
     request.addEventListener('abort', () => reject(Object.assign(new Error('Media upload was cancelled.'), { name: 'AbortError' })), { once: true });
     request.send(uploadData);

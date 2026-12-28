@@ -865,6 +865,12 @@ button.live-viewers { color: inherit; font: inherit; font-size: 12.5px; cursor: 
 .toast { position: fixed; z-index: 90; left: 50%; bottom: calc(var(--nav-h) + 20px); transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
   padding: 10px 16px; border-radius: 10px; background: rgba(13,15,46,.95); border: 1px solid var(--line); box-shadow: var(--glow); font-size: 14px; max-width: 90vw; transition: opacity .2s, transform .2s var(--ease); }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+.sheet-layer:not([hidden]) ~ .toast,
+.sheet-layer.open ~ .toast {
+  bottom: auto;
+  top: calc(env(safe-area-inset-top) + 64px);
+  z-index: 500;
+}
 .noscript { padding: 40px; text-align: center; }
 
 /* ---- Device tiers -------------------------------------------------------------------------------------------- */
