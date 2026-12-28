@@ -9,7 +9,11 @@ const clamp = (value, min, max, fallback) => {
   return Number.isFinite(number) ? Math.min(max, Math.max(min, number)) : fallback;
 };
 const validTime = value => typeof value === 'string' && value.length <= 40 && !Number.isNaN(Date.parse(value));
-const quiet = promise => promise.catch(() => null);
+const quiet = (promise, ms = 2500, fallback = null) =>
+  Promise.race([
+    promise.catch(() => fallback),
+    new Promise(resolve => setTimeout(() => resolve(fallback), ms)),
+  ]);
 const POST_FIELDS = 'id,author_id,author_name,caption,media_url,media_type,media_items,media_preview_items,audio_url,slideshow_style,scheduled_at,created_at';
 const LEGACY_POST_FIELDS = 'id,author_id,author_name,caption,media_url,media_type,scheduled_at,created_at';
 const portfolioMediaUrl = (request, value) => {

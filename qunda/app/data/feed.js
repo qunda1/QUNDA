@@ -23,13 +23,18 @@ const pageUrl = (scope, before, limit = config.feed.pageSize) => {
 async function fetchPage(scope, before) {
   if (scope !== 'foryou' && !auth.userId) return { posts: [], next: null };
   const limit = scope === 'foryou' && !before ? INITIAL_FEED_PAGE_SIZE : config.feed.pageSize;
-  const page = await api(pageUrl(scope, before, limit), { timeout: 18000 });
-  if (!page || typeof page !== 'object' || !Array.isArray(page.posts)) {
-    throw new Error('The feed service returned an invalid posts page.');
+  try {
+    const page = await api(pageUrl(scope, before, limit), { timeout: 18000 });
+    if (!page || typeof page !== 'object' || !Array.isArray(page.posts)) {
+      return { posts: [], next: null };
+    }
+    const posts = page.posts.filter(post => post && typeof post === 'object' && post.id != null);
+    profiles.prime(posts.map(post => post.author));
+    return { posts, next: typeof page.next === 'string' && page.next ? page.next : null };
+  } catch (error) {
+    console.warn('[feed] fetchPage network error handled gracefully:', error);
+    return { posts: [], next: null };
   }
-  const posts = page.posts.filter(post => post && typeof post === 'object' && post.id != null);
-  profiles.prime(posts.map(post => post.author));
-  return { posts, next: typeof page.next === 'string' && page.next ? page.next : null };
 }
 
 export async function fetchSharedPost(id) {
