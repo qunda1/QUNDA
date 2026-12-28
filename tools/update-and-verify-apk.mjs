@@ -96,6 +96,20 @@ const feedFiles = [
   'dist/app/data/feed.js'
 ];
 
+const indexFiles = [
+  'qunda/index.html',
+  'android/capacitor-web/index.html',
+  'android/capacitor/app/src/main/assets/public/index.html',
+  'dist/qunda/index.html'
+];
+
+const mainFiles = [
+  'qunda/app/main.js',
+  'android/capacitor-web/app/main.js',
+  'android/capacitor/app/src/main/assets/public/app/main.js',
+  'dist/qunda/app/main.js'
+];
+
 const cssFiles = [
   'qunda/app/app.css',
   'android/capacitor-web/app/app.css',
@@ -137,6 +151,8 @@ syncGroup(groupViewFiles);
 syncGroup(mediaActionSheetFiles);
 syncGroup(feedViewFiles);
 syncGroup(feedFiles);
+syncGroup(indexFiles);
+syncGroup(mainFiles);
 syncGroup(cssFiles);
 syncGroup(swFiles);
 
@@ -157,6 +173,8 @@ const assetGroupView = path.resolve('android/capacitor/app/src/main/assets/publi
 const assetMediaActionSheet = path.resolve('android/capacitor/app/src/main/assets/public/app/ui/media-action-sheet.js');
 const assetFeedView = path.resolve('android/capacitor/app/src/main/assets/public/app/ui/feed-view.js');
 const assetFeed = path.resolve('android/capacitor/app/src/main/assets/public/app/data/feed.js');
+const assetIndex = path.resolve('android/capacitor/app/src/main/assets/public/index.html');
+const assetMain = path.resolve('android/capacitor/app/src/main/assets/public/app/main.js');
 const assetCss = path.resolve('android/capacitor/app/src/main/assets/public/app/app.css');
 const assetSw = path.resolve('android/capacitor/app/src/main/assets/public/sw.js');
 
@@ -183,6 +201,8 @@ Add-ZipEntry $zip "${assetGroupView.replace(/\\/g, '\\\\')}" "assets/public/app/
 Add-ZipEntry $zip "${assetMediaActionSheet.replace(/\\/g, '\\\\')}" "assets/public/app/ui/media-action-sheet.js"
 Add-ZipEntry $zip "${assetFeedView.replace(/\\/g, '\\\\')}" "assets/public/app/ui/feed-view.js"
 Add-ZipEntry $zip "${assetFeed.replace(/\\/g, '\\\\')}" "assets/public/app/data/feed.js"
+Add-ZipEntry $zip "${assetIndex.replace(/\\/g, '\\\\')}" "assets/public/index.html"
+Add-ZipEntry $zip "${assetMain.replace(/\\/g, '\\\\')}" "assets/public/app/main.js"
 Add-ZipEntry $zip "${assetCss.replace(/\\/g, '\\\\')}" "assets/public/app/app.css"
 Add-ZipEntry $zip "${assetSw.replace(/\\/g, '\\\\')}" "assets/public/sw.js"
 
