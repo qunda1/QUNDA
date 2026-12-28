@@ -1747,9 +1747,8 @@ export class LiveView {
       wait.stop('broadcast');
     } catch (error) {
       wait.stop('broadcast');
-      console.warn('[live] broadcast failed', error);
+      console.error('[live] Go LIVE start failed:', error);
       toast(error?.name === 'NotAllowedError' ? t('cameraNeeded') : error.message || t('liveUnavailable'));
-      finish(undefined, { endLive: !existingLive });
     }
   }
 }

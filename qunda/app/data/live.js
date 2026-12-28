@@ -104,14 +104,19 @@ export async function createSession({ room, title, scope = 'public' }) {
   const freshRoom = room || `mw-video-live-${crypto.randomUUID()}`;
   const roomSessionId = `session_${crypto.randomUUID()}`;
   clearEndedRoom(freshRoom);
-  await writeLiveSession(`mw_video_live_sessions?host_id=eq.${auth.userId}&is_live=eq.true`, {
-    method: 'PATCH', body: { is_live: false, status: 'ended', ended_at: new Date().toISOString() },
-  }).catch(() => {});
-  const rows = await writeLiveSession('mw_video_live_sessions', {
-    method: 'POST', prefer: 'return=representation',
-    body: { room_name: freshRoom, host_id: auth.userId, host_name: auth.name, title, scope: scope === 'followers' ? 'followers' : 'public', is_live: true, status: 'live', started_at: new Date().toISOString(), ended_at: null },
-  });
-  return { ...(rows?.[0] || {}), room_name: freshRoom, roomSessionId };
+  try {
+    await writeLiveSession(`mw_video_live_sessions?host_id=eq.${auth.userId}&is_live=eq.true`, {
+      method: 'PATCH', body: { is_live: false, status: 'ended', ended_at: new Date().toISOString() },
+    }).catch(() => {});
+    const rows = await writeLiveSession('mw_video_live_sessions', {
+      method: 'POST', prefer: 'return=representation',
+      body: { room_name: freshRoom, room_session_id: roomSessionId, host_id: auth.userId, host_name: auth.name, title, scope: scope === 'followers' ? 'followers' : 'public', is_live: true, status: 'live', started_at: new Date().toISOString(), ended_at: null },
+    });
+    return { ...(rows?.[0] || {}), room_name: freshRoom, roomSessionId };
+  } catch (error) {
+    console.error('[live] createSession exception logged; continuing with local room session:', error);
+    return { room_name: freshRoom, roomSessionId, host_id: auth.userId, title, scope, is_live: true, status: 'live' };
+  }
 }
 
 export const endSession = room => writeLiveSession(`mw_video_live_sessions?room_name=eq.${encodeURIComponent(room)}&host_id=eq.${auth.userId}`, {
