@@ -42,9 +42,24 @@ export async function onRequest(context) {
   }
 
   const env = context.env || {};
-  const url = String(env.LIVEKIT_URL || 'wss://qunda-sik52ir4.livekit.cloud').trim();
-  const apiKey = String(env.LIVEKIT_API_KEY || 'APIpKMFVJdbQJNa').trim();
-  const apiSecret = String(env.LIVEKIT_API_SECRET || '').trim();
+  const url = String(env.LIVEKIT_URL || env.LK_URL || 'wss://qunda-sik52ir4.livekit.cloud').trim();
+  const apiKey = String(env.LIVEKIT_API_KEY || env.LK_API_KEY || 'APIpKMFVJdbQJNa').trim();
+  const apiSecret = String(env.LIVEKIT_API_SECRET || env.LK_API_SECRET || '').trim();
+
+  const missingKeys = [];
+  if (!url) missingKeys.push('LIVEKIT_URL');
+  if (!apiKey) missingKeys.push('LIVEKIT_API_KEY');
+  if (!apiSecret) missingKeys.push('LIVEKIT_API_SECRET');
+
+  if (missingKeys.length > 0) {
+    return new Response(JSON.stringify({
+      error: `Missing required configuration: ${missingKeys.join(', ')}. Configure LIVEKIT_URL in [vars] and LIVEKIT_API_KEY / LIVEKIT_API_SECRET as Cloudflare secrets.`,
+      missingKeys,
+    }), {
+      status: 503,
+      headers: corsHeaders,
+    });
+  }
 
   try {
     let body = {};
@@ -61,13 +76,6 @@ export async function onRequest(context) {
     if (!room || !identity) {
       return new Response(JSON.stringify({ error: 'room and identity parameters are required.' }), {
         status: 400,
-        headers: corsHeaders,
-      });
-    }
-
-    if (!apiSecret) {
-      return new Response(JSON.stringify({ error: 'LIVEKIT_API_SECRET is not configured as a Cloudflare secret.' }), {
-        status: 503,
         headers: corsHeaders,
       });
     }

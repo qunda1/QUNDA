@@ -34,9 +34,21 @@ export default async function handler(req, res) {
     return res.status(200).end();
   }
 
-  const url = String(process.env.LIVEKIT_URL || 'wss://qunda-sik52ir4.livekit.cloud').trim();
-  const apiKey = String(process.env.LIVEKIT_API_KEY || 'APIpKMFVJdbQJNa').trim();
-  const apiSecret = String(process.env.LIVEKIT_API_SECRET || '').trim();
+  const url = String(process.env.LIVEKIT_URL || process.env.LK_URL || 'wss://qunda-sik52ir4.livekit.cloud').trim();
+  const apiKey = String(process.env.LIVEKIT_API_KEY || process.env.LK_API_KEY || 'APIpKMFVJdbQJNa').trim();
+  const apiSecret = String(process.env.LIVEKIT_API_SECRET || process.env.LK_API_SECRET || '').trim();
+
+  const missingKeys = [];
+  if (!url) missingKeys.push('LIVEKIT_URL');
+  if (!apiKey) missingKeys.push('LIVEKIT_API_KEY');
+  if (!apiSecret) missingKeys.push('LIVEKIT_API_SECRET');
+
+  if (missingKeys.length > 0) {
+    return res.status(503).json({
+      error: `Missing required configuration: ${missingKeys.join(', ')}.`,
+      missingKeys,
+    });
+  }
 
   try {
     const body = req.body || {};
@@ -45,10 +57,6 @@ export default async function handler(req, res) {
 
     if (!room || !identity) {
       return res.status(400).json({ error: 'room and identity are required.' });
-    }
-
-    if (!apiSecret) {
-      return res.status(503).json({ error: 'LIVEKIT_API_SECRET is not configured.' });
     }
 
     const now = Math.floor(Date.now() / 1000);
