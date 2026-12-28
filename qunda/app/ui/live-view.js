@@ -1480,9 +1480,8 @@ export class LiveView {
       event.preventDefault();
       this.broadcastStarting = true;
       sheet.close();
-      this.broadcastStarting = false;
       const liveTitle = [title.value.trim(), goalInput.value.trim() ? `${t('liveGoal')}: ${goalInput.value.trim()}` : ''].filter(Boolean).join(' · ').slice(0, 80);
-      this.#broadcast(liveTitle, this.goMode === 'audio' ? 'audio' : 'video', {
+      void this.#broadcast(liveTitle, this.goMode === 'audio' ? 'audio' : 'video', {
         scope, admission, autoAcceptRequests: acceptRequests, whoCanJoin,
         comments, layout, layoutStyle, allowRequests: true, showGuestSlots: true,
       });
@@ -1492,7 +1491,8 @@ export class LiveView {
   }
 
   async #broadcast(title, mode, initialSettings = {}, existingLive = null) {
-    this.close();
+    this.goSheet?.close();
+    this.root.hidden = false;
     const stage = liveChrome({ host: true });
     stage.classList.add('host-stage');
     let room = existingLive?.room || `mw-${mode}-live-${crypto.randomUUID()}`;
