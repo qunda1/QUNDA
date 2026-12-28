@@ -1,6 +1,5 @@
 // Online status: one Supabase Realtime presence channel for the whole app.
-// Everyone signed in listens (so "active now" counts and green dots work); people who turned off
-// "Show when I am active" listen without announcing themselves.
+// Everyone signed in listens and maintains continuous online presence while the app/background service is alive.
 import { auth, supabase } from '../core/net.js';
 import { bus } from '../core/events.js';
 
@@ -9,6 +8,7 @@ const subscribers = new Set();
 let channel = null;
 let online = new Set();
 let joined = false;
+let heartbeatTimer = 0;
 
 export const presence = {
   /** Whether this person shares their own online status (default: yes). */
@@ -46,10 +46,19 @@ async function start() {
         joined = status === 'SUBSCRIBED';
         if (joined && presence.visible) await channel.track({ at: Date.now() }).catch(() => {});
       });
+
+    // Lightweight presence heartbeat running with background service / app process alive
+    clearInterval(heartbeatTimer);
+    heartbeatTimer = setInterval(async () => {
+      if (channel && joined && presence.visible && auth.signedIn()) {
+        await channel.track({ at: Date.now() }).catch(() => {});
+      }
+    }, 25_000);
   } catch { channel = null; }
 }
 
 async function stop() {
+  clearInterval(heartbeatTimer);
   const old = channel;
   channel = null; joined = false; online = new Set();
   publish();
@@ -57,11 +66,3 @@ async function stop() {
 }
 
 bus.on('auth', () => { stop().then(() => { if (auth.signedIn()) start(); }); });
-// Leaving the app (tab hidden for a while) stops announcing; coming back announces again.
-let hiddenTimer = 0;
-document.addEventListener('visibilitychange', () => {
-  clearTimeout(hiddenTimer);
-  if (!channel || !joined || !presence.visible) return;
-  if (document.visibilityState === 'hidden') hiddenTimer = setTimeout(() => channel?.untrack().catch(() => {}), 60_000);
-  else channel.track({ at: Date.now() }).catch(() => {});
-});
