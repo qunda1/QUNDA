@@ -426,7 +426,6 @@ function renderRequests(slide, session, status) {
         avatar(member, 30), h('span', { class: 'live-request-name' }, displayName(member.name)), approve, reject);
     })
   );
-  );
 }
 
 /** Wires a LiveSession's events into a slide. Returns an unbind function. */
