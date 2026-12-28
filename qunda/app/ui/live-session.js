@@ -86,38 +86,63 @@ async function directToken(body) {
 // the server for a publisher token, which it signs only when the host's approval is on record.
 async function requestToken(live, host, { direct = false, stage = false } = {}) {
   const roomSessionId = live.roomSessionId || `session_${crypto.randomUUID()}`;
+  live.roomSessionId = roomSessionId;
   const body = {
     room: live.room, roomName: live.room, identity: auth.userId, name: auth.name, participantName: auth.name,
     role: host ? 'host' : 'viewer', title: live.title, scope: 'public', action: 'token', roomSessionId, ...(stage && !host ? { stage: true } : {}),
   };
   let payload;
-  if (direct) payload = await directToken(body);
-  else {
+  let lastUrl = '';
+  let lastStatus = 0;
+  let rawBody = '';
+  if (direct) {
+    lastUrl = config.livekit.directTokenEndpoint;
+    try {
+      const res = await fetch(lastUrl, {
+        method: 'POST', body: JSON.stringify({ ...body, direct: true }), signal: AbortSignal.timeout(12000),
+        headers: { 'Content-Type': 'application/json' },
+      });
+      lastStatus = res.status;
+      const text = await res.text();
+      rawBody = text.slice(0, 300);
+      if (res.ok) payload = JSON.parse(text);
+    } catch (e) {
+      lastStatus = e?.status || 0;
+      rawBody = e?.message || String(e);
+    }
+  } else {
     const endpoints = [
       '/api/token',
       config.livekit.tokenEndpoint,
       '/api/qunda-livekit-token',
-      '/api/qunda-livekit-token',
     ];
-    let lastError = null;
     for (const endpoint of [...new Set(endpoints.filter(Boolean))]) {
+      lastUrl = endpoint;
       try {
-        payload = await api(endpoint, { method: 'POST', body, timeout: 12000 });
-        if (payload?.token) break;
+        const response = await fetch(endpoint, {
+          method: 'POST', body: JSON.stringify(body), signal: AbortSignal.timeout(12000),
+          headers: { 'Content-Type': 'application/json' },
+        });
+        lastStatus = response.status;
+        const text = await response.text();
+        rawBody = text.slice(0, 300);
+        if (response.ok) {
+          try {
+            payload = JSON.parse(text);
+            if (payload?.token) break;
+          } catch {}
+        }
       } catch (error) {
-        lastError = error;
-        console.error('[live] token endpoint attempt failed:', { url: endpoint, status: error?.status || 0, message: error?.message || String(error) });
+        lastStatus = error?.status || 0;
+        rawBody = error?.message || String(error);
+        console.error(`[QUNDA_LIVE_DEBUG] token request exception | URL: ${endpoint} | Status: ${lastStatus} | roomSessionId: ${roomSessionId} | Error:`, error);
       }
     }
-    if (!payload?.token) {
-      try { payload = await directToken(body); }
-      catch (error) {
-        const status = error?.status || error?.statusCode || 0;
-        const debugMsg = `[QUNDA_LIVE_DEBUG] LIVE token request failed | URL: ${config.livekit.tokenEndpoint} | Status: ${status} | Exception: ${error?.message || String(error)}`;
-        console.error(debugMsg, error);
-        throw Object.assign(new Error(debugMsg), { status: status || 503 });
-      }
-    }
+  }
+  if (!payload?.token) {
+    const debugMsg = `[QUNDA_LIVE_DEBUG] TOKEN FAILURE | URL: ${lastUrl} | Status: ${lastStatus} | Body: ${rawBody} | roomSessionId: ${roomSessionId}`;
+    console.error(debugMsg);
+    throw Object.assign(new Error(debugMsg), { status: lastStatus || 503 });
   }
   if (payload) {
     payload.serverUrl ||= payload.url;
