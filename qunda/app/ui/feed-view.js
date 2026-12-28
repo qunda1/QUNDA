@@ -61,7 +61,14 @@ export class FeedView {
     this.offlineRetry = h('button', {
       class: 'pill-btn', type: 'button',
       style: 'padding:4px 10px;font-size:11px;pointer-events:auto',
-      onclick: () => this.reload(),
+      onclick: () => {
+        try {
+          if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+            navigator.vibrate(12);
+          }
+        } catch { /* WebView safe */ }
+        this.reload();
+      },
     }, t('retry'));
     this.offlineNotice = h('div', {
       class: 'feed-offline-notice',
@@ -430,13 +437,18 @@ export class FeedView {
   }
 
   #updateOfflineNotice() {
-    const hasPosts = this.pager.items.some(post => post && !post.kind && post.id && !deletedPosts.has(post.id));
-    const failed = Boolean(this.source?.source?.error);
+    const hasPosts = this.pager.items.some(post => post && !post.kind && post.id && !deletedPosts.has(post.id))
+      || hasFeedPosts(this.source?.source?.value);
+    const failed = Boolean(this.source?.source?.error) || !isOnline();
     this.offlineNoticeMessage.textContent = !isOnline() && hasPosts
       ? t('offlineShowingSavedPosts')
       : failed && hasPosts ? t('feedRefreshFailedSaved') : t('offline');
     this.offlineRetry.hidden = !hasPosts;
     this.offlineNotice.hidden = isOnline() && !failed;
+    if (!this.offlineNotice.hidden && hasPosts) {
+      this.statusKind = null;
+      this.status.hidden = true;
+    }
   }
 
   #refreshOnlineFeed() {
