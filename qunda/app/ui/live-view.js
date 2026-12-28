@@ -1488,7 +1488,7 @@ export class LiveView {
     this.close();
     const stage = liveChrome({ host: true });
     stage.classList.add('host-stage');
-    const room = existingLive?.room || `mw-${mode}-live-${crypto.randomUUID()}`;
+    let room = existingLive?.room || `mw-${mode}-live-${crypto.randomUUID()}`;
     const live = existingLive || { room, title: title || t('live'), mode, initialSettings, host: { id: auth.userId, name: auth.name, avatar: profiles.peek(auth.userId)?.avatar || '' } };
     paintLive(stage, live);
     document.body.append(stage);
