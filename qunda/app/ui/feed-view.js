@@ -116,7 +116,7 @@ export class FeedView {
         if (post?.kind || !post?.author?.id) return;
         const state = this.panelSwipe;
         if (state?.direction === direction) return;
-        if (direction === 'left') {
+        if (direction === 'right') {
           Promise.resolve().then(() => this.hooks.openProfile?.(post.author, { fullscreen: true }))
             .catch(error => console.error('[feed] profile panel could not be opened.', error));
         } else {
@@ -127,7 +127,7 @@ export class FeedView {
       onHorizontalDrag: (phase, direction, progress, post, event, committed) => {
         if (phase === 'start') {
           if (post?.kind || !post?.author?.id) return;
-          const side = direction === 'left' ? 'profile' : 'connections';
+          const side = direction === 'right' ? 'profile' : 'connections';
           const state = { side, direction, progress: 0, view: null, ended: false, commit: false, cancelled: false, failed: false };
           this.panelSwipe = state;
           const setFeedProgress = (value, animate = false) => {
