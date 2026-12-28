@@ -4,6 +4,33 @@ import { catalog, wallet, sendGift, tGift } from '../data/gifts.js';
 import { Sheet } from './sheet.js';
 import { formatNumber, h, toast } from './dom.js';
 
+const FX_RATES = {
+  TZS: { name: 'Tanzanian Shilling', symbol: 'TZS', rate: 1.0 },
+  USD: { name: 'US Dollar', symbol: '$', rate: 0.00038 },
+  KES: { name: 'Kenyan Shilling', symbol: 'KES', rate: 0.050 },
+  EUR: { name: 'Euro', symbol: '€', rate: 0.00035 },
+  GBP: { name: 'British Pound', symbol: '£', rate: 0.00030 },
+};
+
+function detectCurrency() {
+  const lang = (navigator.language || '').toLowerCase();
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  if (/ke\b/.test(lang) || /nairobi/i.test(tz)) return 'KES';
+  if (/us\b|um\b|pr\b/.test(lang) || /america|new_york/i.test(tz)) return 'USD';
+  if (/gb\b/.test(lang) || /london/i.test(tz)) return 'GBP';
+  if (/de\b|fr\b|es\b|it\b|eu\b/.test(lang) || /europe/i.test(tz)) return 'EUR';
+  return 'TZS';
+}
+
+function formatGiftMoney(coins) {
+  const tzs = coins * 0.1; // Base rate: 1,000 coins = 100 TZS
+  const currCode = detectCurrency();
+  const curr = FX_RATES[currCode] || FX_RATES.TZS;
+  const converted = tzs * curr.rate;
+  if (currCode === 'TZS' || currCode === 'KES') return `${Math.round(converted).toLocaleString()} ${currCode}`;
+  return `${curr.symbol}${converted.toFixed(2)}`;
+}
+
 export class GiftTray {
   constructor({ onTopUp } = {}) {
     this.onTopUp = onTopUp;
@@ -47,8 +74,9 @@ export class GiftTray {
   }
 
   #render(items) {
-    this.grid.replaceChildren(...(items || []).map(item =>
-      h('button', {
+    this.grid.replaceChildren(...(items || []).map(item => {
+      const moneyStr = formatGiftMoney(item.coins);
+      return h('button', {
         class: `gift-item${item.key === this.selectedGift ? ' selected' : ''}`,
         type: 'button',
         'data-gift': item.key,
@@ -57,7 +85,8 @@ export class GiftTray {
       },
         h('span', { class: 'gift-icon' }, item.icon || '🎁'),
         h('small', {}, item.name),
-        h('em', {}, `🪙 ${formatNumber(item.coins)}`))));
+        h('em', {}, `🪙 ${formatNumber(item.coins)} · ${moneyStr}`));
+    }));
   }
 
   #select(key) {

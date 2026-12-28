@@ -241,7 +241,7 @@ export class NovaMenu {
     const person = { id: auth.userId, name: this.profile?.name || auth.name, avatar: this.profile?.avatar || '' };
     this.onlineBadge = h('span', {});
     this.activeLine = h('small', { class: 'muted' });
-    const coins = row('🪙', t('giftBalance'), { detail: '…', onclick: async () => { if (await walletReady()) this.#wallet(); } });
+    const coins = row('🪙', t('balance'), { detail: '…', onclick: async () => { if (await walletReady()) this.#wallet(); } });
     const languageName = languages.find(item => item.code === lang)?.name || 'English';
     // Gold Admin dashboard button: shown straight away for the owner's account (masiyatunda@gmail.com). Every admin
     // action is checked again on the server, so this only decides what the owner sees.
