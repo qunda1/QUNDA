@@ -737,6 +737,12 @@ export class FeedView {
     video.addEventListener('playing', () => {
       clearTimeout(videoWaitingTimer);
       setVideoState(false);
+      paused.hidden = true;
+    });
+    video.addEventListener('pause', () => {
+      if (playback.userPaused.has(video)) {
+        paused.hidden = false;
+      }
     });
     video.addEventListener('canplay', () => {
       clearTimeout(videoWaitingTimer);
@@ -1005,7 +1011,9 @@ export class FeedView {
     if (!post) return;
     const isClean = slide.classList.toggle('feed-clean-view');
     document.documentElement.classList.toggle('feed-clean-active', isClean);
-    if (mediaKind(post) === 'video') {
+    if (mediaKind(post) === 'video' && slide._refs?.video) {
+      const playing = playback.toggle(slide._refs.video);
+      if (slide._refs.paused) slide._refs.paused.hidden = playing;
       this.#showVideoControls(slide);
     }
   }
