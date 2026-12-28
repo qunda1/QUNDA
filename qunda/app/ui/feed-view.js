@@ -989,7 +989,7 @@ export class FeedView {
         return;
       }
       event.stopPropagation();
-      if (act === 'like') this.#like(post, !post.liked);
+      if (act === 'like') this.#like(post, true);
       else if (act === 'save') { if (this.hooks.requireLogin()) actions.save(post, !post.saved).catch(error => this.#actionFailed(error)); }
       else if (act === 'follow') { if (this.hooks.requireLogin()) actions.follow(post.author.id, true).catch(error => toast(displayText(error?.message) || t('retry'))); }
       else if (act === 'comment') this.hooks.openComments(post);
@@ -1012,8 +1012,79 @@ export class FeedView {
 
   #like(post, on) {
     if (!this.hooks.requireLogin()) return;
-    if (navigator.vibrate && on) navigator.vibrate(8);
-    actions.like(post, on).then(result => { if (result === 'queued') toast(t('queued')); }).catch(error => this.#actionFailed(error));
+
+    this.copaCombos ||= new Map();
+    let combo = this.copaCombos.get(post.id) || { count: 0, timer: null };
+    combo.count = (combo.count % 15) + 1;
+    clearTimeout(combo.timer);
+
+    if (navigator.vibrate) {
+      try { navigator.vibrate(Math.min(30, 8 + combo.count * 2)); } catch {}
+    }
+
+    const slide = [...this.surface.querySelectorAll('.slide')].find(s => s._post?.id === post.id);
+    if (slide) {
+      const rect = slide.getBoundingClientRect();
+      const x = rect.width / 2 + (Math.random() * 50 - 25);
+      const y = rect.height / 2 + (Math.random() * 50 - 25);
+      this.#spawnCopaBadge(slide, x, y, combo.count);
+
+      if (combo.count === 15) {
+        this.#spawnFireworks(slide, rect.width / 2, rect.height / 2);
+        combo.count = 0;
+      }
+    }
+
+    post.liked = true;
+    post.likes = Math.max(1, (post.likes || 0) + 1);
+    this.pager.mounted.forEach(s => {
+      if (s._post?.id === post.id) this.#paintCounts(s, post);
+    });
+
+    combo.timer = setTimeout(() => {
+      this.copaCombos.delete(post.id);
+      actions.like(post, true).catch(() => {});
+    }, 700);
+
+    this.copaCombos.set(post.id, combo);
+  }
+
+  static COPA_SVG = '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M18.5 3H5.5C4.67 3 4 3.67 4 4.5V7C4 9.21 5.79 11 8 11.23V13.5C8 15.43 9.57 17 11.5 17H12.5C14.43 17 16 15.43 16 13.5V11.23C18.21 11 20 9.21 20 7V4.5C20 3.67 19.33 3 18.5 3ZM6 5H8V7C7.45 7 7 6.55 7 6V5H6ZM18 7C18 7.55 17.55 8 17 8H16V5H18V7ZM14 13.5C14 14.33 13.33 15 12.5 15H11.5C10.67 15 10 14.33 10 13.5V5H14V13.5ZM19 5H22V7C22 8.1 21.1 9 20 9V7C20 5.9 19.1 5 18 5V5H19ZM5 5V7C5 5.9 4.1 5 3 5V7C1.9 7 1 6.1 1 5V3H4V5H5ZM12 19H8V21H16V19H12Z"/></svg>';
+
+  #spawnCopaBadge(slide, x, y, count) {
+    const scale = (1 + (count - 1) * 0.1).toFixed(2);
+    const badge = h('div', { class: 'copa-badge', style: `--scale: ${scale}; transform: scale(${scale});` },
+      h('span', { class: 'copa-badge-icon', html: FeedView.COPA_SVG }),
+      h('span', {}, `COPA x${count}`)
+    );
+    badge.style.left = `${x}px`;
+    badge.style.top = `${y}px`;
+    badge.addEventListener('animationend', () => badge.remove(), { once: true });
+    slide.append(badge);
+  }
+
+  #spawnFireworks(slide, cx, cy) {
+    const cap = device.lowEnd ? 20 : 36;
+    const existing = slide.querySelectorAll('.copa-particle').length;
+    if (existing > 60) return;
+
+    const colors = ['#facc15', '#ff3366', '#38bdf8', '#a855f7', '#22c55e', '#ffffff'];
+    for (let i = 0; i < cap; i++) {
+      const angle = (i / cap) * Math.PI * 2 + (Math.random() * 0.3 - 0.15);
+      const speed = 75 + Math.random() * 110;
+      const dx = Math.cos(angle) * speed;
+      const dy = Math.sin(angle) * speed;
+      const color = colors[i % colors.length];
+      const particle = h('span', { class: 'copa-particle', html: FeedView.COPA_SVG });
+      particle.style.left = `${cx}px`;
+      particle.style.top = `${cy}px`;
+      particle.style.color = color;
+      particle.style.setProperty('--dx', `${dx}px`);
+      particle.style.setProperty('--dy', `${dy}px`);
+      particle.style.setProperty('--dur', `${0.65 + Math.random() * 0.35}s`);
+      particle.addEventListener('animationend', () => particle.remove(), { once: true });
+      slide.append(particle);
+    }
   }
 
   #actionFailed(error) {
