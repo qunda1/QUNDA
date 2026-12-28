@@ -112,13 +112,15 @@ export class HostControls {
     this.preferenceSheet = this.#sheet('', 'lc-sheet');
     this.viewerSheet = this.#sheet(t('viewersTitle'), 'lc-sheet');
     this.moderationSheet = this.#sheet(t('moderation'), 'lc-sheet');
+    this.commentSafetySheet = this.#sheet(t('commentSafety') || 'Comment Safety', 'lc-sheet lc-comment-safety-sheet');
+    this.blockedAccountsSheet = this.#sheet(t('blockedAccounts') || 'Blocked Accounts', 'lc-sheet lc-blocked-sheet');
     this.modQuery = '';
     this.personSheet = this.#sheet('', 'lc-sheet lc-person-sheet');
     this.query = '';
     this.knownRequests = null;
     this.offs = [
       session.on('room', status => { this.#announceRequests(status); this.#rerender(); }),
-      session.on('audience', () => { if (this.viewerSheet.isOpen || this.guestSheet.isOpen || this.moderationSheet.isOpen) this.#rerender(); }),
+      session.on('audience', () => { if (this.viewerSheet.isOpen || this.guestSheet.isOpen || this.moderationSheet.isOpen || this.commentSafetySheet.isOpen || this.blockedAccountsSheet.isOpen) this.#rerender(); }),
       // A viewer's request arrived as a direct signal: bring the requests list up to date if it is open.
       session.on('stage-request', () => this.#rerender()),
       session.on('declined', userId => {
@@ -141,6 +143,8 @@ export class HostControls {
   }
   /** Moderation: comment rules plus everyone watching, with quick mute / remove and the muted and removed lists. */
   openModeration() { this.#renderModeration(); this.moderationSheet.open(); }
+  openCommentSafety() { this.#renderCommentSafety(); this.commentSafetySheet.open(); }
+  openBlockedAccounts() { this.#renderBlockedAccounts(); this.blockedAccountsSheet.open(); }
   openSettings() { this.#renderSettings(); this.settingsSheet.open(); }
   openViewers() { this.#renderViewers(); this.viewerSheet.open(); }
   async openMultiGuest() {
@@ -342,13 +346,13 @@ export class HostControls {
       qualityOptions.find(([value]) => value === this.preferences.quality)?.[1] || t('liveQualityAuto'),
       () => this.#renderPreferenceOptions('quality', t('liveQuality'), qualityOptions));
 
-    const moderation = settingRow(t('commentSafety') || 'Comments & Moderation', t('moderation'), () => this.openModeration());
-    const blockedAccounts = settingRow(t('blockedAccounts'), t('removedPeople'), () => this.openModeration());
+    const commentSafety = settingRow(t('commentSafety') || 'Comment Safety', t('moderation'), () => this.openCommentSafety());
+    const blockedAccounts = settingRow(t('blockedAccounts'), t('removedPeople'), () => this.openBlockedAccounts());
 
     this.settingsSheet.body.replaceChildren(
       header,
       section(t('liveAudioVideo'), noise, quality),
-      section(t('liveSafety'), moderation, blockedAccounts)
+      section(t('liveSafety'), commentSafety, blockedAccounts)
     );
   }
 
@@ -481,6 +485,45 @@ export class HostControls {
         ...(muted.length ? muted.map(person => personRow(person, actionBtn(t('unmute'), () => run(s, 'unmute-comments', { target: person.userId })))) : [note(t('noneYet'))])),
       section(`${t('removedPeople')} (${blocked.length})`,
         ...(blocked.length ? blocked.map(person => personRow(person, actionBtn(t('unblock'), () => run(s, 'unblock', { target: person.userId })))) : [note(t('noneYet'))])),
+    );
+  }
+
+  #renderCommentSafety() {
+    const s = this.session, settings = s.settings;
+    const close = h('button', { class: 'lc-sheet-close', type: 'button', 'aria-label': t('close'), onclick: () => this.commentSafetySheet.close() }, '×');
+    const header = h('header', { class: 'lc-sheet-header' }, h('strong', {}, t('commentSafety') || 'Comment Safety'), close);
+
+    this.commentSafetySheet.body.replaceChildren(
+      header,
+      section(t('comments2'),
+        segmented('lcModComments', [['everyone', t('commentsEveryone')], ['followers', t('commentsFollowers')], ['off', t('commentsOff')]], settings.comments || 'everyone',
+          value => run(s, 'settings', { comments: value })),
+        h('div', { class: 'lc-label' }, t('slowMode')),
+        segmented('lcModSlow', SLOW_STEPS.map(step => [step, step ? `${step}${t('seconds')}` : t('slowOff')]), settings.slowMode || 0,
+          value => run(s, 'settings', { slowMode: Number(value) })),
+        toggleRow(t('filterLinks'), settings.filterLinks, value => run(s, 'settings', { filterLinks: value })),
+        settings.pinned ? h('div', { class: 'lc-inline' }, h('span', { class: 'lc-note' }, `📌 ${settings.pinned.name || 'QUNDA'}: ${settings.pinned.body || ''}`),
+          actionBtn(t('unpinComment'), () => run(s, 'unpin'))) : null)
+    );
+  }
+
+  #renderBlockedAccounts() {
+    const s = this.session, settings = s.settings;
+    const close = h('button', { class: 'lc-sheet-close', type: 'button', 'aria-label': t('close'), onclick: () => this.blockedAccountsSheet.close() }, '×');
+    const header = h('header', { class: 'lc-sheet-header' }, h('strong', {}, t('blockedAccounts') || 'Blocked Accounts'), close);
+
+    const people = this.#people();
+    const byId = id => people.find(person => person.userId === id) || { userId: id, name: 'QUNDA' };
+    const blocked = (settings.blockedIds || []).map(byId);
+
+    this.blockedAccountsSheet.body.replaceChildren(
+      header,
+      section(`${t('blockedAccounts') || 'Blocked Accounts'} (${blocked.length})`,
+        ...(blocked.length ? blocked.map(person => personRow(person,
+          actionBtn(t('unblock') || 'Unblock', () => {
+            run(s, 'unblock', { target: person.userId }).then(() => this.#renderBlockedAccounts());
+          })
+        )) : [note(t('noneYet') || 'No blocked accounts')]))
     );
   }
 
