@@ -227,6 +227,8 @@ export class LiveSession extends Emitter {
     const { Room, RoomEvent, Track } = sdk;
     const mobileStart = device.lowEnd || device.slowNetwork || innerWidth <= 760;
     // LiveKit's SFU supplies the ICE/TURN configuration; leave ICE servers and SDK reconnection policy to the SDK.
+    const currentSessionId = crypto.randomUUID();
+    this.sessionInstanceId = currentSessionId;
     const room = new Room({
       adaptiveStream: true,
       dynacast: true,
@@ -282,10 +284,16 @@ export class LiveSession extends Emitter {
       .on(RoomEvent.Reconnected, () => { this.emit('state', 'connected'); this.#loadHistory(); })
       .on(RoomEvent.AudioPlaybackStatusChanged, () => this.emit('audio-blocked', !room.canPlaybackAudio))
       .on(RoomEvent.Disconnected, reason => {
-        if (this.closed) return;
+        if (this.closed || currentSessionId !== this.sessionInstanceId) return;
         if (reason != null && reason === sdk.DisconnectReason?.ROOM_DELETED) this.#ended();
-        else if (reason != null && reason === sdk.DisconnectReason?.PARTICIPANT_REMOVED) this.#removed();
-        else this.emit('state', 'disconnected');
+        else if (reason != null && reason === sdk.DisconnectReason?.PARTICIPANT_REMOVED) {
+          this.#verifyAndHandleRemoval(currentSessionId);
+        } else {
+          this.emit('state', 'disconnected');
+          if (!this.closed && !this.host) {
+            this.reconnect().catch(() => {});
+          }
+        }
       });
 
     try {
@@ -804,6 +812,26 @@ export class LiveSession extends Emitter {
     }
   }
 
+  async #verifyAndHandleRemoval(sessionId) {
+    if (this.closed || (sessionId && this.sessionInstanceId !== sessionId) || this.host) return;
+    try {
+      const [settingsRow] = await this.rest(`mw_live_room_settings?room_name=eq.${encodeURIComponent(this.live.room)}&select=settings&limit=1`).catch(() => []);
+      const blocked = settingsRow?.settings?.blockedIds;
+      const isBlockedInDb = Array.isArray(blocked) && blocked.map(id => String(id).toLowerCase()).includes(String(auth.userId || '').toLowerCase());
+
+      if (!isBlockedInDb) {
+        console.warn('[live] transient disconnect/auth error handled gracefully; reconnecting');
+        if (!this.closed) this.reconnect().catch(() => {});
+        return;
+      }
+    } catch (error) {
+      console.warn('[live] could not verify removal status with server', error);
+    }
+
+    if (this.closed || (sessionId && this.sessionInstanceId !== sessionId)) return;
+    this.#removed();
+  }
+
   #removed() {
     if (this.removedOnce) return;
     this.removedOnce = true;
@@ -1061,7 +1089,7 @@ export class LiveSession extends Emitter {
       if (!this.host) this.#schedulePoll();
     } catch (error) {
       if (error.status === 404) this.#ended();
-      else if (error.status === 403 && !this.host) this.#removed();
+      else if (error.status === 403 && !this.host) this.#verifyAndHandleRemoval(this.sessionInstanceId);
     } finally {
       this.loadingHistory = false;
       if (this.loadAgain && !this.closed) { this.loadAgain = false; setTimeout(() => this.#loadHistory(), 0); }
