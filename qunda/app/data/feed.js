@@ -264,24 +264,13 @@ const writeError = error => error?.status === 401 ? friendly(error, 'likeFailed'
 registerOp('like', ownOp(op => {
   const currentUserId = auth.userId;
   if (!currentUserId || currentUserId !== op.user) return Promise.resolve('skipped');
-  if (!op.on) {
-    return rest(`mw_signals?post_id=eq.${op.post}&user_id=eq.${currentUserId}&kind=eq.light`, { method: 'DELETE' }).catch(() => {});
-  }
-  return rest('mw_signals?on_conflict=post_id,user_id,kind', {
-    method: 'POST',
-    prefer: 'resolution=ignore-duplicates,return=minimal',
-    body: { post_id: op.post, user_id: currentUserId, kind: 'light' },
-  }).catch(error => {
-    if (error?.code === '42P10' || /on conflict/i.test(String(error?.message || ''))) {
-      return rest('mw_signals', {
-        method: 'POST',
-        prefer: 'return=minimal',
-        body: { post_id: op.post, user_id: currentUserId, kind: 'light' },
-      }).catch(() => null);
-    }
-    console.warn('[feed] signal write note:', error);
-    return null;
-  });
+  return op.on
+    ? rest('mw_signals?on_conflict=post_id,user_id,kind', {
+      method: 'POST',
+      prefer: 'resolution=ignore-duplicates,return=minimal',
+      body: { post_id: op.post, user_id: currentUserId, kind: 'light' },
+    })
+    : rest(`mw_signals?post_id=eq.${op.post}&user_id=eq.${currentUserId}&kind=eq.light`, { method: 'DELETE' });
 }));
 // Saves go through the authenticated site API, which owns persistence and returns database errors to the UI.
 registerOp('save', ownOp(op => api(`${config.api.feed}?action=save`, { method: 'POST', body: { post: op.post, on: op.on }, timeout: 12000 })));
