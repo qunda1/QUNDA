@@ -1,12 +1,8 @@
-// Playback manager — IntersectionObserver-driven autoplay.
-//  - A video plays when ≥ 60 % of it is on screen, and pauses the instant it drops below (no scroll listeners).
-//  - Leaving the screen rewinds it, so coming back starts from the top like TikTok.
-//  - Bandwidth: sources are attached only near the viewport (see `source()`); far videos have no src at all.
-//  - Backgrounding the app does not pause media; coming back re-evaluates visible autoplay targets.
-//  - Sound: try unmuted playback first; if autoplay policy blocks it, fall back to muted until the user unmutes.
+// Playback manager — IntersectionObserver-driven autoplay with pooled media prefetching and stall/timeout recovery.
 import { offlineVideoSource, saveViewedVideo } from '../core/offline-images.js';
 
 const THRESHOLD = 0.6;
+const LOAD_TIMEOUT_MS = 8000;
 
 class Playback {
   constructor() {
@@ -15,6 +11,7 @@ class Playback {
     this.visible = new Set();
     this.observed = new Set();
     this.requestedSources = new WeakMap();
+    this.loadTimeouts = new WeakMap();
     this.suspended = false;
     this.listeners = new Set();
     this.observer = new IntersectionObserver(entries => {
@@ -47,10 +44,15 @@ class Playback {
     this.observer.observe(video);
   }
   unobserve(video) {
+    this.clearTimeout(video);
     this.observer.unobserve(video);
     this.observed.delete(video);
     this.visible.delete(video);
     video.pause();
+    if (video.getAttribute('src')) {
+      video.removeAttribute('src');
+      video.load();
+    }
   }
 
   refreshObserved() {
@@ -61,10 +63,59 @@ class Playback {
     });
   }
 
-  /** Attaches or detaches a source by distance from the active slide (0 = active, ±1 = neighbours). */
+  clearTimeout(video) {
+    const timer = this.loadTimeouts.get(video);
+    if (timer) {
+      clearTimeout(timer);
+      this.loadTimeouts.delete(video);
+    }
+  }
+
+  /** Force-recreate/re-prepare media source with a fresh cache bypass parameter. */
+  retry(video) {
+    if (!video) return;
+    this.clearTimeout(video);
+    const currentSrc = video.getAttribute('src') || video.src;
+    if (!currentSrc) return;
+    const bypassUrl = currentSrc.replace(/[?&]retry=\d+/, '') + (currentSrc.includes('?') ? '&' : '?') + 'retry=' + Date.now();
+    console.warn('[playback] retrying video source with cache bypass:', bypassUrl);
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    video.src = bypassUrl;
+    video.load();
+    this.#watchTimeout(video, bypassUrl);
+    video.play().catch(() => {});
+  }
+
+  #watchTimeout(video, url) {
+    this.clearTimeout(video);
+    const timer = setTimeout(() => {
+      if (video.paused && video.readyState < 2 && this.observed.has(video)) {
+        console.error('[playback] video load stall/timeout (>8s without data):', {
+          url,
+          error: video.error,
+          code: video.error?.code,
+          networkState: video.networkState,
+          readyState: video.readyState,
+        });
+        // Auto retry once on stall
+        if (!video._autoRetried) {
+          video._autoRetried = true;
+          this.retry(video);
+        } else {
+          video.dispatchEvent(new Event('error'));
+        }
+      }
+    }, LOAD_TIMEOUT_MS);
+    this.loadTimeouts.set(video, timer);
+  }
+
+  /** Attaches or detaches a source by distance from active slide (0 = active, ±1, ±2, ±3 = prefetch neighbours). */
   source(video, url, distance, { saveData = false } = {}) {
-    const near = Math.abs(distance) <= 1;
+    const near = Math.abs(distance) <= 3; // prefetch next 2-3 posts ahead/behind
     if (!url || !near) {
+      this.clearTimeout(video);
       if (video.getAttribute('src')) {
         video.pause();
         video.removeAttribute('src');
@@ -75,30 +126,35 @@ class Playback {
       this.requestedSources.delete(video);
       return;
     }
-    // On constrained links only the active clip can buffer; neighbors wait until selected.
-    const preload = distance === 0 ? 'metadata' : 'none';
+    // Active slide preloads auto/metadata; neighbours preload metadata for instant playback
+    const preload = distance === 0 ? 'auto' : 'metadata';
     const preloadChanged = video.preload !== preload;
     video.preload = preload;
     if (this.requestedSources.get(video) !== url) {
       video.pause();
       this.requestedSources.set(video, url);
       this.userPaused.delete(video);
+      video._autoRetried = false;
+      this.#watchTimeout(video, url);
       void offlineVideoSource(url).then(cached => {
         if (this.requestedSources.get(video) !== url || !this.observed.has(video)) return;
         const targetSrc = cached || (navigator.onLine !== false ? url : '');
         if (targetSrc) {
           video.src = targetSrc;
           video.load();
-          if (this.visible.has(video) && video.paused) this.#play(video);
+          if (distance === 0 && this.visible.has(video) && video.paused) this.#play(video);
         } else {
+          this.clearTimeout(video);
           video.dispatchEvent(new Event('error'));
         }
       });
       if (navigator.onLine !== false) {
         void saveViewedVideo(url);
       }
-    } else if (preloadChanged && distance !== 0 && video.paused) video.load();
-    if (this.visible.has(video) && video.paused) this.#play(video);
+    } else if (preloadChanged && video.paused) {
+      video.load();
+    }
+    if (distance === 0 && this.visible.has(video) && video.paused) this.#play(video);
   }
 
   /** Prevents new feed autoplay while a different app view is active and pauses current media, saving exact positionMs. */

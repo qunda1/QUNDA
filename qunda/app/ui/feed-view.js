@@ -755,6 +755,14 @@ export class FeedView {
         ? (t('videoUnavailableOffline') || 'Video unavailable offline')
         : code === 3 || code === 4 ? t('mediaPlaybackFailed') : t('mediaNetworkFailed');
 
+      console.error('[playback] video error encountered:', {
+        url: video.getAttribute('src') || video.src,
+        error: video.error,
+        code,
+        networkState: video.networkState,
+        readyState: video.readyState,
+      });
+
       const post = slide._post;
       if (post && mediaKind(post) === 'video') {
         const still = poster(postMediaUrl(post), device.mediaWidth);
@@ -767,14 +775,8 @@ export class FeedView {
     });
     videoState.querySelector('[data-act="video-retry"]').addEventListener('click', event => {
       event.stopPropagation();
-      if (!video.getAttribute('src')) return;
-      const url = video.getAttribute('src');
       setVideoState(false);
-      video.pause();
-      video.removeAttribute('src');
-      video.load();
-      video.src = url;
-      video.load();
+      playback.retry(video);
     });
     playback.observe(video);
     return slide;
