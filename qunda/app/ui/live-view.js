@@ -88,6 +88,8 @@ function liveChrome({ host = false } = {}) {
     voiceBtn, micBtn, camBtn,
     host ? null : h('button', { class: 'icon-btn leave', type: 'button', 'data-act': 'leave-stage', 'aria-label': t('leaveStage'), title: t('leaveStage'), html: icon.leave }));
   const guestsBadge = h('span', { class: 'live-badge-count', hidden: true });
+  const requestsBadge = h('span', { class: 'live-badge-count', hidden: true });
+  const requestsContainer = h('div', { class: 'live-host-requests-action' }, hostAction('guests', t('requests'), icon.guests), requestsBadge);
   const seatCount = h('span', { class: 'live-seat-count', hidden: true, 'aria-live': 'polite' });
   // Viewers: a labelled pill in the bottom bar so joining as a guest is always obvious
   // (Request to join → Requested → on stage). It is never replaced by a view-only layout.
@@ -110,6 +112,7 @@ function liveChrome({ host = false } = {}) {
   const hostActions = host ? h('nav', { class: 'live-host-actions', 'data-no-swipe': true, 'aria-label': t('liveControls') },
     hostAction('voice', t('effects'), '✦'),
     h('div', { class: 'live-host-guests-action' }, hostAction('multi-guest', t('multiGuest'), icon.guests), seatCount, guestsBadge),
+    requestsContainer,
     hostAction('comments-toggle', t('comments2'), '▤', { 'aria-pressed': 'false' }),
     hostAction('share', t('share'), icon.share),
     hostAction('settings', t('moreOptions'), '···')) : null;
@@ -118,7 +121,7 @@ function liveChrome({ host = false } = {}) {
     h('div', { class: 'live-host', 'data-act': 'profile' }, avatarNode, h('div', {}, name, h('small', { class: 'live-tag' }, t('live'))), host ? null : follow),
     viewers, sound, close);
   const node = h('section', { class: 'slide live-slide' }, grid, brandMark('live'), h('div', { class: 'shade' }), resting, top, host ? null : tools, entryChoice, pinned, comments, hearts, banner, state, host ? requests : null, hostNotices, hostActions, bar);
-  node._refs = { avatarNode, name, follow, viewers: viewers.querySelector('b'), viewersWrap: viewers, sound, cover, background, stage, stageBackdrop, guests, grid, hostLabel, requests, pinned, comments, hearts, banner, state, resting, input, form, tools, micBtn, voiceBtn, camBtn, stageBtn, stageLabel, entryChoice, choiceCount: entryChoice?.querySelector('.live-entry-choice-count'), giftBtn, likeBtn, guestsBadge, seatCount };
+  node._refs = { avatarNode, name, follow, viewers: viewers.querySelector('b'), viewersWrap: viewers, sound, cover, background, stage, stageBackdrop, guests, grid, hostLabel, requests, pinned, comments, hearts, banner, state, resting, input, form, tools, micBtn, voiceBtn, camBtn, stageBtn, stageLabel, entryChoice, choiceCount: entryChoice?.querySelector('.live-entry-choice-count'), giftBtn, likeBtn, guestsBadge, requestsBadge, seatCount };
   // Re-arrange the grid whenever a guest tile appears or leaves (tiles come from both room status and video tracks).
   new MutationObserver(() => layoutGrid(node)).observe(guests, { childList: true });
   return node;
@@ -289,6 +292,10 @@ function applyRoom(slide, session, status) {
     const waiting = members.filter(member => member.state === 'pending' && !member.invited).length;
     r.guestsBadge.hidden = !waiting;
     r.guestsBadge.textContent = String(waiting);
+    if (r.requestsBadge) {
+      r.requestsBadge.hidden = !waiting;
+      r.requestsBadge.textContent = String(waiting);
+    }
     renderRequests(slide, session, status);
   }
 
@@ -1657,14 +1664,9 @@ export class LiveView {
       else if (act === 'moderation') controls.openModeration();
       else if (act === 'comments-toggle') {
         const next = session.settings.comments === 'off' ? 'everyone' : 'off';
-        button.disabled = true;
-        session.control('settings', { comments: next })
-          .then(() => {
-            button.setAttribute('aria-pressed', String(next === 'off'));
-            toast(next === 'off' ? t('commentsOffNote') : t('commentsEnabled'));
-          })
-          .catch(error => toast(error?.message || t('liveUnavailable')))
-          .finally(() => { button.disabled = false; });
+        button.setAttribute('aria-pressed', String(next === 'off'));
+        toast(next === 'off' ? t('commentsOffNote') : t('commentsEnabled'));
+        session.control('settings', { comments: next }).catch(() => {});
       }
       else if (act === 'beautify') {
         const enabled = !stage.classList.contains('host-beautified');

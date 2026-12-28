@@ -150,15 +150,20 @@ export class HostControls {
   async openMultiGuest() {
     this.#renderMultiGuest();
     this.multiGuestSheet.open();
-    if (!this.session.membersAvailable || !this.session.settingsAvailable) return;
-    const settings = this.session.settings;
-    const layout = Number(settings.layout);
-    if (settings.showGuestSlots && settings.layoutStyle === 'featured' && layout > 1) return;
-    if (await run(this.session, 'settings', {
-      showGuestSlots: true,
-      layout: layout > 1 ? layout : 8,
-      layoutStyle: 'featured',
-    }) && this.multiGuestSheet.isOpen) this.#renderMultiGuest();
+    try {
+      if (!this.session.membersAvailable || !this.session.settingsAvailable) return;
+      const settings = this.session.settings;
+      const layout = Number(settings.layout);
+      if (settings.showGuestSlots && settings.layoutStyle === 'featured' && layout > 1) return;
+      await run(this.session, 'settings', {
+        showGuestSlots: true,
+        layout: layout > 1 ? layout : 8,
+        layoutStyle: 'featured',
+      });
+      if (this.multiGuestSheet.isOpen) this.#renderMultiGuest();
+    } catch (error) {
+      console.warn('[live] multi-guest backend settings update skipped/failed gracefully', error);
+    }
   }
   /** Actions for one person; `message` is set when opened from a comment. */
   openPerson(person, message = null) {
