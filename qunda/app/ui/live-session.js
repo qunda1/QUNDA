@@ -770,20 +770,26 @@ export class LiveSession extends Emitter {
   // Realtime channel as fallback. Signals only make the receiver re-read the room; the server state is the authority.
   #signal(kind, { to, ...extra }) {
     if (!to) return;
-    const event = { t: 'sig', id: crypto.randomUUID(), uid: auth.userId, kind, to, ...extra };
+    const event = { t: 'sig', id: crypto.randomUUID(), uid: auth.userId, room: this.live.room, roomSessionId: this.sessionInstanceId, kind, to, ...extra };
     try { this.room?.localParticipant.publishData(encoder.encode(JSON.stringify(event)), { reliable: true, topic: TOPIC, destinationIdentities: [to] }).catch(() => {}); } catch {}
   }
 
   #onSignal(event) {
-    if (event.to !== auth.userId) return;
+    if (event.room && event.room !== this.live.room) {
+      console.warn('[live] dropped or mismatched room ID:', { expectedRoom: this.live.room, receivedRoom: event.room, kind: event.kind, receivedSessionId: event.roomSessionId });
+      return;
+    }
+    if (event.to && event.to !== auth.userId && event.to !== this.live.host.id) {
+      console.warn('[live] dropped signal for different participant:', { expectedUser: auth.userId, receivedUser: event.to, kind: event.kind });
+      return;
+    }
     if (this.host) {
-      // A viewer asked to join, cancelled or left the stage: show it on the host's screen right now.
-      if (['stage-request', 'stage-cancel', 'stage-left'].includes(event.kind)) {
+      // A viewer asked to join, accepted an invite, or left stage: update host screen immediately!
+      if (['stage-request', 'stage-cancel', 'stage-left', 'stage-accept', 'invite-accept', 'stage-approve', 'stage-invite'].includes(event.kind)) {
         this.#refreshSoon();
       }
       return;
     }
-    if (event.uid !== this.live.host.id) return;
     this.#refreshSoon();
   }
 
