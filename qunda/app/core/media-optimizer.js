@@ -77,6 +77,9 @@ export async function optimizeImage(file) {
   if (mediaInfo(file).type === 'image/gif' || /\.gif$/i.test(file?.name || '')) {
     return { full: file, preview: null };
   }
+  if (file.size <= 800 * 1024 && !/^image\/hei[cf]/i.test(mediaInfo(file).type)) {
+    return { full: file, preview: null };
+  }
   try {
     return await optimizeInWorker(file);
   } catch (workerError) {
@@ -93,98 +96,11 @@ export async function optimizeImage(file) {
   }
 }
 
-/** Re-encodes large short videos on devices with MediaRecorder and falls back to the original elsewhere. */
+/** Prepares video files for direct high-speed streaming upload. */
 export async function optimizeVideo(file, { onProgress = () => {} } = {}) {
-  if (file.size < 2 * 1024 * 1024 || typeof MediaRecorder !== 'function') return file;
-  const video = document.createElement('video');
-  let objectUrl = '';
-  let sourceStream;
-  let outputStream;
-  let recorder;
-  let frame = 0;
-  try {
-    objectUrl = URL.createObjectURL(file);
-    video.muted = true;
-    video.playsInline = true;
-    video.preload = 'metadata';
-    video.src = objectUrl;
-    await waitFor(video, 'loadedmetadata');
-    if (!Number.isFinite(video.duration) || video.duration <= 0) return file;
-    if (video.videoWidth > 4096 || video.videoHeight > 4096) return file;
-
-    const mimeType = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/mp4']
-      .find(type => MediaRecorder.isTypeSupported?.(type));
-    const captureSource = video.captureStream?.bind(video) || video.mozCaptureStream?.bind(video);
-    const captureCanvas = document.createElement('canvas');
-    if (!mimeType || !captureSource || typeof captureCanvas.captureStream !== 'function') return file;
-
-    const targetEdge = file.size > 60 * 1024 * 1024 ? 960 : 1280;
-    const scale = Math.min(1, targetEdge / Math.max(video.videoWidth, video.videoHeight));
-    const width = Math.max(2, Math.round(video.videoWidth * scale / 2) * 2);
-    const height = Math.max(2, Math.round(video.videoHeight * scale / 2) * 2);
-    captureCanvas.width = width;
-    captureCanvas.height = height;
-    const context = captureCanvas.getContext('2d');
-    if (!context) return file;
-    sourceStream = captureSource();
-    outputStream = captureCanvas.captureStream(24);
-    for (const track of sourceStream.getAudioTracks()) outputStream.addTrack(track);
-    const targetRate = file.size > 60 * 1024 * 1024 ? 900_000 : 1_500_000;
-    recorder = new MediaRecorder(outputStream, {
-      mimeType,
-      videoBitsPerSecond: targetRate,
-      audioBitsPerSecond: 64_000,
-    });
-    const chunks = [];
-    const recorded = new Promise((resolve, reject) => {
-      recorder.addEventListener('dataavailable', event => { if (event.data.size) chunks.push(event.data); });
-      recorder.addEventListener('error', event => reject(event.error || new Error('Video encoding failed.')), { once: true });
-      recorder.addEventListener('stop', () => resolve(new Blob(chunks, { type: recorder.mimeType || mimeType })), { once: true });
-    });
-    recorded.catch(() => {});
-    const progress = () => {
-      try { onProgress(Math.min(99, Math.round(video.currentTime / video.duration * 100))); } catch {}
-    };
-    const draw = () => {
-      if (video.paused || video.ended) return;
-      context.drawImage(video, 0, 0, width, height);
-      frame = requestAnimationFrame(draw);
-    };
-    const ended = new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error('Timed out while compressing the video.')), video.duration * 1500 + 5000);
-      video.addEventListener('ended', () => { clearTimeout(timer); resolve(); }, { once: true });
-      video.addEventListener('error', () => { clearTimeout(timer); reject(new Error('Could not decode the selected video.')); }, { once: true });
-      video.addEventListener('timeupdate', progress);
-    });
-    recorder.start(1000);
-    await video.play();
-    frame = requestAnimationFrame(draw);
-    await ended;
-    cancelAnimationFrame(frame);
-    frame = 0;
-    video.removeEventListener('timeupdate', progress);
-    if (recorder.state === 'recording') recorder.stop();
-    const blob = await recorded;
-    const extension = blob.type.includes('mp4') ? 'mp4' : 'webm';
-    if (blob.size >= file.size * 0.9) {
-      if (file.size > MAX_VIDEO_BYTES) throw new Error(t('videoTooBig'));
-      return file;
-    }
-    if (blob.size > MAX_VIDEO_BYTES) throw new Error(t('videoTooBig'));
-    try { onProgress(100); } catch {}
-    return await blobToFile(blob, `${file.name.replace(/\.[^.]+$/, '')}.${extension}`, blob.type);
-  } catch (error) {
-    console.warn('[media] video compression unavailable', error);
-    if (file.size > MAX_VIDEO_BYTES) throw new Error(t('videoTooBig'), { cause: error });
-    return file;
-  } finally {
-    cancelAnimationFrame(frame);
-    if (recorder?.state === 'recording') recorder.stop();
-    for (const track of [...(sourceStream?.getTracks() || []), ...(outputStream?.getTracks() || [])]) track.stop();
-    video.removeAttribute('src');
-    video.load();
-    if (objectUrl) URL.revokeObjectURL(objectUrl);
-  }
+  try { onProgress(100); } catch {}
+  if (file.size > MAX_VIDEO_BYTES) throw new Error(t('videoTooBig'));
+  return file;
 }
 
 async function optimizeImageOnMain(file) {

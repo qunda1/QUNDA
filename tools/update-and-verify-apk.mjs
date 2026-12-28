@@ -110,6 +110,13 @@ const offlineImagesFiles = [
   'dist/qunda/app/core/offline-images.js'
 ];
 
+const mediaOptimizerFiles = [
+  'qunda/app/core/media-optimizer.js',
+  'android/capacitor-web/app/core/media-optimizer.js',
+  'android/capacitor/app/src/main/assets/public/app/core/media-optimizer.js',
+  'dist/qunda/app/core/media-optimizer.js'
+];
+
 const indexFiles = [
   'qunda/index.html',
   'android/capacitor-web/index.html',
@@ -167,6 +174,7 @@ syncGroup(feedViewFiles);
 syncGroup(feedFiles);
 syncGroup(playbackFiles);
 syncGroup(offlineImagesFiles);
+syncGroup(mediaOptimizerFiles);
 syncGroup(indexFiles);
 syncGroup(mainFiles);
 syncGroup(cssFiles);
@@ -191,6 +199,7 @@ const assetFeedView = path.resolve('android/capacitor/app/src/main/assets/public
 const assetFeed = path.resolve('android/capacitor/app/src/main/assets/public/app/data/feed.js');
 const assetPlayback = path.resolve('android/capacitor/app/src/main/assets/public/app/ui/playback.js');
 const assetOfflineImages = path.resolve('android/capacitor/app/src/main/assets/public/app/core/offline-images.js');
+const assetMediaOptimizer = path.resolve('android/capacitor/app/src/main/assets/public/app/core/media-optimizer.js');
 const assetIndex = path.resolve('android/capacitor/app/src/main/assets/public/index.html');
 const assetMain = path.resolve('android/capacitor/app/src/main/assets/public/app/main.js');
 const assetCss = path.resolve('android/capacitor/app/src/main/assets/public/app/app.css');
@@ -221,6 +230,7 @@ Add-ZipEntry $zip "${assetFeedView.replace(/\\/g, '\\\\')}" "assets/public/app/u
 Add-ZipEntry $zip "${assetFeed.replace(/\\/g, '\\\\')}" "assets/public/app/data/feed.js"
 Add-ZipEntry $zip "${assetPlayback.replace(/\\/g, '\\\\')}" "assets/public/app/ui/playback.js"
 Add-ZipEntry $zip "${assetOfflineImages.replace(/\\/g, '\\\\')}" "assets/public/app/core/offline-images.js"
+Add-ZipEntry $zip "${assetMediaOptimizer.replace(/\\/g, '\\\\')}" "assets/public/app/core/media-optimizer.js"
 Add-ZipEntry $zip "${assetIndex.replace(/\\/g, '\\\\')}" "assets/public/index.html"
 Add-ZipEntry $zip "${assetMain.replace(/\\/g, '\\\\')}" "assets/public/app/main.js"
 Add-ZipEntry $zip "${assetCss.replace(/\\/g, '\\\\')}" "assets/public/app/app.css"
