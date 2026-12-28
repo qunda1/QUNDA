@@ -563,7 +563,13 @@ html[data-view="home"].feed-clean-active .bottombar {
 .live-bar .icon-btn.gift { color: #ffc93c; box-shadow: inset 0 0 0 1px rgba(255,201,60,.32); }
 .live-bar .icon-btn.like { color: var(--accent); }
 .live-bar .icon-btn.off { color: var(--accent); opacity: .7; }
-.go-live-fab { position: absolute; z-index: 5; right: 12px; top: calc(56px + env(safe-area-inset-top)); }
+.go-live-fab { display: none !important; }
+.live-join-sheet { max-height: min(70dvh, 480px); }
+.live-join-content { display: flex; flex-direction: column; gap: 16px; padding: 8px 4px 16px; }
+.live-join-status { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px; border-radius: 16px; background: rgba(15,18,48,.7); border: 1px solid rgba(255,255,255,.1); text-align: center; }
+.live-join-status.pending .live-status-icon { font-size: 32px; animation: pulse 1.5s infinite; }
+.live-join-actions { display: flex; gap: 10px; margin-top: 8px; }
+.live-join-actions .pill-btn { flex: 1; min-height: 44px; }
 .host-stage { position: fixed; inset: 0; z-index: 40; }
 .live-state:has(> button) { background: none; padding: 0; }
 .live-cell-name { display: flex; align-items: center; gap: 6px; }

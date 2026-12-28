@@ -547,6 +547,65 @@ function connectUi(slide, session) {
   return () => { offs.forEach(off => off()); audio.remove(); };
 }
 
+export class JoinRequestSheet {
+  constructor(session) {
+    this.session = session;
+    this.sheet = new Sheet({ title: t('requestJoin'), className: 'lc-sheet live-join-sheet' });
+    this.mode = 'audio';
+  }
+
+  open() {
+    this.#render();
+    this.sheet.open();
+  }
+
+  close() {
+    this.sheet.close();
+  }
+
+  #render() {
+    const stage = this.session?.stage || 'audience';
+    const container = h('div', { class: 'live-join-content' });
+
+    if (stage === 'requested') {
+      container.append(
+        h('div', { class: 'live-join-status pending' },
+          h('span', { class: 'live-status-icon' }, '⏳'),
+          h('b', {}, t('requested')),
+          h('small', {}, 'Waiting for host approval...')
+        ),
+        actionBtn('Cancel Request', () => {
+          this.session?.cancelStageRequest?.();
+          this.close();
+        }, 'pill-btn secondary')
+      );
+    } else {
+      const modeSeg = segmented('joinMode', [
+        ['audio', '🎤 Microphone Only'],
+        ['video', '📹 Camera & Microphone'],
+      ], this.mode, val => { this.mode = val; });
+
+      container.append(
+        h('p', { class: 'lc-note' }, 'Choose how you would like to participate when approved by the host:'),
+        modeSeg,
+        h('div', { class: 'live-join-actions' },
+          actionBtn(t('requestJoin'), async () => {
+            try {
+              await this.session?.requestStage?.({ audioOnly: this.mode === 'audio' });
+              toast(t('requested'));
+              this.close();
+            } catch (error) {
+              toast(error?.message || t('liveUnavailable'));
+            }
+          }, 'pill-btn hot'),
+          actionBtn(t('cancel'), () => this.close(), 'pill-btn secondary')
+        )
+      );
+    }
+    this.sheet.body.replaceChildren(container);
+  }
+}
+
 /** Shows a message with a Retry button in the slide's status pill. */
 function showRetry(slide, message) {
   const r = slide._refs;
@@ -837,8 +896,7 @@ export class LiveView {
     });
     session.on('removed', () => {
       if (this.session !== session) return;
-      slide._refs.state.hidden = false;
-      slide._refs.state.textContent = t('removedYou');
+      toast(t('removedYou'));
       setTimeout(() => { if (this.session === session) { this.#leave(); this.pager.next(); } }, 2600);
     });
     session.on('invited', () => {
@@ -912,11 +970,11 @@ export class LiveView {
       else if (act === 'retry') { if (slide === this.pager.slideAt(this.pager.index)) { this.#leave(); this.#join(); } }
       else if (act === 'close') this.hooks.onClose();
       else if (act === 'stage') {
-        // The button is in the bar from the first frame; until the room is connected a tap just says so.
         if (!this.hooks.requireLogin()) return;
         if (this.session && slide === this.activeSlide) {
           if (slide._refs.entryChoice) slide._refs.entryChoice.hidden = true;
-          this.#stageRequest();
+          const requestSheet = new JoinRequestSheet(this.session);
+          requestSheet.open();
         } else toast(t('joining'));
       }
       else if (act === 'watch') {
