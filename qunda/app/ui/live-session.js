@@ -112,8 +112,10 @@ async function requestToken(live, host, { direct = false, stage = false } = {}) 
     if (!payload?.token) {
       try { payload = await directToken(body); }
       catch (error) {
-        console.error('[live] direct token fallback failed:', { status: error?.status || 0, message: error?.message || String(error) });
-        throw lastError || error;
+        const status = error?.status || error?.statusCode || 0;
+        const debugMsg = `[QUNDA_LIVE_DEBUG] LIVE token request failed | URL: ${config.livekit.tokenEndpoint} | Status: ${status} | Exception: ${error?.message || String(error)}`;
+        console.error(debugMsg, error);
+        throw Object.assign(new Error(debugMsg), { status: status || 503 });
       }
     }
   }

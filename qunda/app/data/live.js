@@ -114,7 +114,8 @@ export async function createSession({ room, title, scope = 'public' }) {
     });
     return { ...(rows?.[0] || {}), room_name: freshRoom, roomSessionId };
   } catch (error) {
-    console.error('[live] createSession exception logged; continuing with local room session:', error);
+    const status = error?.status || error?.statusCode || 0;
+    console.error(`[QUNDA_LIVE_DEBUG] createSession failed | URL: mw_video_live_sessions | Status: ${status} | Exception: ${error?.message || String(error)}`, error);
     return { room_name: freshRoom, roomSessionId, host_id: auth.userId, title, scope, is_live: true, status: 'live' };
   }
 }
