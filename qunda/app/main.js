@@ -446,6 +446,14 @@ function showLive(room = null) {
 }
 function openGoLive() {
   if (!requireLogin()) return;
+  $('feedView').hidden = true;
+  $('exploreView').hidden = true;
+  $('walkieView').hidden = true;
+  $('liveView').hidden = false;
+  shell.dataset.view = 'live';
+  syncPlayback();
+  setNav('live');
+  if (!location.hash.startsWith('#live')) history.pushState({ live: true }, '', '#live');
   liveView().then(view => {
     if (window.isSecureContext && navigator.mediaDevices?.getUserMedia) playback.suspend(true);
     view.openGoLive();
