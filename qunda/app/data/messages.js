@@ -209,7 +209,17 @@ function connect() {
       if (message?.sender_id && message?.receiver_id) {
         const peer = String(message.sender_id) === me ? String(message.receiver_id) : String(message.sender_id);
         if (payload.eventType === 'DELETE') forgetMessage(message.id, peer);
-        else rememberMessage(peer, message);
+        else {
+          rememberMessage(peer, message);
+          if (payload.eventType === 'INSERT' && String(message.receiver_id) === me) {
+            import('./profiles.js').then(({ profiles }) => profiles.one(message.sender_id)).then(sender => {
+              const name = sender?.name || 'Someone';
+              toast(`💬 New message from ${name}: ${(message.body || '').slice(0, 40)}`);
+            }).catch(() => {
+              toast(`💬 New message received`);
+            });
+          }
+        }
       }
       listeners.forEach(fn => { try { fn({ type: payload.eventType, message }); } catch {} });
       if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') inbox.refresh();
@@ -223,7 +233,7 @@ function connect() {
       channel = null;
       console.warn(`[messages] realtime ${status.toLowerCase()}.`);
       void sb.removeChannel(nextChannel).catch(error => console.warn('[messages] stale realtime channel cleanup failed.', error));
-      setTimeout(() => { if (auth.userId === me && listeners.size) connect(); }, 1000);
+      setTimeout(() => { if (auth.userId === me) connect(); }, 1000);
     });
   })();
   connecting = task;
@@ -240,6 +250,7 @@ function connect() {
   });
 }
 
+// Auto-connect realtime DM listener and unread badge watcher when signed in
 bus.on('auth', async () => {
   const old = channel;
   channel = null;
@@ -247,11 +258,11 @@ bus.on('auth', async () => {
     try { await (await supabase()).removeChannel(old); }
     catch (error) { console.warn('[messages] old realtime channel could not be removed.', error); }
   }
-  if (auth.signedIn() && listeners.size) connect();
+  if (auth.signedIn()) connect();
 });
 
 window.addEventListener('online', () => {
-  if (!auth.signedIn() || !listeners.size) return;
+  if (!auth.signedIn()) return;
   const old = channel;
   channel = null;
   const reconnect = async () => {
@@ -263,6 +274,16 @@ window.addEventListener('online', () => {
   };
   void reconnect().catch(error => console.warn('[messages] realtime reconnect failed.', error));
 });
+
+window.addEventListener('focus', () => {
+  if (auth.signedIn()) inbox.refresh();
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && auth.signedIn()) inbox.refresh();
+});
+
+if (auth.signedIn()) connect();
 
 /** People search for starting a new conversation (name or @username). */
 export async function searchPeople(query, { recent = false } = {}) {
