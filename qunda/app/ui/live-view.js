@@ -1607,7 +1607,9 @@ export class LiveView {
       const statusRequest = endLive ? endSession(room).catch(error => { statusError = error; }) : Promise.resolve();
       stage.remove();
       returnBar.remove();
-      this.hooks.onClose();
+      if (userAction) {
+        this.hooks.onClose();
+      }
       await Promise.all([endRequest, statusRequest]);
       try { await localLeave; } catch (error) { endError ||= error; }
       lives.refresh();
