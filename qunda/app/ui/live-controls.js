@@ -323,10 +323,7 @@ export class HostControls {
     if (keepInputs && this.settingsSheet.body.contains(document.activeElement) && document.activeElement.matches('input[type="text"], input[type="url"]')) return;
     const close = h('button', { class: 'lc-sheet-close', type: 'button', 'aria-label': t('close'), onclick: () => this.settingsSheet.close() }, '×');
     const header = h('header', { class: 'lc-sheet-header' }, h('strong', {}, t('liveSettings')), close);
-    const audience = settingRow(t('liveWhoCanWatch'), s.live.scope === 'followers' ? t('followersOnly') : t('everyone'), () => {
-      this.#renderAudience();
-      this.audienceSheet.open();
-    });
+
     const noise = toggleRow(t('noiseSuppression'), s.noiseSuppression !== false, (enabled, input) => {
       s.setNoiseSuppression(enabled).then(() => toast(t('liveSettingSaved'))).catch(error => {
         input.checked = !enabled;
@@ -335,11 +332,7 @@ export class HostControls {
         toast(t('liveSettingFailed'));
       });
     });
-    const giftPreferences = toggleRow(t('giftPreferences'), settings.giftsEnabled !== false, enabled => {
-      void run(s, 'settings', { giftsEnabled: enabled }, t('liveSettingSaved'));
-    });
-    const practice = toggleRow(t('practiceMode'), this.preferences.practiceMode === true,
-      enabled => this.#savePreference('practiceMode', enabled));
+
     const qualityOptions = [
       ['auto', t('liveQualityAuto')],
       ['standard', t('liveQualityStandard')],
@@ -348,32 +341,15 @@ export class HostControls {
     const quality = settingRow(t('liveQuality'),
       qualityOptions.find(([value]) => value === this.preferences.quality)?.[1] || t('liveQualityAuto'),
       () => this.#renderPreferenceOptions('quality', t('liveQuality'), qualityOptions));
-    const assistant = toggleRow(t('liveAiAssistant'), this.preferences.liveAiAssistant === true,
-      enabled => this.#savePreference('liveAiAssistant', enabled));
-    const moderators = settingRow(t('moderators'), t('moderation'), () => this.openModeration());
-    const groupChats = toggleRow(t('groupChats'), this.preferences.groupChats === true,
-      enabled => this.#savePreference('groupChats', enabled));
-    const rankings = toggleRow(t('rankings'), this.preferences.rankings !== false,
-      enabled => this.#savePreference('rankings', enabled));
-    const recordings = toggleRow(t('liveRecordings'), this.preferences.liveRecordings === true,
-      enabled => this.#savePreference('liveRecordings', enabled));
-    const monitoring = toggleRow(t('voiceMonitoring'), this.preferences.voiceMonitoring === true,
-      enabled => this.#savePreference('voiceMonitoring', enabled));
-    const stability = toggleRow(t('optimiseStability'), this.preferences.optimiseStability !== false,
-      enabled => this.#savePreference('optimiseStability', enabled));
+
+    const moderation = settingRow(t('commentSafety') || 'Comments & Moderation', t('moderation'), () => this.openModeration());
+    const blockedAccounts = settingRow(t('blockedAccounts'), t('removedPeople'), () => this.openModeration());
+
     this.settingsSheet.body.replaceChildren(
       header,
-      section(t('liveAudioVideo'), monitoring, stability),
-      section(t('liveAudience'), audience, practice, settingRow(t('aboutMe'), t('profile'), () => {
-        this.openProfile?.({ id: auth.userId, name: auth.name });
-      }), quality, noise, assistant),
-      section(t('liveSafety'), settingRow(t('markedViewers'), t('viewersTitle'), () => this.openViewers()),
-        settingRow(t('mutedAccounts'), t('mutedCommenters'), () => this.openModeration()),
-        settingRow(t('blockedAccounts'), t('removedPeople'), () => this.openModeration()),
-        settingRow(t('commentSafety'), t('moderation'), () => this.openModeration()),
-        moderators),
-      section(t('liveCommunity'), giftPreferences, groupChats, rankings, recordings),
-      section(t('guests'), settingRow(t('multiGuestSettings'), t('guestLayout'), () => this.openMultiGuest())));
+      section(t('liveAudioVideo'), noise, quality),
+      section(t('liveSafety'), moderation, blockedAccounts)
+    );
   }
 
   #renderAudience() {
@@ -403,14 +379,12 @@ export class HostControls {
     const s = this.session, settings = s.settings;
     const settingsAvailable = s.settingsAvailable;
     const cards = [
-      ['fullscreen', 2, t('layoutFullScreen')], ['featured', 3, t('layoutFluidPanel')],
-      ['fullscreen', 5, t('layoutFluidGrid')], ['fullscreen', 9, t('layoutFixedGrid')],
-      ['featured', 2, t('layoutSideBySide')], ['featured', 4, t('layoutSpotlight')],
-      ['fullscreen', 5, t('layoutRoundtableOne')], ['featured', 8, t('layoutRoundtableTwo')],
+      ['featured', 2, t('layoutSideBySide') || 'Side by side'],
+      ['fullscreen', 4, t('layoutFluidGrid') || 'Grid'],
+      ['featured', 4, t('layoutSpotlight') || 'Spotlight'],
     ];
     let selectedIndex = this.selectedGuestLayout ?? cards.findIndex(([style, count]) =>
       style === (settings.layoutStyle === 'featured' ? 'featured' : 'fullscreen') && Number(count) === Number(settings.layout));
-    if (selectedIndex < 0) selectedIndex = cards.findIndex(([style]) => style === (settings.layoutStyle === 'featured' ? 'featured' : 'fullscreen'));
     if (selectedIndex < 0) selectedIndex = 0;
     const grid = h('div', { class: 'gl-layout-cards' }, ...cards.map(([style, count, label], index) => h('button', {
       class: `gl-layout-card${index === selectedIndex ? ' is-selected' : ''}`, type: 'button',
@@ -431,7 +405,7 @@ export class HostControls {
       return run(s, 'settings', { autoAcceptRequests: value, whoCanJoin: value ? 'everyone' : 'followers', allowRequests: true })
         .then(ok => { if (!ok) input.checked = !value; });
     });
-    const audience = [['everyone', t('everyone')], ['followers', t('followers')], ['friends', t('friends')], ['gifters', t('gifters')]];
+    const audience = [['everyone', t('everyone')], ['followers', t('followers')]];
     const guestAudienceChoice = ['everyone', 'followers', 'friends', 'gifters'].includes(settings.whoCanJoin) ? settings.whoCanJoin : 'followers';
     autoAccept.querySelector('input').disabled = !settingsAvailable;
     const radios = h('div', { class: 'gl-audience-options', role: 'radiogroup', 'aria-label': t('admission') },

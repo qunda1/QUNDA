@@ -54,7 +54,7 @@ function liveChrome({ host = false } = {}) {
   const background = h('div', { class: 'live-host-background', hidden: true, 'aria-hidden': 'true' },
     h('img', { class: 'live-host-background-image', alt: '', hidden: true }),
     h('video', { class: 'live-host-background-video', muted: true, loop: true, playsinline: true, preload: 'metadata', hidden: true }));
-  const stageBackdrop = h('div', { class: 'live-stage-backdrop', 'aria-hidden': 'true' }, brandMark('stage'));
+  const stageBackdrop = h('div', { class: 'live-stage-backdrop', 'aria-hidden': 'true' });
   const stage = h('div', { class: 'live-stage' }, stageBackdrop);
   const guests = h('div', { class: 'live-guests' });
   // Host cell + allocated guest seats share one grid, including seats that have not been filled yet.
@@ -112,12 +112,8 @@ function liveChrome({ host = false } = {}) {
     h('div', { class: 'live-host-guests-action' }, hostAction('multi-guest', t('multiGuest'), icon.guests), seatCount, guestsBadge),
     hostAction('comments-toggle', t('comments2'), '▤', { 'aria-pressed': 'false' }),
     hostAction('share', t('share'), icon.share),
-    hostAction('beautify', t('beautify'), '✧', { 'aria-pressed': 'false' }),
     hostAction('settings', t('moreOptions'), '···')) : null;
-  const hostNotices = host ? h('aside', { class: 'live-host-notices' },
-    h('button', { class: 'live-guideline', type: 'button', 'data-act': 'moderation' }, 'ⓘ ', t('liveGuidelines')),
-    h('div', { class: 'live-viewer-notice' }, h('span', {}, t('liveViewerNotice')),
-      h('button', { type: 'button', 'aria-label': t('dismiss'), onclick: event => event.currentTarget.parentElement.remove() }, '×'))) : null;
+  const hostNotices = null;
   const top = h('div', { class: 'live-top' },
     h('div', { class: 'live-host', 'data-act': 'profile' }, avatarNode, h('div', {}, name, h('small', { class: 'live-tag' }, t('live'))), host ? null : follow),
     viewers, sound, close);
