@@ -1,4 +1,5 @@
 import { config } from '../config.js';
+import { device } from './device.js';
 
 const DATABASE = 'mw-offline-images-v1';
 const STORE = 'images';
@@ -326,6 +327,9 @@ export async function offlineVideoSource(url) {
 export function saveViewedVideo(url) {
   if (!/^https?:\/\//i.test(String(url || '')) || pendingSaves.has(url)) {
     return pendingSaves.get(url) || Promise.resolve();
+  }
+  if (device.lowEnd || device.saveData || device.slowNetwork) {
+    return Promise.resolve();
   }
   const task = (async () => {
     if (await offlineVideoSource(url)) return;

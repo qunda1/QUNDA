@@ -83,16 +83,18 @@ class Playback {
       video.pause();
       this.requestedSources.set(video, url);
       this.userPaused.delete(video);
-      if (navigator.onLine === false) {
-        void offlineVideoSource(url).then(cached => {
-          if (this.requestedSources.get(video) !== url || !this.observed.has(video)) return;
-          video.src = cached || url;
+      void offlineVideoSource(url).then(cached => {
+        if (this.requestedSources.get(video) !== url || !this.observed.has(video)) return;
+        const targetSrc = cached || (navigator.onLine !== false ? url : '');
+        if (targetSrc) {
+          video.src = targetSrc;
           video.load();
           if (this.visible.has(video) && video.paused) this.#play(video);
-        });
-      } else {
-        video.src = url;
-        video.load();
+        } else {
+          video.dispatchEvent(new Event('error'));
+        }
+      });
+      if (navigator.onLine !== false) {
         void saveViewedVideo(url);
       }
     } else if (preloadChanged && distance !== 0 && video.paused) video.load();
