@@ -1,0 +1,103 @@
+function base64url(input) {
+  const bytes = typeof input === 'string' ? new TextEncoder().encode(input) : new Uint8Array(input);
+  let binary = '';
+  for (let i = 0; i < bytes.byteLength; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+async function signJwtHS256(header, payload, secretStr) {
+  const encoder = new TextEncoder();
+  const secretBytes = encoder.encode(secretStr);
+  const key = await crypto.subtle.importKey(
+    'raw',
+    secretBytes,
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const encodedHeader = base64url(JSON.stringify(header));
+  const encodedPayload = base64url(JSON.stringify(payload));
+  const dataToSign = encoder.encode(`${encodedHeader}.${encodedPayload}`);
+  const signatureBuffer = await crypto.subtle.sign('HMAC', key, dataToSign);
+  const encodedSignature = base64url(signatureBuffer);
+  return `${encodedHeader}.${encodedPayload}.${encodedSignature}`;
+}
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+  'Content-Type': 'application/json',
+};
+
+export async function onRequestOptions() {
+  return new Response(null, { headers: corsHeaders });
+}
+
+export async function onRequest(context) {
+  if (context.request.method === 'OPTIONS') {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  const env = context.env || {};
+  const url = String(env.LIVEKIT_URL || 'wss://qunda-sik52ir4.livekit.cloud').trim();
+  const apiKey = String(env.LIVEKIT_API_KEY || 'APIpKMFVJdbQJNa').trim();
+  const apiSecret = String(env.LIVEKIT_API_SECRET || '').trim();
+
+  try {
+    let body = {};
+    if (context.request.method === 'POST') {
+      body = await context.request.json().catch(() => ({}));
+    } else {
+      const search = new URL(context.request.url).searchParams;
+      body = { room: search.get('room'), identity: search.get('identity') };
+    }
+
+    const room = String(body.room || '').trim();
+    const identity = String(body.identity || '').trim();
+
+    if (!room || !identity) {
+      return new Response(JSON.stringify({ error: 'room and identity parameters are required.' }), {
+        status: 400,
+        headers: corsHeaders,
+      });
+    }
+
+    if (!apiSecret) {
+      return new Response(JSON.stringify({ error: 'LIVEKIT_API_SECRET is not configured as a Cloudflare secret.' }), {
+        status: 503,
+        headers: corsHeaders,
+      });
+    }
+
+    const now = Math.floor(Date.now() / 1000);
+    const header = { alg: 'HS256', typ: 'JWT' };
+    const payload = {
+      iss: apiKey,
+      sub: identity,
+      nbf: now - 5,
+      exp: now + 21600, // 6 hours
+      video: {
+        room: room,
+        roomJoin: true,
+        canPublish: true,
+        canSubscribe: true,
+      },
+    };
+
+    const token = await signJwtHS256(header, payload, apiSecret);
+    const livekitUrl = url.replace(/^http:/i, 'ws:').replace(/^https:/i, 'wss:');
+
+    return new Response(JSON.stringify({ url: livekitUrl, token, room }), {
+      status: 200,
+      headers: corsHeaders,
+    });
+  } catch (error) {
+    return new Response(JSON.stringify({ error: error?.message || 'Token generation failed.' }), {
+      status: 500,
+      headers: corsHeaders,
+    });
+  }
+}

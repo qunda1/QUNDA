@@ -8,6 +8,8 @@ compatibility_flags = ["nodejs_compat"]
 [vars]
 SUPABASE_URL = "https://fqruvgmwvxfqghuamdcq.supabase.co"
 VITE_SUPABASE_URL = "https://fqruvgmwvxfqghuamdcq.supabase.co"
+LIVEKIT_URL = "wss://qunda-sik52ir4.livekit.cloud"
+LIVEKIT_API_KEY = "APIpKMFVJdbQJNa"
 
 [[r2_buckets]]
 binding = "R2_BUCKET"
