@@ -1503,7 +1503,8 @@ export class LiveView {
     let room = existingLive?.room || `mw-${mode}-live-${crypto.randomUUID()}`;
     const live = existingLive || { room, title: title || t('live'), mode, initialSettings, host: { id: auth.userId, name: auth.name, avatar: profiles.peek(auth.userId)?.avatar || '' } };
     paintLive(stage, live);
-    document.body.append(stage);
+    this.root.replaceChildren(stage);
+    this.root.hidden = false;
     const minimizeButton = h('button', {
       class: 'icon-btn live-minimize', type: 'button', 'data-act': 'minimize',
       'aria-label': t('minimizeLive'), title: t('minimizeLive'),
@@ -1612,6 +1613,7 @@ export class LiveView {
       const statusRequest = endLive ? endSession(room).catch(error => { statusError = error; }) : Promise.resolve();
       stage.remove();
       returnBar.remove();
+      this.root.replaceChildren(this.surface, this.empty, this.goLiveBtn);
       if (userAction) {
         this.hooks.onClose();
       }
