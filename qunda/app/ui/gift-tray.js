@@ -24,21 +24,28 @@ function getUserCurrency() {
   return 'TZS'; // TZ -> TZS default
 }
 
-function getGiftTzsPrice(item, index = 0) {
-  if (item?.key === 'maua' || index === 0) return 100; // Flower = 100 TZS
-  const rank = Math.max(1, index);
-  return Math.max(100, Math.round(100 * Math.pow(1.35, rank)));
+function formatCompactMoney(amount, currencyCode) {
+  const curr = FX_RATES[currencyCode] || FX_RATES.TZS;
+  const converted = Math.max(0.01, amount * curr.rate);
+  const formatter = new Intl.NumberFormat('en', {
+    notation: 'compact',
+    maximumFractionDigits: converted >= 1000000 ? 1 : 0
+  });
+  const formattedNum = formatter.format(converted);
+  if (currencyCode === 'TZS' || currencyCode === 'KES') return `${formattedNum} ${currencyCode}`;
+  return `${curr.symbol}${formattedNum}`;
 }
 
-function formatGiftMoney(coins, giftKey, index = 0) {
-  const tzs = getGiftTzsPrice({ key: giftKey, coins }, index);
+function getGiftTzsPrice(coins) {
+  // Linear formula: 1 coin = 1,000 TZS (Flower = 0.1 coin = 100 TZS)
+  const val = Number(coins) || 0.1;
+  return val * 1000;
+}
+
+function formatGiftMoney(coins) {
+  const tzs = getGiftTzsPrice(coins);
   const currCode = getUserCurrency();
-  const curr = FX_RATES[currCode] || FX_RATES.TZS;
-  const converted = Math.max(0.01, tzs * curr.rate);
-  if (curr.decimals === 0) {
-    return `${Math.max(1, Math.round(converted)).toLocaleString()} ${currCode}`;
-  }
-  return `${curr.symbol}${converted.toFixed(2)}`;
+  return formatCompactMoney(tzs, currCode);
 }
 
 export class GiftTray {
@@ -98,18 +105,20 @@ export class GiftTray {
 
   #render(items) {
     this.currencySelect.value = getUserCurrency();
-    this.grid.replaceChildren(...(items || []).map((item, index) => {
-      const moneyStr = formatGiftMoney(item.coins, item.key, index);
+    this.grid.replaceChildren(...(items || []).map(item => {
+      const moneyStr = formatGiftMoney(item.coins);
       return h('button', {
         class: `gift-item${item.key === this.selectedGift ? ' selected' : ''}`,
         type: 'button',
         'data-gift': item.key,
         'aria-pressed': item.key === this.selectedGift ? 'true' : 'false',
-        title: `${item.name} - ${item.description || ''}`.trim()
+        title: `${item.name} - ${item.description || ''}`.trim(),
+        style: 'display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px; padding: 8px 4px;'
       },
-        h('span', { class: 'gift-icon' }, item.icon || '🎁'),
-        h('small', {}, item.name),
-        h('em', {}, `🪙 ${formatNumber(item.coins)} · ${moneyStr}`));
+        h('span', { class: 'gift-icon', style: 'font-size: 26px;' }, item.icon || '🎁'),
+        h('span', { class: 'gift-name', style: 'font-weight: 600; font-size: 11.5px; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;' }, item.name),
+        h('span', { class: 'gift-coins', style: 'font-size: 10.5px; opacity: 0.9;' }, `🪙 ${formatNumber(item.coins)}`),
+        h('span', { class: 'gift-money', style: 'font-size: 10.5px; font-weight: 700; color: #facc15;' }, moneyStr));
     }));
   }
 
