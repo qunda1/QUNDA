@@ -23,7 +23,7 @@ const pageUrl = (scope, before, limit = config.feed.pageSize) => {
 async function fetchPage(scope, before) {
   if (scope !== 'foryou' && !auth.userId) return { posts: [], next: null };
   const limit = scope === 'foryou' && !before ? INITIAL_FEED_PAGE_SIZE : config.feed.pageSize;
-  const page = await api(pageUrl(scope, before, limit), { timeout: 9000 });
+  const page = await api(pageUrl(scope, before, limit), { timeout: 18000 });
   if (!page || typeof page !== 'object' || !Array.isArray(page.posts)) {
     throw new Error('The feed service returned an invalid posts page.');
   }

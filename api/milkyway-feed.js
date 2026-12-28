@@ -120,8 +120,8 @@ async function page({ ctx, query }) {
     authorIds.length ? quiet(ctx.rest(`mw_profiles?id=${inList(authorIds)}&select=id,display_name,username,avatar_url`)) : [],
     authorIds.length ? quiet(ctx.rpc('mw_privacy_flags', { p_ids: authorIds })) : {},
     quiet(ctx.rpc('mw_post_audiences', { p_ids: ids })),
-    quiet(ctx.rest(`mw_signals?post_id=${inList(ids)}&kind=eq.light&select=post_id,user_id&limit=10000`)),
-    quiet(ctx.rest(`mw_echoes?post_id=${inList(ids)}&select=post_id&limit=10000`)),
+    quiet(ctx.rest(`mw_signals?post_id=${inList(ids)}&kind=eq.light&select=post_id,user_id&limit=1000`)),
+    quiet(ctx.rest(`mw_echoes?post_id=${inList(ids)}&select=post_id&limit=1000`)),
     savedAmong(ctx, ids),
   ]);
 

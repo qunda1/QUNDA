@@ -515,7 +515,7 @@ export class FeedView {
         if (source === this.source && this.statusKind === 'loading' && !this.pager.items.length) {
           this.#setStatus('feedLoadFailed');
         }
-      }, 8000);
+      }, 20000);
       this.status.replaceChildren(h('div', { class: 'skeleton-slide', 'aria-busy': 'true', 'aria-label': t('loading') }, h('i'), h('b'), h('span'), h('strong', { class: 'loading-label' }, t('loading'))));
       return;
     }
