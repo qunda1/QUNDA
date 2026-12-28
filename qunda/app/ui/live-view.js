@@ -424,10 +424,8 @@ function renderRequests(slide, session, status) {
       });
       return h('div', { class: 'live-request', 'data-uid': cssId(member.userId) },
         avatar(member, 30), h('span', { class: 'live-request-name' }, displayName(member.name)), approve, reject);
-    }),
-    pending.length > REQUESTS_SHOWN
-      ? h('button', { class: 'live-requests-more', type: 'button', 'data-act': 'guests' }, `+${pending.length - REQUESTS_SHOWN} · ${t('requests')}`)
-      : null,
+    })
+  );
   );
 }
 

@@ -426,10 +426,7 @@ export class HostControls {
       h('header', { class: 'lc-sheet-header' },
         h('button', { class: 'lc-sheet-back', type: 'button', 'aria-label': t('back'), onclick: () => this.multiGuestSheet.close() }, '‹'),
         h('strong', {}, t('multiGuestSettings'))),
-      section(t('guestLayout'),
-        h('div', { class: 'gl-layout-heading' }, h('b', {}, t('guestLayout')),
-          h('button', { class: 'gl-show-all', type: 'button', onclick: () => grid.classList.toggle('show-all') }, t('showAll'))),
-        grid),
+      section(t('guestLayout'), grid),
       section(t('admission'), autoAccept, radios, note(t('guestAdmissionSupportNote'))));
     if (!s.membersAvailable) {
       this.multiGuestSheet.body.append(section(t('guests'), note(t('liveUnavailable'))));

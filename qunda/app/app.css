@@ -564,6 +564,8 @@ html[data-view="home"].feed-clean-active .bottombar {
 .live-bar .icon-btn.like { color: var(--accent); }
 .live-bar .icon-btn.off { color: var(--accent); opacity: .7; }
 .go-live-fab { display: none !important; }
+.live-requests-pill { position: absolute; z-index: 10; top: calc(env(safe-area-inset-top) + 54px); left: 12px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 99px; background: linear-gradient(135deg, rgba(239,68,68,.95), rgba(220,38,38,.9)); color: #fff; font-size: 12px; font-weight: 800; border: 0; box-shadow: 0 4px 16px rgba(239,68,68,.4); cursor: pointer; pointer-events: auto; }
+.live-requests-pill .live-badge-count { position: static; background: #fff; color: #dc2626; font-weight: 900; border-radius: 99px; padding: 1px 6px; font-size: 11px; }
 .live-join-sheet { max-height: min(70dvh, 480px); }
 .live-join-content { display: flex; flex-direction: column; gap: 16px; padding: 8px 4px 16px; }
 .live-join-status { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px; border-radius: 16px; background: rgba(15,18,48,.7); border: 1px solid rgba(255,255,255,.1); text-align: center; }
