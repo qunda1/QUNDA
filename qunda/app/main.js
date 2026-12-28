@@ -693,12 +693,9 @@ const isSlowNetwork = () => !!networkConnection && (
   || /^(?:2g|slow-2g)$/i.test(networkConnection.effectiveType || '')
 );
 const updateNetworkBanner = () => {
-  const online = isOnline();
-  const visible = !online || isSlowNetwork();
-  $('netBanner').hidden = !visible;
-  $('netBannerMessage').textContent = online ? t('slowConnection') : t('offline');
-  $('netBannerRetry').textContent = t('networkRetry');
-  return visible;
+  const banner = $('netBanner');
+  if (banner) banner.hidden = true;
+  return false;
 };
 bus.on('offline', () => {
   updateNetworkBanner();
@@ -751,19 +748,21 @@ function scheduleConnectivityRefresh() {
   }, delay);
 }
 bus.on('online', () => {
-  const wasVisible = !$('netBanner').hidden;
+  const wasVisible = $('netBanner') && !$('netBanner').hidden;
   const remainsVisible = updateNetworkBanner();
   if (wasVisible && !remainsVisible) toast(t('backOnline'));
   scheduleConnectivityRefresh();
 });
 updateNetworkBanner();
 networkConnection?.addEventListener?.('change', updateNetworkBanner);
-$('netBannerRetry').addEventListener('click', () => {
-  clearTimeout(reconnectTimer);
-  reconnectTimer = 0;
-  reconnectAttempt = 0;
-  scheduleConnectivityRefresh();
-});
+if ($('netBannerRetry')) {
+  $('netBannerRetry').addEventListener('click', () => {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = 0;
+    reconnectAttempt = 0;
+    scheduleConnectivityRefresh();
+  });
+}
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
   updateNetworkBanner();

@@ -61,7 +61,14 @@ export class FeedView {
     this.offlineRetry = h('button', {
       class: 'pill-btn', type: 'button',
       style: 'padding:4px 10px;font-size:11px;pointer-events:auto',
-      onclick: () => this.reload(),
+      onclick: () => {
+        try {
+          if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+            navigator.vibrate(12);
+          }
+        } catch { /* WebView safe */ }
+        this.reload();
+      },
     }, t('retry'));
     this.offlineNotice = h('div', {
       class: 'feed-offline-notice',
@@ -109,7 +116,7 @@ export class FeedView {
         if (post?.kind || !post?.author?.id) return;
         const state = this.panelSwipe;
         if (state?.direction === direction) return;
-        if (direction === 'left') {
+        if (direction === 'right') {
           Promise.resolve().then(() => this.hooks.openProfile?.(post.author, { fullscreen: true }))
             .catch(error => console.error('[feed] profile panel could not be opened.', error));
         } else {
@@ -120,7 +127,7 @@ export class FeedView {
       onHorizontalDrag: (phase, direction, progress, post, event, committed) => {
         if (phase === 'start') {
           if (post?.kind || !post?.author?.id) return;
-          const side = direction === 'left' ? 'profile' : 'connections';
+          const side = direction === 'right' ? 'profile' : 'connections';
           const state = { side, direction, progress: 0, view: null, ended: false, commit: false, cancelled: false, failed: false };
           this.panelSwipe = state;
           const setFeedProgress = (value, animate = false) => {
@@ -430,13 +437,18 @@ export class FeedView {
   }
 
   #updateOfflineNotice() {
-    const hasPosts = this.pager.items.some(post => post && !post.kind && post.id && !deletedPosts.has(post.id));
-    const failed = Boolean(this.source?.source?.error);
+    const hasPosts = this.pager.items.some(post => post && !post.kind && post.id && !deletedPosts.has(post.id))
+      || hasFeedPosts(this.source?.source?.value);
+    const failed = Boolean(this.source?.source?.error) || !isOnline();
     this.offlineNoticeMessage.textContent = !isOnline() && hasPosts
       ? t('offlineShowingSavedPosts')
       : failed && hasPosts ? t('feedRefreshFailedSaved') : t('offline');
     this.offlineRetry.hidden = !hasPosts;
     this.offlineNotice.hidden = isOnline() && !failed;
+    if (!this.offlineNotice.hidden && hasPosts) {
+      this.statusKind = null;
+      this.status.hidden = true;
+    }
   }
 
   #refreshOnlineFeed() {
@@ -548,19 +560,41 @@ export class FeedView {
     const share = rail('share', icon.share, t('share'));
     const name = h('button', { class: 'meta-name', type: 'button', 'data-act': 'profile' });
     const caption = h('p', { class: 'meta-caption', 'data-act': 'caption' });
-    const seek = h('input', { class: 'video-seek', type: 'range', min: '0', max: '1000', step: '1', value: '0', 'aria-label': 'Seek video' });
+    const seek = h('input', { class: 'video-seek', type: 'range', min: '0', max: '1000', step: '1', value: '0', 'aria-label': 'Seek video', 'data-no-swipe': 'true' });
     const currentTime = h('span', { class: 'video-time', 'aria-live': 'off' }, '0:00');
     const durationTime = h('span', { class: 'video-time', 'aria-live': 'off' }, '0:00');
-    const mute = h('button', { class: 'video-mute', type: 'button', 'aria-label': 'Toggle video sound', 'aria-pressed': String(!playback.muted), onclick: event => {
+    const mute = h('button', { class: 'video-mute', type: 'button', 'aria-label': 'Toggle video sound', 'aria-pressed': String(!playback.muted), 'data-no-swipe': 'true', onclick: event => {
       event.stopPropagation();
-      playback.setMuted(!playback.muted);
+      const nextMuted = !playback.muted;
+      playback.setMuted(nextMuted);
+      video.muted = nextMuted;
+      if (!nextMuted) {
+        video.volume = 1;
+        if (video.paused && playback.visible.has(video)) video.play().catch(() => {});
+      }
     } },
     h('span', { class: 'i-muted', html: icon.muted }),
     h('span', { class: 'i-sound', html: icon.sound }));
-    const videoControls = h('div', { class: 'video-controls', 'data-act': 'video-controls', 'data-no-swipe': true }, mute, currentTime, seek, durationTime);
+    const rewind = h('button', {
+      class: 'video-rewind',
+      type: 'button',
+      'aria-label': 'Rewind 10 seconds',
+      'data-no-swipe': 'true',
+      onclick: event => {
+        event.stopPropagation();
+        if (Number.isFinite(video.duration) && video.duration > 0) {
+          video.currentTime = Math.max(0, video.currentTime - 10);
+          updateSeek();
+        }
+      }
+    }, '↺10');
+    const videoControls = h('div', { class: 'video-controls', 'data-act': 'video-controls', 'data-no-swipe': true }, mute, rewind, currentTime, seek, durationTime);
     const stopSeekPropagation = event => event.stopPropagation();
-    for (const type of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click']) videoControls.addEventListener(type, stopSeekPropagation);
+    for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'touchstart', 'touchend', 'touchcancel', 'mousedown', 'mouseup', 'click']) videoControls.addEventListener(type, stopSeekPropagation);
     seek.addEventListener('input', () => {
+      if (Number.isFinite(video.duration) && video.duration > 0) video.currentTime = video.duration * Number(seek.value) / 1000;
+    });
+    seek.addEventListener('change', () => {
       if (Number.isFinite(video.duration) && video.duration > 0) video.currentTime = video.duration * Number(seek.value) / 1000;
     });
     const seeking = event => {
@@ -710,9 +744,19 @@ export class FeedView {
     });
     video.addEventListener('error', () => {
       const code = video.error?.code;
-      const message = navigator.onLine === false
-        ? t('offline')
+      const isOffline = navigator.onLine === false || !isOnline();
+      const message = isOffline
+        ? (t('videoUnavailableOffline') || 'Video unavailable offline')
         : code === 3 || code === 4 ? t('mediaPlaybackFailed') : t('mediaNetworkFailed');
+
+      const post = slide._post;
+      if (post && mediaKind(post) === 'video') {
+        const still = poster(postMediaUrl(post), device.mediaWidth);
+        if (still) {
+          setImage(slide._refs.img, still, Math.min(720, device.mediaWidth), { quality: 66, onFail: () => {} });
+          slide._refs.img.hidden = false;
+        }
+      }
       setVideoState(true, message);
     });
     videoState.querySelector('[data-act="video-retry"]').addEventListener('click', event => {
@@ -725,15 +769,6 @@ export class FeedView {
       video.load();
       video.src = url;
       video.load();
-    });
-    video.addEventListener('error', () => {
-      const post = slide._post;
-      if (!post || mediaKind(post) !== 'video' || video.getAttribute('src') !== postMediaUrl(post)) return;
-      video.hidden = true;
-      video.pause();
-      video.removeAttribute('src');
-      video.load();
-      slide._refs.missing.hidden = false;
     });
     playback.observe(video);
     return slide;
@@ -954,7 +989,7 @@ export class FeedView {
         return;
       }
       event.stopPropagation();
-      if (act === 'like') this.#like(post, !post.liked);
+      if (act === 'like') this.#like(post, true);
       else if (act === 'save') { if (this.hooks.requireLogin()) actions.save(post, !post.saved).catch(error => this.#actionFailed(error)); }
       else if (act === 'follow') { if (this.hooks.requireLogin()) actions.follow(post.author.id, true).catch(error => toast(displayText(error?.message) || t('retry'))); }
       else if (act === 'comment') this.hooks.openComments(post);
@@ -977,8 +1012,79 @@ export class FeedView {
 
   #like(post, on) {
     if (!this.hooks.requireLogin()) return;
-    if (navigator.vibrate && on) navigator.vibrate(8);
-    actions.like(post, on).then(result => { if (result === 'queued') toast(t('queued')); }).catch(error => this.#actionFailed(error));
+
+    this.copaCombos ||= new Map();
+    let combo = this.copaCombos.get(post.id) || { count: 0, timer: null };
+    combo.count = (combo.count % 15) + 1;
+    clearTimeout(combo.timer);
+
+    if (navigator.vibrate) {
+      try { navigator.vibrate(Math.min(30, 8 + combo.count * 2)); } catch {}
+    }
+
+    const slide = [...this.surface.querySelectorAll('.slide')].find(s => s._post?.id === post.id);
+    if (slide) {
+      const rect = slide.getBoundingClientRect();
+      const x = rect.width / 2 + (Math.random() * 50 - 25);
+      const y = rect.height / 2 + (Math.random() * 50 - 25);
+      this.#spawnCopaBadge(slide, x, y, combo.count);
+
+      if (combo.count === 15) {
+        this.#spawnFireworks(slide, rect.width / 2, rect.height / 2);
+        combo.count = 0;
+      }
+    }
+
+    post.liked = true;
+    post.likes = Math.max(1, (post.likes || 0) + 1);
+    this.pager.mounted.forEach(s => {
+      if (s._post?.id === post.id) this.#paintCounts(s, post);
+    });
+
+    combo.timer = setTimeout(() => {
+      this.copaCombos.delete(post.id);
+      actions.like(post, true).catch(() => {});
+    }, 700);
+
+    this.copaCombos.set(post.id, combo);
+  }
+
+  static COPA_SVG = '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M18.5 3H5.5C4.67 3 4 3.67 4 4.5V7C4 9.21 5.79 11 8 11.23V13.5C8 15.43 9.57 17 11.5 17H12.5C14.43 17 16 15.43 16 13.5V11.23C18.21 11 20 9.21 20 7V4.5C20 3.67 19.33 3 18.5 3ZM6 5H8V7C7.45 7 7 6.55 7 6V5H6ZM18 7C18 7.55 17.55 8 17 8H16V5H18V7ZM14 13.5C14 14.33 13.33 15 12.5 15H11.5C10.67 15 10 14.33 10 13.5V5H14V13.5ZM19 5H22V7C22 8.1 21.1 9 20 9V7C20 5.9 19.1 5 18 5V5H19ZM5 5V7C5 5.9 4.1 5 3 5V7C1.9 7 1 6.1 1 5V3H4V5H5ZM12 19H8V21H16V19H12Z"/></svg>';
+
+  #spawnCopaBadge(slide, x, y, count) {
+    const scale = (1 + (count - 1) * 0.1).toFixed(2);
+    const badge = h('div', { class: 'copa-badge', style: `--scale: ${scale}; transform: scale(${scale});` },
+      h('span', { class: 'copa-badge-icon', html: FeedView.COPA_SVG }),
+      h('span', {}, `COPA x${count}`)
+    );
+    badge.style.left = `${x}px`;
+    badge.style.top = `${y}px`;
+    badge.addEventListener('animationend', () => badge.remove(), { once: true });
+    slide.append(badge);
+  }
+
+  #spawnFireworks(slide, cx, cy) {
+    const cap = device.lowEnd ? 20 : 36;
+    const existing = slide.querySelectorAll('.copa-particle').length;
+    if (existing > 60) return;
+
+    const colors = ['#facc15', '#ff3366', '#38bdf8', '#a855f7', '#22c55e', '#ffffff'];
+    for (let i = 0; i < cap; i++) {
+      const angle = (i / cap) * Math.PI * 2 + (Math.random() * 0.3 - 0.15);
+      const speed = 75 + Math.random() * 110;
+      const dx = Math.cos(angle) * speed;
+      const dy = Math.sin(angle) * speed;
+      const color = colors[i % colors.length];
+      const particle = h('span', { class: 'copa-particle', html: FeedView.COPA_SVG });
+      particle.style.left = `${cx}px`;
+      particle.style.top = `${cy}px`;
+      particle.style.color = color;
+      particle.style.setProperty('--dx', `${dx}px`);
+      particle.style.setProperty('--dy', `${dy}px`);
+      particle.style.setProperty('--dur', `${0.65 + Math.random() * 0.35}s`);
+      particle.addEventListener('animationend', () => particle.remove(), { once: true });
+      slide.append(particle);
+    }
   }
 
   #actionFailed(error) {
