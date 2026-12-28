@@ -378,26 +378,122 @@ export class NovaMenu {
     this.studioView?.stop();
     const box = h('div', { class: 'stack' }, h('p', { class: 'muted center' }, t('loading')));
     this.#screen(t('giftBalance'), box);
+
+    // 1. Gate Wallet creation/unlock behind email + phone number verification (OTP/check)
+    const ready = await import('./wallet-onboarding.js').then(m => m.ensureWalletProfile()).catch(() => false);
+    if (!ready) {
+      box.replaceChildren(
+        h('div', { class: 'stack center', style: 'padding: 32px 16px;' },
+          h('div', { style: 'font-size: 3rem; margin-bottom: 12px;' }, '🔒'),
+          h('h3', {}, t('walletLocked') || 'Wallet Locked'),
+          h('p', { class: 'muted', style: 'margin-bottom: 20px;' }, t('walletVerifyPrompt') || 'Please verify your email and phone number with OTP to unlock your wallet, gifts inventory, and earnings calculator.'),
+          h('button', { class: 'pill-btn hot', type: 'button', onclick: async () => {
+            const unlocked = await import('./wallet-onboarding.js').then(m => m.ensureWalletProfile());
+            if (unlocked) this.#wallet();
+          } }, t('verifyAndUnlock') || 'Verify & Unlock Wallet')
+        )
+      );
+      return;
+    }
+
     try {
-      const [info, gifts] = await Promise.all([api(`${config.api.wallet}?action=wallet`, { timeout: 12000 }), catalog.load().catch(() => [])]);
-      const icons = new Map((gifts || catalog.value || []).map(item => [item.key, item.icon]));
+      const [info, catalogList] = await Promise.all([
+        api(`${config.api.wallet}?action=wallet`, { timeout: 12000 }),
+        catalog.load().catch(() => [])
+      ]);
+      const giftMeta = new Map((catalogList || catalog.value || []).map(item => [item.key, item]));
+      const received = Array.isArray(info?.received) ? info.received : [];
+
+      // 2. Balances & Live Gift-to-Money Calculator
+      const totalCoins = Number(info?.coins) || 0;
+      const totalGiftsCount = received.reduce((sum, item) => sum + (Number(item.count || item.quantity || 1) || 1), 0);
+
+      let calcQty = 1;
+      let selectedGiftKey = catalogList?.[0]?.key || received?.[0]?.gift || 'maua';
+      const getUnitValue = key => giftMeta.get(key)?.coins || 10;
+
+      const calcResultDisplay = h('b', { class: 'nova-big' }, count(calcQty * getUnitValue(selectedGiftKey)));
+      const payoutDisplay = h('span', { class: 'muted' }, `Estimated Payout: $${((calcQty * getUnitValue(selectedGiftKey)) * 0.01).toFixed(2)} USD`);
+
+      const selectGift = h('select', { class: 'field', onchange: event => {
+        selectedGiftKey = event.target.value;
+        const unit = getUnitValue(selectedGiftKey);
+        calcResultDisplay.textContent = count(calcQty * unit);
+        payoutDisplay.textContent = `Estimated Payout: $${((calcQty * unit) * 0.01).toFixed(2)} USD`;
+      } }, ...(catalogList || []).map(g => h('option', { value: g.key, selected: g.key === selectedGiftKey }, `${g.icon || '🎁'} ${g.name} (${g.coins} coins)`)));
+
+      const qtyInput = h('input', { class: 'field', type: 'number', min: '1', max: '10000', value: String(calcQty), 'aria-label': 'Quantity', oninput: event => {
+        calcQty = Math.max(1, parseInt(event.target.value) || 1);
+        const unit = getUnitValue(selectedGiftKey);
+        calcResultDisplay.textContent = count(calcQty * unit);
+        payoutDisplay.textContent = `Estimated Payout: $${((calcQty * unit) * 0.01).toFixed(2)} USD`;
+      } });
+
+      const calculatorSection = h('div', { class: 'wallet-calculator-card', style: 'background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 16px; margin: 12px 0;' },
+        h('h4', { style: 'margin-bottom: 8px;' }, '📊 Live Gift-to-Money Calculator'),
+        h('div', { class: 'stack', style: 'gap: 8px;' },
+          h('label', {}, 'Select Gift Type:', selectGift),
+          h('label', {}, 'Quantity:', qtyInput),
+          h('div', { style: 'display: flex; justify-content: space-between; align-items: center; margin-top: 8px;' },
+            h('span', {}, 'Total Value: ', calcResultDisplay, ' coins'),
+            payoutDisplay)
+        )
+      );
+
+      // 3. Gifts Inventory & History Breakdown
+      const inventoryMap = new Map();
+      for (const item of received) {
+        const key = item.gift || 'gift';
+        const existing = inventoryMap.get(key) || { count: 0, totalEarned: 0, lastAt: item.at };
+        existing.count += Number(item.count || item.quantity || 1) || 1;
+        existing.totalEarned += Number(item.earned || 0);
+        if (Date.parse(item.at || 0) > Date.parse(existing.lastAt || 0)) existing.lastAt = item.at;
+        inventoryMap.set(key, existing);
+      }
+
+      const inventoryRows = [...inventoryMap.entries()].map(([giftKey, stats]) => {
+        const meta = giftMeta.get(giftKey);
+        const iconSymbol = meta?.icon || '🎁';
+        const name = meta?.name || titleCase(giftKey);
+        return h('div', { class: 'nova-list-row' },
+          h('span', { class: 'gift-icon', style: 'font-size: 24px;' }, iconSymbol),
+          h('div', { class: 'chat-text' }, h('b', {}, name), h('span', { class: 'muted' }, `Count: ${stats.count} · Earned: ${count(stats.totalEarned)} coins`)),
+          h('em', { class: 'nova-coins' }, `Last: ${ago(stats.lastAt)}`)
+        );
+      });
+
+      const historyRows = received.map(item => {
+        const meta = giftMeta.get(item.gift);
+        const iconSymbol = meta?.icon || '🎁';
+        const name = meta?.name || titleCase(item.gift || 'gift');
+        const sourceLabel = item.source === 'live' || item.room ? 'LIVE stream' : 'Direct / Other';
+        const exactTime = item.at ? new Date(item.at).toLocaleString() : 'Recently';
+        return h('div', { class: 'nova-list-row' },
+          h('span', { class: 'gift-icon' }, iconSymbol),
+          h('div', { class: 'chat-text' },
+            h('b', {}, `${name} (×${item.count || item.quantity || 1})`),
+            h('span', { class: 'muted' }, `From: ${item.from || 'QUNDA'} · Source: ${sourceLabel}`),
+            h('small', { class: 'muted', style: 'display: block; font-size: 11px;' }, exactTime)),
+          h('em', { class: 'nova-coins' }, `+${count(Number(item.earned) || 0)}`)
+        );
+      });
+
       const code = h('input', { class: 'field', maxlength: '40', placeholder: 'XXXX-XXXX', autocapitalize: 'characters', spellcheck: 'false', 'aria-label': t('topUp') });
       const note = status();
-      const balance = h('b', { class: 'nova-big' }, count(Number(info?.coins) || 0));
+      const balance = h('b', { class: 'nova-big' }, count(totalCoins));
+      const giftsCountBadge = h('b', { class: 'nova-big' }, count(totalGiftsCount));
       const playTopups = h('div', { class: 'play-topups', hidden: true });
-      const received = Array.isArray(info?.received) ? info.received : [];
-      const topups = Array.isArray(info?.topups) ? info.topups : [];
-      const withdrawals = Array.isArray(info?.withdrawals) ? info.withdrawals : [];
-      const transactions = [
-        ...received.map(item => ({ kind: t('giftsReceived'), icon: icons.get(item.gift) || '🎁', detail: item.from || 'QUNDA', at: item.at, coins: Number(item.earned) || 0 })),
-        ...topups.map(item => ({ kind: t('topUp'), icon: '⬇️', detail: t(`studioStatus_${item.status}`), at: item.at, coins: Number(item.coins) || 0 })),
-        ...withdrawals.map(item => ({ kind: t('studioWithdrawal'), icon: '⬆️', detail: t(`studioStatus_${item.status}`), at: item.at, coins: -(Number(item.coins) || 0) })),
-      ].sort((a, b) => Date.parse(b.at || 0) - Date.parse(a.at || 0)).slice(0, 60);
+
       box.replaceChildren(
         h('div', { class: 'nova-stats' },
           h('div', {}, h('small', { class: 'muted' }, t('balance')), h('span', {}, '🪙 ', balance)),
-          h('div', {}, h('small', { class: 'muted' }, t('earned')), h('b', { class: 'nova-big' }, count(Number(info?.earned) || 0)))),
-        playTopups,
+          h('div', {}, h('small', { class: 'muted' }, t('giftsTotal') || 'Gifts Total'), h('span', {}, '🎁 ', giftsCountBadge))),
+        calculatorSection,
+        h('p', { class: 'nova-section' }, t('giftsInventory') || 'Gifts Inventory'),
+        inventoryRows.length ? h('div', { class: 'nova-list' }, ...inventoryRows) : h('p', { class: 'muted center' }, t('empty')),
+        h('p', { class: 'nova-section' }, t('giftsHistory') || 'Gifts History & Breakdown'),
+        historyRows.length ? h('div', { class: 'nova-list' }, ...historyRows) : h('p', { class: 'muted center' }, t('empty')),
+        h('p', { class: 'nova-section' }, t('topUp')),
         h('form', { class: 'nova-inline', onsubmit: async event => {
           event.preventDefault();
           if (!code.value.trim()) return;
@@ -410,14 +506,8 @@ export class NovaMenu {
             code.value = '';
           } catch (error) { fail(note, error); }
         } }, code, h('button', { class: 'pill-btn hot', type: 'submit' }, t('topUp'))),
-        note,
-        h('p', { class: 'nova-section' }, t('studioTransactions')),
-        transactions.length
-          ? h('div', { class: 'nova-list' }, ...transactions.map(item => h('div', { class: 'nova-list-row' },
-            h('span', { class: 'gift-icon' }, item.icon),
-            h('div', { class: 'chat-text' }, h('b', {}, item.kind), h('span', { class: 'muted' }, `${item.detail} · ${ago(item.at)}`)),
-            h('em', { class: 'nova-coins' }, `${item.coins > 0 ? '+' : ''}${count(item.coins)}`))))
-          : h('p', { class: 'muted center' }, t('empty')));
+        note
+      );
       await renderPlayCoinPackages(playTopups, balance, note);
     } catch (error) { box.replaceChildren(h('p', { class: 'muted center' }, error?.message || t('retry'))); }
   }
