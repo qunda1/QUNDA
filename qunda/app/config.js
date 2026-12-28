@@ -41,13 +41,13 @@ const defaults = {
   media: {
     url: envMediaUrl || '',
     bucket: envR2Bucket || '',
-    uploadEndpoint: `${apiBase}/milkyway-media?action=upload`,
-    deleteEndpoint: `${apiBase}/milkyway-media?action=delete`,
+    uploadEndpoint: `${apiBase}/qunda-media?action=upload`,
+    deleteEndpoint: `${apiBase}/qunda-media?action=delete`,
   },
   livekit: {
     // Leave empty: the token endpoint returns the server URL. Set it to pre-warm the connection earlier.
     url: '',
-    tokenEndpoint: `${apiBase}/milkyway-livekit-token`,
+    tokenEndpoint: `${apiBase}/qunda-livekit-token`,
     // Used by LIVE sessions when the site API is unreachable (e.g. a static mirror).
     directTokenEndpoint: `${configuredSupabaseUrl.replace(/\/+$/, '')}/functions/v1/livekit-token`,
     sdkUrls: [
@@ -62,12 +62,12 @@ const defaults = {
   },
   api: {
     base: apiBase,
-    feed: `${apiBase}/milkyway-feed`,
-    liveRoom: `${apiBase}/milkyway-live-room`,
-    wallet: `${apiBase}/milkyway-wallet`,
-    message: `${apiBase}/milkyway-message`,
-    groups: `${apiBase}/milkyway-groups`,
-    media: `${apiBase}/milkyway-media`,
+    feed: `${apiBase}/qunda-feed`,
+    liveRoom: `${apiBase}/qunda-live-room`,
+    wallet: `${apiBase}/qunda-wallet`,
+    message: `${apiBase}/qunda-message`,
+    groups: `${apiBase}/qunda-groups`,
+    media: `${apiBase}/qunda-media`,
   },
   feed: {
     pageSize: 10,

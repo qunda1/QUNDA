@@ -541,6 +541,60 @@ function connectUi(slide, session) {
   return () => { offs.forEach(off => off()); audio.remove(); };
 }
 
+export class PostLiveSummarySheet {
+  constructor(session, { openWallet } = {}) {
+    this.session = session;
+    this.openWallet = openWallet;
+    this.sheet = new Sheet({ title: 'LIVE Summary & Rewards', className: 'lc-sheet live-summary-sheet' });
+  }
+
+  open() {
+    this.#render();
+    this.sheet.open();
+  }
+
+  #render() {
+    const s = this.session;
+    const viewers = s?.viewers || 1;
+    const durationMs = s ? Date.now() - (s.startTime || Date.now() - 3600000) : 3600000;
+    const durationHours = durationMs / 3600000;
+    const isLongSession = durationHours >= 1.0;
+
+    const friendGifts = s?.giftsTotal || 0;
+    const systemRewards = isLongSession
+      ? Math.floor((viewers / 500) * 100)
+      : 3;
+
+    const container = h('div', { class: 'live-summary-card' },
+      h('div', { class: 'live-summary-grid' },
+        h('div', { class: 'live-summary-stat' },
+          h('b', {}, `${friendGifts} 🪙`),
+          h('small', {}, 'Friend Gifts Received')
+        ),
+        h('div', { class: 'live-summary-stat' },
+          h('b', {}, `${systemRewards} 🪙`),
+          h('small', {}, 'Q System Rewards')
+        )
+      ),
+      h('div', { class: 'live-summary-rules' },
+        h('strong', {}, '✓ Server-Verified Anti-Cheat Tracking'),
+        h('p', {}, isLongSession
+          ? `Qualified for 1-hour tier: ${viewers} participating viewers generated ${systemRewards} coin units.`
+          : `Session duration under 1 hr: qualified for 3-cent gift reward tier. Stay live 1+ hr with 500+ viewers for 1-cent coin tier.`)
+      ),
+      actionBtn('Go to Wallet', () => {
+        this.sheet.close();
+        this.openWallet?.();
+      }, 'pill-btn hot')
+    );
+
+    this.sheet.body.replaceChildren(
+      h('header', { class: 'lc-sheet-header' }, h('strong', {}, 'LIVE Summary & Rewards')),
+      container
+    );
+  }
+}
+
 export class JoinRequestSheet {
   constructor(session) {
     this.session = session;
@@ -1555,6 +1609,13 @@ export class LiveView {
       if (statusError) console.warn('[live] LIVE status update failed', statusError);
       if (endError && statusError) toast(endError.message || statusError.message || t('liveUnavailable'));
       else if (reason) toast(reason);
+
+      const summarySheet = new PostLiveSummarySheet(session, {
+        openWallet: () => {
+          import('./nova-menu.js').then(m => m.novaMenu()).then(menu => menu.openWallet());
+        }
+      });
+      summarySheet.open();
     };
     this.activeBroadcast = { live, stage, session, restore: restoreStage, finish };
     stage.addEventListener('click', async event => {

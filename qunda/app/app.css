@@ -572,6 +572,78 @@ html[data-view="home"].feed-clean-active .bottombar {
 .live-join-status.pending .live-status-icon { font-size: 32px; animation: pulse 1.5s infinite; }
 .live-join-actions { display: flex; gap: 10px; margin-top: 8px; }
 .live-join-actions .pill-btn { flex: 1; min-height: 44px; }
+
+.live-countdown-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 40%, rgba(139,92,246,0.35), rgba(5,6,20,0.95) 75%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #fff;
+  pointer-events: auto;
+}
+.live-countdown-number {
+  font-size: clamp(72px, 18vw, 120px);
+  font-weight: 900;
+  color: #facc15;
+  text-shadow: 0 0 32px rgba(250,204,21,0.8);
+  animation: countdownPop 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+@keyframes countdownPop {
+  0% { transform: scale(0.4); opacity: 0; }
+  50% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.live-countdown-brand {
+  position: absolute;
+  bottom: calc(env(safe-area-inset-bottom) + 32px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.live-summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 8px;
+}
+.live-summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.live-summary-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 10px;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  text-align: center;
+}
+.live-summary-stat b {
+  font-size: 20px;
+  color: #facc15;
+}
+.live-summary-rules {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(139,92,246,0.12);
+  border: 1px solid rgba(139,92,246,0.25);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #e2d8fe;
+}
 .host-stage { position: fixed; inset: 0; z-index: 40; }
 .live-state:has(> button) { background: none; padding: 0; }
 .live-cell-name { display: flex; align-items: center; gap: 6px; }

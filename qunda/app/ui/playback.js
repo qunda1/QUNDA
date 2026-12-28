@@ -101,13 +101,28 @@ class Playback {
     if (this.visible.has(video) && video.paused) this.#play(video);
   }
 
-  /** Prevents new feed autoplay while a different app view is active without stopping current media. */
+  /** Prevents new feed autoplay while a different app view is active and pauses current media, saving exact positionMs. */
   suspend(on) {
     const wasSuspended = this.suspended;
     this.suspended = on;
     if (on) {
+      this.savedPositions ||= new WeakMap();
+      this.observed.forEach(video => {
+        if (!video.paused) {
+          try {
+            this.savedPositions.set(video, Math.round((video.currentTime || 0) * 1000));
+            video.pause();
+          } catch {}
+        }
+      });
       this.visible.clear();
     } else if (wasSuspended) {
+      this.visible.forEach(video => {
+        const savedMs = this.savedPositions?.get(video);
+        if (typeof savedMs === 'number' && Number.isFinite(savedMs) && savedMs > 0 && Number.isFinite(video.duration) && video.duration > 0) {
+          try { video.currentTime = Math.min(video.duration, savedMs / 1000); } catch {}
+        }
+      });
       this.refreshObserved();
     } else {
       this.visible.forEach(video => this.#play(video));

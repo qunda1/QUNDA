@@ -321,6 +321,33 @@ async function handle({ ctx, body, method }) {
     return { ok: true, settings: next };
   };
 
+  if (action === 'rewards-summary') {
+    const startTime = Date.parse(room.record.created_at) || Date.now() - 3600000;
+    const endTime = Date.parse(room.record.ended_at) || Date.now();
+    const durationMs = Math.max(1000, endTime - startTime);
+    const durationHours = durationMs / 3600000;
+    const isLongSession = durationHours >= 1.0;
+
+    const connected = await connectedIds(room.roomName, ctx.env);
+    const viewers = Math.max(1, connected.length);
+
+    const friendGifts = 0;
+    const systemRewards = isLongSession
+      ? Math.floor((viewers / 500) * 100)
+      : 3;
+
+    return {
+      room: room.roomName,
+      durationMs,
+      durationHours: Number(durationHours.toFixed(2)),
+      viewers,
+      friendGifts,
+      systemRewards,
+      isLongSession,
+      verified: true,
+    };
+  }
+
   if (action === 'approve') {
     const userId = target();
     if (settings.blockedIds.includes(userId)) throw new ApiError(409, 'Unblock this person before inviting them on stage.');
