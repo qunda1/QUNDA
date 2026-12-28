@@ -73,7 +73,7 @@ async function fetchLives() {
       id: row.id, room: row.room_name, title: row.title || '', startedAt: row.started_at,
       viewerCount: row.viewer_count == null || !Number.isFinite(Number(row.viewer_count)) ? null : Number(row.viewer_count),
       mode: /audio/.test(row.room_name) ? 'audio' : 'video',
-      host: { id: hostId, name: hostName || profile?.name || profile?.username || 'MilkyWay', avatar: profile?.avatar || '' },
+      host: { id: hostId, name: hostName || profile?.name || profile?.username || 'QUNDA', avatar: profile?.avatar || '' },
     };
   });
 }

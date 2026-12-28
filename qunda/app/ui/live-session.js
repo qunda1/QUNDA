@@ -3,7 +3,7 @@
 // Media:   LiveKit (WebRTC SFU) with adaptive stream + dynacast, so each viewer only receives the layer its screen needs.
 // Events:  comments and gifts travel on LiveKit data channels, then are verified against server-persisted records
 //          before they are rendered. Supabase Realtime is used only for presence; the client cannot author events.
-// History: comments are persisted through /api/milkyway-live-room so late joiners see the recent conversation.
+// History: comments are persisted through /api/qunda-live-room so late joiners see the recent conversation.
 // Viewers: counted from LiveKit participants (authoritative), Realtime presence when LiveKit is not connected.
 //
 // Stage:   every viewer enters as a silent subscriber (token canPublish:false, canPublishData:true; mic and camera are
@@ -97,7 +97,7 @@ async function requestToken(live, host, { direct = false, stage = false } = {}) 
       '/api/token',
       config.livekit.tokenEndpoint,
       '/api/qunda-livekit-token',
-      '/api/milkyway-livekit-token',
+      '/api/qunda-livekit-token',
     ];
     let lastError = null;
     for (const endpoint of [...new Set(endpoints.filter(Boolean))]) {
@@ -628,7 +628,7 @@ export class LiveSession extends Emitter {
     api(config.api.liveRoom, { method: 'POST', body: { room: this.live.room, action: 'settings', ...initial } })
       .then(result => { if (result?.settings) this.status = { ...(this.status || {}), settings: result.settings }; this.refresh(); })
       .catch(() => {});
-    api('/api/milkyway-notifications?action=live-started', { method: 'POST', body: { room: this.live.room } }).catch(() => {});
+    api('/api/qunda-notifications?action=live-started', { method: 'POST', body: { room: this.live.room } }).catch(() => {});
   }
 
   // Viewer entry: microphone and camera off, nothing published.

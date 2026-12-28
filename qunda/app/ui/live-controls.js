@@ -1,6 +1,6 @@
 // LIVE host controls (TikTok LIVE style): guest management, LIVE settings (comment filters, moderation, audience)
 // and viewer management. Everything here is a thin UI over LiveSession.control(); the server enforces every rule
-// (api/milkyway-live-room.js), so a modified client cannot bypass the host's choices.
+// (api/qunda-live-room.js), so a modified client cannot bypass the host's choices.
 //
 // Viewers get the matching pieces: the invitation prompt and the join-as-guest request.
 import { t } from '../core/i18n.js';
