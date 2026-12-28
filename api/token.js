@@ -52,12 +52,15 @@ export default async function handler(req, res) {
 
   try {
     const body = req.body || {};
-    const room = String(body.room || req.query?.room || '').trim();
+    const room = String(body.room || req.query?.room || body.roomName || '').trim();
     const identity = String(body.identity || req.query?.identity || '').trim();
+    const isHost = body.role === 'host' || body.host === true;
 
     if (!room || !identity) {
       return res.status(400).json({ error: 'room and identity are required.' });
     }
+
+    const roomSessionId = String(body.roomSessionId || `session_${crypto.randomUUID()}`).trim();
 
     const now = Math.floor(Date.now() / 1000);
     const header = { alg: 'HS256', typ: 'JWT' };
@@ -72,12 +75,22 @@ export default async function handler(req, res) {
         canPublish: true,
         canSubscribe: true,
       },
+      metadata: JSON.stringify({ roomSessionId, role: isHost ? 'host' : 'viewer', active: true }),
     };
 
     const token = await signJwtHS256(header, payload, apiSecret);
     const livekitUrl = url.replace(/^http:/i, 'ws:').replace(/^https:/i, 'wss:');
 
-    return res.status(200).json({ url: livekitUrl, token, room });
+    return res.status(200).json({
+      url: livekitUrl,
+      serverUrl: livekitUrl,
+      token,
+      room,
+      roomName: room,
+      roomSessionId,
+      active: true,
+      isLive: true,
+    });
   } catch (error) {
     return res.status(500).json({ error: error?.message || 'Token generation failed.' });
   }

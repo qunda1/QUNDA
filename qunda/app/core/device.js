@@ -1,16 +1,20 @@
 // Device profile: decides how much work the app does, so low-end phones stay smooth and high-end ones look sharp.
-const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-const memory = navigator.deviceMemory || 4;
-const cores = navigator.hardwareConcurrency || 4;
-const coarsePointer = matchMedia('(pointer: coarse)');
-const finePointer = matchMedia('(pointer: fine)');
+const nav = typeof navigator !== 'undefined' ? navigator : {};
+const connection = nav.connection || nav.mozConnection || nav.webkitConnection;
+const memory = nav.deviceMemory || 4;
+const cores = nav.hardwareConcurrency || 4;
+const mm = typeof matchMedia !== 'undefined' ? matchMedia : query => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {} });
+const coarsePointer = mm('(pointer: coarse)');
+const finePointer = mm('(pointer: fine)');
 const deviceListeners = new Set();
 
 function readDeviceProfile() {
-  const width = document.documentElement.clientWidth || innerWidth;
-  const height = document.documentElement.clientHeight || innerHeight;
+  const doc = typeof document !== 'undefined' ? document : null;
+  const win = typeof window !== 'undefined' ? window : {};
+  const width = doc?.documentElement?.clientWidth || win.innerWidth || 1024;
+  const height = doc?.documentElement?.clientHeight || win.innerHeight || 768;
   const orientation = width >= height ? 'landscape' : 'portrait';
-  const touch = Number(navigator.maxTouchPoints || 0) > 0 || coarsePointer.matches;
+  const touch = Number(nav.maxTouchPoints || 0) > 0 || coarsePointer.matches;
   const compactLandscapePhone = touch && orientation === 'landscape' && width < 900 && height < 520;
   const touchTablet = touch && !finePointer.matches && width < 1280;
   const tier = width < 720 || compactLandscapePhone
@@ -24,6 +28,7 @@ function readDeviceProfile() {
 let profile = readDeviceProfile();
 
 function updateDeviceProfile() {
+  if (typeof document === 'undefined') return;
   const next = readDeviceProfile();
   const previous = profile;
   profile = next;
@@ -40,7 +45,7 @@ function updateDeviceProfile() {
   if (previous.tier !== next.tier || previous.orientation !== next.orientation
     || previous.touch !== next.touch || previous.finePointer !== next.finePointer) {
     const detail = { ...next, previous };
-    window.dispatchEvent(new CustomEvent('mw:devicechange', { detail }));
+    if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('mw:devicechange', { detail }));
     deviceListeners.forEach(listener => listener(detail));
   }
 }
@@ -59,28 +64,31 @@ export const device = {
   },
   get saveData() { return Boolean(connection?.saveData) || /(^|-)2g$/.test(connection?.effectiveType || ''); },
   get slowNetwork() { return this.saveData || /^(?:2g|slow-2g)$/i.test(connection?.effectiveType || ''); },
-  lowEnd: memory <= 2 || cores <= 4 && memory <= 3,
-  reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
+  lowEnd: memory <= 2 || (cores <= 4 && memory <= 3),
+  get reducedMotion() { return mm('(prefers-reduced-motion: reduce)').matches; },
   /** Slides kept mounted on each side of the active one. */
   get windowRadius() { return this.lowEnd || this.saveData ? 1 : 2; },
   /** Image width to request for a full-screen slide. */
   get mediaWidth() {
-    const dpr = Math.min(devicePixelRatio || 1, this.lowEnd || this.slowNetwork ? 1.5 : 2.5);
-    return Math.min(1440, Math.ceil((innerWidth * dpr) / 120) * 120);
+    const dpr = Math.min(typeof devicePixelRatio !== 'undefined' ? devicePixelRatio : 1, this.lowEnd || this.slowNetwork ? 1.5 : 2.5);
+    const w = typeof innerWidth !== 'undefined' ? innerWidth : 1024;
+    return Math.min(1440, Math.ceil((w * dpr) / 120) * 120);
   },
 };
 
-updateDeviceProfile();
-window.addEventListener('resize', updateDeviceProfile, { passive: true });
-window.addEventListener('orientationchange', updateDeviceProfile, { passive: true });
-window.visualViewport?.addEventListener('resize', updateDeviceProfile, { passive: true });
-for (const query of [coarsePointer, finePointer]) {
-  if (query.addEventListener) query.addEventListener('change', updateDeviceProfile);
-  else query.addListener?.(updateDeviceProfile);
-}
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  updateDeviceProfile();
+  window.addEventListener('resize', updateDeviceProfile, { passive: true });
+  window.addEventListener('orientationchange', updateDeviceProfile, { passive: true });
+  window.visualViewport?.addEventListener('resize', updateDeviceProfile, { passive: true });
+  for (const query of [coarsePointer, finePointer]) {
+    if (query.addEventListener) query.addEventListener('change', updateDeviceProfile);
+    else query.addListener?.(updateDeviceProfile);
+  }
 
-connection?.addEventListener?.('change', () => {
-  document.documentElement.toggleAttribute('data-save-data', device.saveData);
-  window.dispatchEvent(new Event('mw:networkchange'));
-});
-document.documentElement.toggleAttribute('data-low-end', device.lowEnd);
+  connection?.addEventListener?.('change', () => {
+    document.documentElement.toggleAttribute('data-save-data', device.saveData);
+    window.dispatchEvent(new Event('mw:networkchange'));
+  });
+  document.documentElement.toggleAttribute('data-low-end', device.lowEnd);
+}

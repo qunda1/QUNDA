@@ -85,9 +85,10 @@ async function directToken(body) {
 // Viewers always enter as subscribers (no camera / mic rights). Only `stage` — an approved guest reconnecting — asks
 // the server for a publisher token, which it signs only when the host's approval is on record.
 async function requestToken(live, host, { direct = false, stage = false } = {}) {
+  const roomSessionId = live.roomSessionId || `session_${crypto.randomUUID()}`;
   const body = {
     room: live.room, roomName: live.room, identity: auth.userId, name: auth.name, participantName: auth.name,
-    role: host ? 'host' : 'viewer', title: live.title, scope: 'public', action: 'token', ...(stage && !host ? { stage: true } : {}),
+    role: host ? 'host' : 'viewer', title: live.title, scope: 'public', action: 'token', roomSessionId, ...(stage && !host ? { stage: true } : {}),
   };
   let payload;
   if (direct) payload = await directToken(body);
@@ -116,11 +117,16 @@ async function requestToken(live, host, { direct = false, stage = false } = {}) 
       }
     }
   }
+  if (payload) {
+    payload.serverUrl ||= payload.url;
+    if (payload.roomSessionId) live.roomSessionId = payload.roomSessionId;
+  }
   return assertRoomAccess(payload, live.room);
 }
 
 async function fetchToken(live, host, options = {}) {
-  if (endedRooms.has(live.room)) throw Object.assign(new Error('This Live session has ended.'), { status: 404 });
+  if (host) endedRooms.delete(live.room);
+  if (!host && endedRooms.has(live.room)) throw Object.assign(new Error('This Live session has ended.'), { status: 404 });
   const { direct = false, stage = false } = options;
   const cacheable = !direct && !host && !stage;
   const cached = tokenCache.get(live.room);
@@ -128,7 +134,8 @@ async function fetchToken(live, host, options = {}) {
   const key = `${live.room}:${host ? 'host' : stage ? 'stage' : 'viewer'}:${direct ? 'direct' : 'api'}`;
   if (cacheable && tokenRequests.has(key)) return tokenRequests.get(key);
   const pending = requestToken(live, host, options).then(payload => {
-    if (endedRooms.has(live.room)) throw Object.assign(new Error('This Live session has ended.'), { status: 404 });
+    if (host) endedRooms.delete(live.room);
+    if (!host && endedRooms.has(live.room)) throw Object.assign(new Error('This Live session has ended.'), { status: 404 });
     if (cacheable) tokenCache.set(live.room, { payload, at: Date.now() });
     return payload;
   }).finally(() => tokenRequests.delete(key));
@@ -145,8 +152,12 @@ export class LiveSession extends Emitter {
   constructor(live, { host = false, mode = live.mode || 'video', audioOnly = false } = {}) {
     super();
     this.live = live;
-    if (live?.room) clearEndedRoom(live.room);
+    if (live?.room) {
+      clearEndedRoom(live.room);
+      if (host) tokenCache.delete(live.room);
+    }
     this.backgroundAudioKey = `live:${live.room}:${crypto.randomUUID()}`;
+    this.sessionInstanceId = live?.roomSessionId || `session_${crypto.randomUUID()}`;
     this.host = host;
     this.mode = mode;
     this.audioOnly = audioOnly;
@@ -1071,7 +1082,9 @@ export class LiveSession extends Emitter {
     if (event.t === 'chat') { if (!this.#hidden(event)) this.emit('comment', event); }
     else if (event.t === 'gift') this.emit('gift', event);
     else if (event.t === 'like') { if (this.settings.likesEnabled !== false) this.emit('like', { n: Math.min(event.n || 1, 50) }); }
-    else if (event.t === 'end') this.#ended();
+    else if (event.t === 'end') {
+      if (!this.host && (!event.roomSessionId || event.roomSessionId === this.sessionInstanceId)) this.#ended();
+    }
     else if (event.t === 'room') {
       if (!this.host && event.target && event.target === auth.userId && event.uid === this.live.host.id) this.#refreshSoon();
       else if (!event.to || (event.to === 'host' && this.host)) this.#onNudge();
@@ -1087,7 +1100,10 @@ export class LiveSession extends Emitter {
     try {
       const status = await api(config.api.liveRoom, { method: 'POST', body: { room: this.live.room, action: 'status', ...(enter ? { enter: true } : {}) }, timeout: 10000 });
       if (this.closed || !status) return;
-      if (status.isLive === false) { this.#ended(); return; }
+      if (status.isLive === false) {
+        if (!this.host) this.#ended();
+        return;
+      }
       const before = this.status;
       this.status = status;
       if (this.host) {
@@ -1110,7 +1126,7 @@ export class LiveSession extends Emitter {
       await this.#syncStage();
       if (!this.host) this.#schedulePoll();
     } catch (error) {
-      if (error.status === 404) this.#ended();
+      if (error.status === 404 && !this.host) this.#ended();
       else if (error.status === 403 && !this.host) this.#verifyAndHandleRemoval(this.sessionInstanceId);
     } finally {
       this.loadingHistory = false;
@@ -1119,11 +1135,13 @@ export class LiveSession extends Emitter {
   }
 
   #ended() {
-    if (this.endedOnce) return;
+    if (this.endedOnce || this.host) return;
     this.endedOnce = true;
     tokenCache.delete(this.live.room);
-    endedRooms.add(this.live.room);
-    if (endedRooms.size > 1000) endedRooms.delete(endedRooms.values().next().value);
+    if (!this.host) {
+      endedRooms.add(this.live.room);
+      if (endedRooms.size > 1000) endedRooms.delete(endedRooms.values().next().value);
+    }
     clearTimeout(this.poll); clearInterval(this.flushLikes); clearTimeout(this.hostTimer); clearTimeout(this.nudgeTimer); clearTimeout(this.rightsTimer);
     this.emit('ended');
   }

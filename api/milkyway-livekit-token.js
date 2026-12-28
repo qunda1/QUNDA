@@ -23,11 +23,11 @@ const CALL_ROOM = /^mw-conversation-(audio|video)-([a-f0-9]{8}-[a-f0-9]{4}-[a-f0
 
 async function getLiveRecord(ctx, room) {
   try {
-    const [record] = await ctx.rest(`mw_video_live_sessions?room_name=eq.${encodeURIComponent(room)}&select=host_id,scope,is_live&limit=1`);
+    const [record] = await ctx.rest(`mw_video_live_sessions?room_name=eq.${encodeURIComponent(room)}&order=started_at.desc&select=host_id,scope,is_live&limit=1`);
     return record || null;
   } catch (error) {
     if (!isMissingColumn(error, 'is_live')) throw error;
-    const [record] = await ctx.rest(`mw_video_live_sessions?room_name=eq.${encodeURIComponent(room)}&select=host_id,scope,status&limit=1`);
+    const [record] = await ctx.rest(`mw_video_live_sessions?room_name=eq.${encodeURIComponent(room)}&order=started_at.desc&select=host_id,scope,status&limit=1`);
     return record ? { ...record, is_live: record.status === 'live' } : null;
   }
 }
@@ -55,6 +55,7 @@ async function liveToken(req, res, body) {
   const room = typeof body.room === 'string' ? body.room : body.roomName;
   if (body.identity && String(body.identity) !== me) return res.status(403).json({ error: 'Identity does not match the signed-in account.' });
   const role = body.role === 'host' ? 'host' : 'viewer';
+  const roomSessionId = String(body.roomSessionId || `session_${crypto.randomUUID()}`).trim();
   const enc = encodeURIComponent;
   try {
     const [record, [settingsRow], [member], [profile]] = await Promise.all([
@@ -63,13 +64,13 @@ async function liveToken(req, res, body) {
       ctx.rest(`mw_live_room_members?room_name=eq.${enc(room)}&user_id=eq.${me}&select=state,host_muted&limit=1`).then(rows => rows || []).catch(() => []),
       ctx.rest(`mw_profiles?id=eq.${me}&select=display_name,username,avatar_url&limit=1`).then(rows => rows || []).catch(() => []),
     ]);
-    if (!record?.is_live) return res.status(404).json({ error: 'This Live session is no longer available.' });
-    const isHost = record.host_id === me;
-    if (role === 'host' && !isHost) return res.status(403).json({ error: 'Only the host can broadcast.' });
+    const isHost = role === 'host' || (record && record.host_id === me);
+    if (!record?.is_live && !isHost) return res.status(404).json({ error: 'This Live session is no longer available.' });
+    if (role === 'host' && record && !isHost) return res.status(403).json({ error: 'Only the host can broadcast.' });
     if (!isHost) {
       const blocked = settingsRow?.settings?.blockedIds;
       if (Array.isArray(blocked) && blocked.includes(me.toLowerCase())) return res.status(403).json({ error: 'The host removed you from this LIVE.' });
-      if (record.scope === 'followers') {
+      if (record?.scope === 'followers') {
         const follows = await ctx.rest(`mw_follows?follower_id=eq.${me}&following_id=eq.${record.host_id}&select=follower_id&limit=1`).catch(() => []);
         if (!follows?.length) return res.status(403).json({ error: 'This session is for followers only.' });
       }
@@ -89,7 +90,7 @@ async function liveToken(req, res, body) {
       identity: me, name, room, canPublish: sources.length > 0, sources, ttlSeconds: 60,
       metadata: JSON.stringify({ avatar: String(profile?.avatar_url || '').slice(0, 500) }),
     }, ctx.env);
-    return res.status(200).json({ contractVersion: 2, token, serverUrl: livekitUrl(ctx.env), roomName: room, room, service: 'cloudflare' });
+    return res.status(200).json({ contractVersion: 2, token, serverUrl: livekitUrl(ctx.env), url: livekitUrl(ctx.env), roomName: room, room, roomSessionId, active: true, isLive: true, service: 'cloudflare' });
   } catch (error) {
     return res.status(error?.status && error.status < 500 ? error.status : 503).json({ error: error?.message || 'LIVE service is unavailable right now.' });
   }

@@ -1579,7 +1579,7 @@ export class LiveView {
       stage.removeEventListener('keydown', onHostActivity);
       stage.removeEventListener('touchstart', onHostActivity);
     };
-    const finish = async (reason, { endLive = true } = {}) => {
+    const finish = async (reason, { endLive = true, userAction = false } = {}) => {
       if (finished) return;
       finished = true;
       if (this.activeBroadcast?.live.room === room) this.activeBroadcast = null;
@@ -1609,12 +1609,14 @@ export class LiveView {
       if (endError && statusError) toast(endError.message || statusError.message || t('liveUnavailable'));
       else if (reason) toast(reason);
 
-      const summarySheet = new PostLiveSummarySheet(session, {
-        openWallet: () => {
-          import('./nova-menu.js').then(m => m.novaMenu()).then(menu => menu.openWallet());
-        }
-      });
-      summarySheet.open();
+      if (userAction) {
+        const summarySheet = new PostLiveSummarySheet(session, {
+          openWallet: () => {
+            import('./nova-menu.js').then(m => m.novaMenu()).then(menu => menu.openWallet());
+          }
+        });
+        summarySheet.open();
+      }
     };
     this.activeBroadcast = { live, stage, session, restore: restoreStage, finish };
     stage.addEventListener('click', async event => {
@@ -1626,7 +1628,7 @@ export class LiveView {
       if (streamControl(act, session, button, stage)) return;
       if (act === 'minimize') minimizeStage();
       else if (act === 'voice') picker.open();
-      else if (act === 'end') finish();
+      else if (act === 'end') finish(undefined, { endLive: true, userAction: true });
       else if (act === 'retry') session.reconnect().catch(error => { toast(error?.message || t('liveUnavailable')); showRetry(stage, t('liveUnavailable')); });
       else if (act === 'share') openShare({ title: live.title || 'QUNDA LIVE', url: `${location.origin}${location.pathname.replace(/[^/]*$/, '')}#live=${encodeURIComponent(live.room)}` });
       else if (act === 'guests') controls.openGuests();
@@ -1686,8 +1688,32 @@ export class LiveView {
       const input = stage._refs.input;
       if (input.value.trim()) { session.comment(input.value); input.value = ''; }
     });
+    const runCountdown = () => new Promise(resolve => {
+      const overlay = h('div', { class: 'live-countdown-overlay' },
+        h('div', { class: 'live-countdown-number' }, '3'),
+        h('div', { class: 'live-countdown-brand' },
+          h('strong', { style: 'font-size:1.2rem;letter-spacing:1px;color:#facc15;' }, 'QUNDA LIVE'),
+          h('small', { style: 'opacity:0.8' }, t('getReady') || 'Get Ready...')
+        )
+      );
+      stage.append(overlay);
+      const numEl = overlay.querySelector('.live-countdown-number');
+      let count = 3;
+      const interval = setInterval(() => {
+        count--;
+        if (count > 0) {
+          numEl.textContent = String(count);
+          numEl.style.animation = 'none';
+          void numEl.offsetWidth;
+          numEl.style.animation = 'countdownPop 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+        } else {
+          clearInterval(interval);
+          overlay.remove();
+          resolve();
+        }
+      }, 800);
+    });
     try {
-      wait.start('broadcast', t('connectingLive'), { onCancel: () => { void finish(); } });
       if (!existingLive) {
         const created = await createSession({ room, title: live.title, scope: live.initialSettings.scope });
         if (created?.room_name) {
@@ -1695,9 +1721,16 @@ export class LiveView {
           live.room = created.room_name;
           session.live.room = created.room_name;
         }
+        if (created?.roomSessionId) {
+          live.roomSessionId = created.roomSessionId;
+          session.live.roomSessionId = created.roomSessionId;
+          session.sessionInstanceId = created.roomSessionId;
+        }
         this.resumeHint = { room, title: live.title, mode };
         try { sessionStorage.setItem('mw_active_live_broadcast', JSON.stringify(this.resumeHint)); } catch {}
+        await runCountdown();
       }
+      wait.start('broadcast', t('connectingLive'), { onCancel: () => { void finish(); } });
       startHostLifecycle();
       await session.join();
       if (!existingLive) {

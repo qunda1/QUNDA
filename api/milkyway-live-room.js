@@ -76,15 +76,17 @@ async function loadRoom(ctx, body) {
   if (!ROOM.test(roomName)) throw new ApiError(400, 'Invalid Live room.');
   let record;
   try {
-    [record] = await ctx.rest(`mw_video_live_sessions?room_name=eq.${encodeURIComponent(roomName)}&select=id,host_id,title,scope,is_live&limit=1`) || [];
+    [record] = await ctx.rest(`mw_video_live_sessions?room_name=eq.${encodeURIComponent(roomName)}&order=started_at.desc&select=id,host_id,title,scope,is_live&limit=1`) || [];
   } catch (error) {
     if (!isMissingColumn(error, 'is_live')) throw error;
-    [record] = await ctx.rest(`mw_video_live_sessions?room_name=eq.${encodeURIComponent(roomName)}&select=id,host_id,title,scope,status&limit=1`) || [];
+    [record] = await ctx.rest(`mw_video_live_sessions?room_name=eq.${encodeURIComponent(roomName)}&order=started_at.desc&select=id,host_id,title,scope,status&limit=1`) || [];
     if (record) record.is_live = String(record.status || '').toLowerCase() === 'live';
   }
   if (!record) throw new ApiError(404, 'This Live session is no longer available.');
   const host = record.host_id === ctx.user.id;
-  if (!host) {
+  if (host) {
+    record.is_live = true;
+  } else {
     if (record.scope === 'followers') {
       const follows = await ctx.rest(`mw_follows?follower_id=eq.${ctx.user.id}&following_id=eq.${record.host_id}&select=follower_id&limit=1`);
       if (!follows?.length) throw new ApiError(403, 'This session is for followers only.');
