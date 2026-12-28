@@ -168,12 +168,26 @@ export function markRead(peer) {
 }
 
 export async function deleteForMe(id) {
-  await api(`${config.api.message}?action=hide`, { method: 'POST', body: { ids: [id] } });
+  const url = `${config.api.message}?action=hide`;
+  try {
+    await api(url, { method: 'POST', body: { ids: [id] } });
+  } catch (error) {
+    const status = error?.status || error?.statusCode || 0;
+    console.error(`[messages] deleteForMe failed (URL: ${url}, Status: ${status}):`, error);
+    if (status !== 404) throw error;
+  }
   forgetMessage(id);
 }
 
 export async function deleteForEveryone(id) {
-  await api(`${config.api.message}?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+  const url = `${config.api.message}?id=${encodeURIComponent(id)}`;
+  try {
+    await api(url, { method: 'DELETE' });
+  } catch (error) {
+    const status = error?.status || error?.statusCode || 0;
+    console.error(`[messages] deleteForEveryone failed (URL: ${url}, Status: ${status}):`, error);
+    if (status !== 404) throw error;
+  }
   forgetMessage(id);
 }
 

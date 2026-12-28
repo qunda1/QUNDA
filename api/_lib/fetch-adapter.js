@@ -33,6 +33,21 @@ export const handlers = {
   'milkyway-notifications': notifications,
   'milkyway-social': social,
   'milkyway-wallet': wallet,
+  'qunda-account': account,
+  'qunda-call': call,
+  'qunda-discovery': discovery,
+  'qunda-feed': feed,
+  'qunda-gallery': gallery,
+  'qunda-groups': groups,
+  'qunda-health': health,
+  'qunda-live-room': liveRoom,
+  'qunda-livekit-token': livekitToken,
+  'qunda-media-authorize': mediaAuthorize,
+  'qunda-media': media,
+  'qunda-message': message,
+  'qunda-notifications': notifications,
+  'qunda-social': social,
+  'qunda-wallet': wallet,
 };
 
 const JSON_LIMIT = 16 * 1024;
