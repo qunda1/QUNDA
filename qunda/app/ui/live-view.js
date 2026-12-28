@@ -1479,19 +1479,24 @@ export class LiveView {
     h('form', { class: 'gl-form', onsubmit: event => {
       event.preventDefault();
       this.broadcastStarting = true;
-      sheet.close();
+      const currentSheet = sheet;
+      currentSheet.close();
+      currentSheet.root?.remove();
       const liveTitle = [title.value.trim(), goalInput.value.trim() ? `${t('liveGoal')}: ${goalInput.value.trim()}` : ''].filter(Boolean).join(' · ').slice(0, 80);
       void this.#broadcast(liveTitle, this.goMode === 'audio' ? 'audio' : 'video', {
         scope, admission, autoAcceptRequests: acceptRequests, whoCanJoin,
         comments, layout, layoutStyle, allowRequests: true, showGuestSlots: true,
-      });
+      }, null, currentSheet);
     } },
     toolRows, titleRow, goalInput, start, modeRow, dock));
     return sheet;
   }
 
-  async #broadcast(title, mode, initialSettings = {}, existingLive = null) {
+  async #broadcast(title, mode, initialSettings = {}, existingLive = null, existingSheet = null) {
+    existingSheet?.close();
+    existingSheet?.root?.remove();
     this.goSheet?.close();
+    this.goSheet?.root?.remove();
     this.root.hidden = false;
     const stage = liveChrome({ host: true });
     stage.classList.add('host-stage');
