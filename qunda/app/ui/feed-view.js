@@ -560,19 +560,41 @@ export class FeedView {
     const share = rail('share', icon.share, t('share'));
     const name = h('button', { class: 'meta-name', type: 'button', 'data-act': 'profile' });
     const caption = h('p', { class: 'meta-caption', 'data-act': 'caption' });
-    const seek = h('input', { class: 'video-seek', type: 'range', min: '0', max: '1000', step: '1', value: '0', 'aria-label': 'Seek video' });
+    const seek = h('input', { class: 'video-seek', type: 'range', min: '0', max: '1000', step: '1', value: '0', 'aria-label': 'Seek video', 'data-no-swipe': 'true' });
     const currentTime = h('span', { class: 'video-time', 'aria-live': 'off' }, '0:00');
     const durationTime = h('span', { class: 'video-time', 'aria-live': 'off' }, '0:00');
-    const mute = h('button', { class: 'video-mute', type: 'button', 'aria-label': 'Toggle video sound', 'aria-pressed': String(!playback.muted), onclick: event => {
+    const mute = h('button', { class: 'video-mute', type: 'button', 'aria-label': 'Toggle video sound', 'aria-pressed': String(!playback.muted), 'data-no-swipe': 'true', onclick: event => {
       event.stopPropagation();
-      playback.setMuted(!playback.muted);
+      const nextMuted = !playback.muted;
+      playback.setMuted(nextMuted);
+      video.muted = nextMuted;
+      if (!nextMuted) {
+        video.volume = 1;
+        if (video.paused && playback.visible.has(video)) video.play().catch(() => {});
+      }
     } },
     h('span', { class: 'i-muted', html: icon.muted }),
     h('span', { class: 'i-sound', html: icon.sound }));
-    const videoControls = h('div', { class: 'video-controls', 'data-act': 'video-controls', 'data-no-swipe': true }, mute, currentTime, seek, durationTime);
+    const rewind = h('button', {
+      class: 'video-rewind',
+      type: 'button',
+      'aria-label': 'Rewind 10 seconds',
+      'data-no-swipe': 'true',
+      onclick: event => {
+        event.stopPropagation();
+        if (Number.isFinite(video.duration) && video.duration > 0) {
+          video.currentTime = Math.max(0, video.currentTime - 10);
+          updateSeek();
+        }
+      }
+    }, '↺10');
+    const videoControls = h('div', { class: 'video-controls', 'data-act': 'video-controls', 'data-no-swipe': true }, mute, rewind, currentTime, seek, durationTime);
     const stopSeekPropagation = event => event.stopPropagation();
-    for (const type of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click']) videoControls.addEventListener(type, stopSeekPropagation);
+    for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'touchstart', 'touchend', 'touchcancel', 'mousedown', 'mouseup', 'click']) videoControls.addEventListener(type, stopSeekPropagation);
     seek.addEventListener('input', () => {
+      if (Number.isFinite(video.duration) && video.duration > 0) video.currentTime = video.duration * Number(seek.value) / 1000;
+    });
+    seek.addEventListener('change', () => {
       if (Number.isFinite(video.duration) && video.duration > 0) video.currentTime = video.duration * Number(seek.value) / 1000;
     });
     const seeking = event => {
