@@ -5,29 +5,36 @@ import { Sheet } from './sheet.js';
 import { formatNumber, h, toast } from './dom.js';
 
 const FX_RATES = {
-  TZS: { name: 'Tanzanian Shilling', symbol: 'TZS', rate: 1.0 },
-  USD: { name: 'US Dollar', symbol: '$', rate: 0.00038 },
-  KES: { name: 'Kenyan Shilling', symbol: 'KES', rate: 0.050 },
-  EUR: { name: 'Euro', symbol: '€', rate: 0.00035 },
-  GBP: { name: 'British Pound', symbol: '£', rate: 0.00030 },
+  TZS: { name: 'Tanzanian Shilling', symbol: 'TZS', rate: 1.0, decimals: 0 },
+  USD: { name: 'US Dollar', symbol: '$', rate: 0.00038, decimals: 2 },
+  KES: { name: 'Kenyan Shilling', symbol: 'KES', rate: 0.050, decimals: 0 },
+  EUR: { name: 'Euro', symbol: '€', rate: 0.00035, decimals: 2 },
+  GBP: { name: 'British Pound', symbol: '£', rate: 0.00030, decimals: 2 },
 };
 
-function detectCurrency() {
-  const lang = (navigator.language || '').toLowerCase();
+function getUserCurrency() {
+  try {
+    const override = localStorage.getItem('mw_user_currency');
+    if (override && FX_RATES[override]) return override;
+  } catch {}
+  const lang = (navigator.language || '').toUpperCase();
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-  if (/ke\b/.test(lang) || /nairobi/i.test(tz)) return 'KES';
-  if (/us\b|um\b|pr\b/.test(lang) || /america|new_york/i.test(tz)) return 'USD';
-  if (/gb\b/.test(lang) || /london/i.test(tz)) return 'GBP';
-  if (/de\b|fr\b|es\b|it\b|eu\b/.test(lang) || /europe/i.test(tz)) return 'EUR';
+  if (lang.endsWith('-KE') || /nairobi/i.test(tz)) return 'KES';
+  if (lang.endsWith('-US') || /america|new_york/i.test(tz)) return 'USD';
+  if (lang.endsWith('-GB') || /london/i.test(tz)) return 'GBP';
+  if (lang.endsWith('-DE') || lang.endsWith('-FR') || /europe/i.test(tz)) return 'EUR';
   return 'TZS';
 }
 
-function formatGiftMoney(coins) {
-  const tzs = coins * 0.1; // Base rate: 1,000 coins = 100 TZS
-  const currCode = detectCurrency();
+function formatGiftMoney(coins, giftKey) {
+  // Flower (maua) base rate = 100 TZS. Scale other gifts cleanly.
+  const baseTzs = giftKey === 'maua' ? 100 : Math.max(100, coins * 10);
+  const currCode = getUserCurrency();
   const curr = FX_RATES[currCode] || FX_RATES.TZS;
-  const converted = tzs * curr.rate;
-  if (currCode === 'TZS' || currCode === 'KES') return `${Math.round(converted).toLocaleString()} ${currCode}`;
+  const converted = Math.max(0.01, baseTzs * curr.rate);
+  if (curr.decimals === 0) {
+    return `${Math.max(1, Math.round(converted)).toLocaleString()} ${currCode}`;
+  }
   return `${curr.symbol}${converted.toFixed(2)}`;
 }
 
@@ -37,6 +44,15 @@ export class GiftTray {
     this.sheet = new Sheet({ title: tGift('gift', 'Gift'), className: 'gift-sheet' });
     this.balance = h('b', {}, '–');
     this.grid = h('div', { class: 'gift-grid' });
+    this.currencySelect = h('select', {
+      class: 'field gift-currency-select',
+      style: 'padding: 2px 6px; font-size: 11px; margin-left: auto; background: rgba(255,255,255,0.08); border-radius: 6px; color: inherit;',
+      onchange: event => {
+        try { localStorage.setItem('mw_user_currency', event.target.value); } catch {}
+        if (catalog.value) this.#render(catalog.value);
+      }
+    }, ...Object.keys(FX_RATES).map(code => h('option', { value: code, selected: code === getUserCurrency() }, code)));
+
     this.sendButton = h('button', { class: 'pill-btn hot wide gift-send', type: 'button', disabled: true, hidden: true, onclick: () => this.#sendSelected() }, tGift('send', 'Send'));
     this.topUpPrompt = h('div', { class: 'gift-topup-prompt', hidden: true },
       h('p', { class: 'muted center', role: 'status' }, `${tGift('giftFailed', 'Gift not sent')}: ${tGift('topUp', 'Top up')}`),
@@ -45,9 +61,12 @@ export class GiftTray {
         if (this.onTopUp) this.onTopUp();
         else toast(tGift('topUp', 'Top up'));
       } }, tGift('topUp', 'Top up')));
-    this.sheet.body.append(
-      h('div', { class: 'gift-head' }, h('span', {}, '🪙 ', this.balance, ' ', tGift('coins', 'coins'))),
-      this.grid, this.topUpPrompt, this.sendButton);
+
+    const headRow = h('div', { class: 'gift-head', style: 'display: flex; align-items: center;' },
+      h('span', {}, '🪙 ', this.balance, ' ', tGift('coins', 'coins')),
+      this.currencySelect);
+
+    this.sheet.body.append(headRow, this.grid, this.topUpPrompt, this.sendButton);
     catalog.subscribe(items => this.#render(items));
     wallet.subscribe(value => { this.balance.textContent = value?.coins == null ? '–' : formatNumber(value.coins); });
     this.grid.addEventListener('click', event => {
@@ -68,14 +87,16 @@ export class GiftTray {
     this.topUpPrompt.hidden = true;
     const recipientName = target.to?.name || target.recipientName || '';
     this.sheet.title = recipientName ? `${tGift('gift', 'Gift')} → ${recipientName}` : tGift('gift', 'Gift');
+    this.currencySelect.value = getUserCurrency();
     catalog.load(); wallet.load(); wallet.refresh();
     this.#select(null);
     this.sheet.open();
   }
 
   #render(items) {
+    this.currencySelect.value = getUserCurrency();
     this.grid.replaceChildren(...(items || []).map(item => {
-      const moneyStr = formatGiftMoney(item.coins);
+      const moneyStr = formatGiftMoney(item.coins, item.key);
       return h('button', {
         class: `gift-item${item.key === this.selectedGift ? ' selected' : ''}`,
         type: 'button',
