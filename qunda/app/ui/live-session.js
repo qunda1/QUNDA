@@ -91,14 +91,28 @@ async function requestToken(live, host, { direct = false, stage = false } = {}) 
   let payload;
   if (direct) payload = await directToken(body);
   else {
-    try { payload = await api(config.livekit.tokenEndpoint, { method: 'POST', body, timeout: 12000 }); }
-    catch (error) {
-      // Only when the site API itself is missing on this host (static mirror: an HTML 404/405) or unreachable, use the
-      // Edge Function. A real JSON answer from the site API ("session ended", "followers only"…) is final.
-      const routeMissing = [404, 405].includes(error.status) && /^HTTP \d+$/.test(error.message || '');
-      const missing = !error.status || routeMissing || (error.status === 502 && /invalid response/i.test(error.message || ''));
-      if (!missing) throw error;
-      try { payload = await directToken(body); } catch { throw error; }
+    const endpoints = [
+      '/api/token',
+      config.livekit.tokenEndpoint,
+      '/api/qunda-livekit-token',
+      '/api/milkyway-livekit-token',
+    ];
+    let lastError = null;
+    for (const endpoint of [...new Set(endpoints.filter(Boolean))]) {
+      try {
+        payload = await api(endpoint, { method: 'POST', body, timeout: 12000 });
+        if (payload?.token) break;
+      } catch (error) {
+        lastError = error;
+        console.error('[live] token endpoint attempt failed:', { url: endpoint, status: error?.status || 0, message: error?.message || String(error) });
+      }
+    }
+    if (!payload?.token) {
+      try { payload = await directToken(body); }
+      catch (error) {
+        console.error('[live] direct token fallback failed:', { status: error?.status || 0, message: error?.message || String(error) });
+        throw lastError || error;
+      }
     }
   }
   return assertRoomAccess(payload, live.room);
