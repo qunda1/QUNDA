@@ -375,18 +375,16 @@ export class NovaMenu {
 
   // ---- Gift coins -------------------------------------------------------------------------------------------
   async #wallet() {
-    this.studioView?.stop();
     const box = h('div', { class: 'stack' }, h('p', { class: 'muted center' }, t('loading')));
     this.#screen(t('giftBalance'), box);
 
-    // 1. Gate Wallet creation/unlock behind email + phone number verification (OTP/check)
     const ready = await import('./wallet-onboarding.js').then(m => m.ensureWalletProfile()).catch(() => false);
     if (!ready) {
       box.replaceChildren(
         h('div', { class: 'stack center', style: 'padding: 32px 16px;' },
           h('div', { style: 'font-size: 3rem; margin-bottom: 12px;' }, '🔒'),
           h('h3', {}, t('walletLocked') || 'Wallet Locked'),
-          h('p', { class: 'muted', style: 'margin-bottom: 20px;' }, t('walletVerifyPrompt') || 'Please verify your email and phone number with OTP to unlock your wallet, gifts inventory, and earnings calculator.'),
+          h('p', { class: 'muted', style: 'margin-bottom: 20px;' }, t('walletVerifyPrompt') || 'Please verify your details to unlock your wallet, gifts inventory, and earnings calculator.'),
           h('button', { class: 'pill-btn hot', type: 'button', onclick: async () => {
             const unlocked = await import('./wallet-onboarding.js').then(m => m.ensureWalletProfile());
             if (unlocked) this.#wallet();
@@ -397,6 +395,22 @@ export class NovaMenu {
     }
 
     try {
+      const sb = await supabase();
+      const userId = auth.userId;
+      let walletRow = { coins_balance: 0, gifts_balance: 0 };
+      let payoutList = [];
+      try {
+        const { data: wData } = await sb.from('coin_wallets').select('coins_balance, gifts_balance').eq('user_id', userId).maybeSingle();
+        if (wData) walletRow = wData;
+      } catch {}
+      try {
+        const { data: pData } = await sb.from('payout_requests').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(20);
+        if (pData) payoutList = pData;
+      } catch {}
+
+      const coinsBal = Number(walletRow.coins_balance) || 0;
+      const giftsBal = Number(walletRow.gifts_balance) || 0;
+
       const [info, catalogList] = await Promise.all([
         api(`${config.api.wallet}?action=wallet`, { timeout: 12000 }),
         catalog.load().catch(() => [])
@@ -404,7 +418,6 @@ export class NovaMenu {
       const giftMeta = new Map((catalogList || catalog.value || []).map(item => [item.key, item]));
       const received = Array.isArray(info?.received) ? info.received : [];
 
-      // 2. Currency detection & FX rates (Flower = 100 TZS base rate, scaling cleanly)
       const FX_RATES = {
         TZS: { name: 'Tanzanian Shilling', symbol: 'TZS', rate: 1.0 },
         USD: { name: 'US Dollar', symbol: '$', rate: 0.00038 },
@@ -416,12 +429,7 @@ export class NovaMenu {
           const override = localStorage.getItem('mw_user_currency');
           if (override && FX_RATES[override]) return override;
         } catch {}
-        const lang = (navigator.language || '').toLowerCase();
-        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-        if (/ke\b/.test(lang) || /nairobi/i.test(tz)) return 'KES';
-        if (/us\b|um\b|pr\b/.test(lang) || /america|new_york/i.test(tz)) return 'USD';
-        if (/de\b|fr\b|es\b|it\b|eu\b/.test(lang) || /europe/i.test(tz)) return 'EUR';
-        return 'TZS'; // TZ -> TZS default fallback
+        return 'TZS';
       };
       const userCurrency = detectCurrency();
       const formatCurrency = (tzsValue) => {
@@ -431,144 +439,111 @@ export class NovaMenu {
         return `${curr.symbol}${converted.toFixed(2)}`;
       };
 
-      const getGiftTzsPrice = (itemOrKey) => {
-        const coins = typeof itemOrKey === 'object' ? itemOrKey?.coins : (giftMeta.get(itemOrKey)?.coins || 10);
-        return Number(coins) * 1000; // Linear formula: coins * 1000 TZS
-      };
       const getBaseTzs = coins => Number(coins || 10) * 1000;
-      console.log('[QUNDA_WALLET] v-fix-1000 loaded with linear coins * 1000 pricing.');
 
-      const totalCoins = Number(info?.coins) || 0;
-      const totalGiftsCount = received.reduce((sum, item) => sum + (Number(item.count || item.quantity || 1) || 1), 0);
+      // Play Billing Packages
+      const note = status();
+      const playTopupBox = h('div', { class: 'stack', style: 'margin: 8px 0;' },
+        h('h4', { style: 'margin-bottom: 6px;' }, '💎 Google Play Top Up'),
+        ...['coins_100', 'coins_500', 'coins_1000'].map(productId => {
+          const coinCount = productId === 'coins_100' ? 100 : productId === 'coins_500' ? 500 : 1000;
+          return h('button', {
+            class: 'pill-btn wide', type: 'button', style: 'margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center;',
+            onclick: async () => {
+              note.textContent = t('loading');
+              try {
+                const purchaseToken = `mock_play_token_${Date.now()}_${productId}`;
+                const res = await api(`${config.api.base.replace(/\/api$/, '')}/functions/v1/verify-play-purchase`, {
+                  method: 'POST', body: { purchaseToken, productId }, timeout: 15000
+                });
+                if (!res?.success) throw new Error(res?.error || 'Purchase verification failed');
+                note.textContent = `Successfully purchased +${coinCount} coins!`;
+                setTimeout(() => this.#wallet(), 1000);
+              } catch (error) {
+                fail(note, error);
+              }
+            }
+          }, h('span', {}, `🪙 ${coinCount} Coins`), h('span', { class: 'muted' }, 'Google Play'));
+        })
+      );
 
-      let calcQty = 1;
-      let selectedGiftIndex = 0;
-      let selectedGiftKey = catalogList?.[0]?.key || received?.[0]?.gift || 'maua';
-      const getGiftCost = key => giftMeta.get(key)?.coins || 10;
+      // Cash Out / Withdraw Gifts Card
+      const cashoutGiftsInput = h('input', { class: 'field', type: 'number', min: '1', max: String(giftsBal), placeholder: 'Enter gifts amount to withdraw' });
+      const cashoutMethodSelect = h('select', { class: 'field' },
+        h('option', { value: 'mobile_money' }, 'Mobile Money (M-Pesa / Tigo Pesa / Airtel)'),
+        h('option', { value: 'bank' }, 'Bank Transfer')
+      );
+      const cashoutDestInput = h('input', { class: 'field', type: 'text', placeholder: 'Account or phone number' });
+      const cashoutNote = status();
+      const cashoutBtn = h('button', { class: 'pill-btn hot wide', type: 'button', onclick: async () => {
+        const amt = parseInt(cashoutGiftsInput.value) || 0;
+        const method = cashoutMethodSelect.value;
+        const dest = cashoutDestInput.value.trim();
+        if (amt <= 0 || amt > giftsBal) { cashoutNote.textContent = 'Enter a valid gifts amount within your balance.'; return; }
+        if (!dest) { cashoutNote.textContent = 'Enter a valid destination account/number.'; return; }
+        cashoutBtn.disabled = true; cashoutNote.textContent = t('loading');
+        try {
+          const { data, error } = await sb.rpc('request_gift_payout', {
+            p_gifts_amount: amt, p_method: method, p_destination: dest
+          });
+          if (error) throw error;
+          cashoutNote.textContent = `Payout request submitted successfully! (TZS ${data?.amount_tzs || amt})`;
+          setTimeout(() => this.#wallet(), 1500);
+        } catch (error) {
+          cashoutNote.textContent = error?.message || t('retry');
+          cashoutBtn.disabled = false;
+        }
+      } }, 'Request Payout');
 
-      const unitCoins = getGiftCost(selectedGiftKey);
-      const unitTzs = getGiftTzsPrice(selectedGiftKey, selectedGiftIndex);
-
-      const calcResultDisplay = h('b', { class: 'nova-big' }, count(calcQty * unitCoins));
-      const calcTzsDisplay = h('span', { class: 'muted' }, `Base TZS: ${formatCurrency(calcQty * unitTzs)}`);
-
-      const selectGift = h('select', { class: 'field', onchange: event => {
-        selectedGiftIndex = event.target.selectedIndex;
-        selectedGiftKey = event.target.value;
-        const uCoins = getGiftCost(selectedGiftKey);
-        const uTzs = getGiftTzsPrice(selectedGiftKey, selectedGiftIndex);
-        calcResultDisplay.textContent = count(calcQty * uCoins);
-        calcTzsDisplay.textContent = `Base TZS: ${formatCurrency(calcQty * uTzs)}`;
-      } }, ...(catalogList || []).map((g, idx) => h('option', { value: g.key, selected: g.key === selectedGiftKey }, `${g.icon || '🎁'} ${g.name} (${g.coins} coins / ${getGiftTzsPrice(g.key, idx)} TZS)`)));
-
-      const qtyInput = h('input', { class: 'field', type: 'number', min: '1', max: '10000', value: String(calcQty), 'aria-label': 'Quantity', oninput: event => {
-        calcQty = Math.max(1, parseInt(event.target.value) || 1);
-        const uCoins = getGiftCost(selectedGiftKey);
-        const uTzs = getGiftTzsPrice(selectedGiftKey, selectedGiftIndex);
-        calcResultDisplay.textContent = count(calcQty * uCoins);
-        calcTzsDisplay.textContent = `Base TZS: ${formatCurrency(calcQty * uTzs)}`;
-      } });
-
-      const calculatorSection = h('div', { class: 'wallet-calculator-card', style: 'background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 16px; margin: 12px 0;' },
-        h('h4', { style: 'margin-bottom: 2px;' }, `📊 Gift-to-Money Calculator (${userCurrency})`),
-        h('small', { class: 'muted', style: 'display: block; margin-bottom: 8px; font-size: 10px;' }, 'v-fix-1000'),
+      const cashoutSection = h('div', { class: 'wallet-cashout-card', style: 'background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 16px; margin: 12px 0;' },
+        h('h4', { style: 'margin-bottom: 8px;' }, '💸 Cash Out / Withdraw Gifts'),
+        h('p', { class: 'muted', style: 'margin-bottom: 12px;' }, `Available Gifts Balance: 🎁 ${count(giftsBal)} (≈ ${formatCurrency(giftsBal * 0.1)})`),
         h('div', { class: 'stack', style: 'gap: 8px;' },
-          h('label', {}, 'Select Gift Type:', selectGift),
-          h('label', {}, 'Quantity:', qtyInput),
-          h('div', { style: 'display: flex; justify-content: space-between; align-items: center; margin-top: 8px;' },
-            h('span', {}, 'Total Coins: ', calcResultDisplay),
-            calcTzsDisplay)
+          h('label', {}, 'Gifts Amount:', cashoutGiftsInput),
+          h('label', {}, 'Payout Method:', cashoutMethodSelect),
+          h('label', {}, 'Destination:', cashoutDestInput),
+          cashoutBtn, cashoutNote
         )
       );
 
-      // 3. Gifts Inventory & History Breakdown with TZS & Local Currency
-      const inventoryMap = new Map();
-      for (const item of received) {
-        const key = item.gift || 'gift';
-        const existing = inventoryMap.get(key) || { count: 0, totalCoins: 0, lastAt: item.at };
-        existing.count += Number(item.count || item.quantity || 1) || 1;
-        existing.totalCoins += Number(item.earned || 0);
-        if (Date.parse(item.at || 0) > Date.parse(existing.lastAt || 0)) existing.lastAt = item.at;
-        inventoryMap.set(key, existing);
-      }
-
-      const inventoryRows = [...inventoryMap.entries()].map(([giftKey, stats]) => {
-        const meta = giftMeta.get(giftKey);
-        const iconSymbol = meta?.icon || '🎁';
-        const name = meta?.name || titleCase(giftKey);
-        const unitC = meta?.coins || 10;
-        const totalC = stats.totalCoins || (stats.count * unitC);
-        const totalT = getBaseTzs(totalC);
-        return h('div', { class: 'nova-list-row' },
-          h('span', { class: 'gift-icon', style: 'font-size: 24px;' }, iconSymbol),
-          h('div', { class: 'chat-text' },
-            h('b', {}, name),
-            h('span', { class: 'muted' }, `Count: ${stats.count} · Cost: ${unitC} coins (${getBaseTzs(unitC)} TZS)`),
-            h('small', { class: 'muted', style: 'display: block;' }, `Total: ${count(totalC)} coins · ${formatCurrency(totalT)}`)),
-          h('em', { class: 'nova-coins' }, `Last: ${ago(stats.lastAt)}`)
-        );
-      });
-
-      const historyRows = received.map(item => {
-        const meta = giftMeta.get(item.gift);
-        const iconSymbol = meta?.icon || '🎁';
-        const name = meta?.name || titleCase(item.gift || 'gift');
-        const qty = Number(item.count || item.quantity || 1) || 1;
-        const cEarned = Number(item.earned) || ((meta?.coins || 10) * qty);
-        const tEarned = getBaseTzs(cEarned);
-        const sourceLabel = item.source === 'live' || item.room ? 'LIVE stream' : 'Direct / Other';
-        const exactTime = item.at ? new Date(item.at).toLocaleString() : 'Recently';
-        return h('div', { class: 'nova-list-row' },
-          h('span', { class: 'gift-icon' }, iconSymbol),
-          h('div', { class: 'chat-text' },
-            h('b', {}, `${name} (×${qty})`),
-            h('span', { class: 'muted' }, `From: ${item.from || 'QUNDA'} · Source: ${sourceLabel} · ${count(cEarned)} coins (${formatCurrency(tEarned)})`),
-            h('small', { class: 'muted', style: 'display: block; font-size: 11px;' }, exactTime)),
-          h('em', { class: 'nova-coins' }, `+${count(cEarned)}`)
-        );
-      });
+      const payoutHistoryRows = payoutList.map(req => h('div', { class: 'nova-list-row' },
+        h('span', { class: 'gift-icon' }, '💸'),
+        h('div', { class: 'chat-text' },
+          h('b', {}, `${req.gifts_amount} gifts · TZS ${req.amount_tzs}`),
+          h('span', { class: 'muted' }, `${req.method} (${req.destination}) · Status: ${req.status}`),
+          h('small', { class: 'muted', style: 'display: block;' }, ago(req.created_at))),
+        h('em', { class: `nova-coins ${req.status}` }, req.status.toUpperCase())
+      ));
 
       const code = h('input', { class: 'field', maxlength: '40', placeholder: 'XXXX-XXXX', autocapitalize: 'characters', spellcheck: 'false', 'aria-label': t('topUp') });
-      const note = status();
-      const balance = h('b', { class: 'nova-big' }, count(totalCoins));
-      const giftsCountBadge = h('b', { class: 'nova-big' }, count(totalGiftsCount));
-      const playTopups = h('div', { class: 'play-topups', hidden: true });
-
-      const complianceCard = totalCoins >= 50 ? h('div', { class: 'wallet-compliance-card', style: 'background: rgba(212,175,55,0.08); border: 1px solid rgba(212,175,55,0.3); border-radius: 12px; padding: 14px; margin: 12px 0;' },
-        h('b', { style: 'color: #d4af37;' }, '⚖️ Payout Terms & Compliance Gate (50+ Coins)'),
-        h('p', { class: 'muted', style: 'font-size: 12px; margin-top: 4px;' }, 'Your wallet balance has reached 50+ coins. Send and withdrawal actions are subject to QUNDA Terms & Conditions and compliance verification.')
-      ) : null;
+      const balance = h('b', { class: 'nova-big' }, count(coinsBal));
+      const giftsBalDisplay = h('b', { class: 'nova-big' }, count(giftsBal));
 
       box.replaceChildren(
         h('div', { class: 'nova-stats' },
           h('div', {}, h('small', { class: 'muted' }, t('balance')), h('span', {}, '🪙 ', balance)),
-          h('div', {}, h('small', { class: 'muted' }, t('giftsTotal') || 'Gifts Total'), h('span', {}, '🎁 ', giftsCountBadge))),
-        calculatorSection,
-        ...(complianceCard ? [complianceCard] : []),
-        h('p', { class: 'nova-section' }, t('giftsInventory') || 'Gifts Inventory'),
-        inventoryRows.length ? h('div', { class: 'nova-list' }, ...inventoryRows) : h('p', { class: 'muted center' }, t('empty')),
-        h('p', { class: 'nova-section' }, t('giftsHistory') || 'Gifts History & Breakdown'),
-        historyRows.length ? h('div', { class: 'nova-list' }, ...historyRows) : h('p', { class: 'muted center' }, t('empty')),
-        h('p', { class: 'nova-section' }, t('topUp')),
+          h('div', {}, h('small', { class: 'muted' }, 'Gifts Balance'), h('span', {}, '🎁 ', giftsBalDisplay))),
+        playTopupBox,
+        cashoutSection,
+        h('p', { class: 'nova-section' }, 'Payout History'),
+        payoutHistoryRows.length ? h('div', { class: 'nova-list' }, ...payoutHistoryRows) : h('p', { class: 'muted center' }, t('empty')),
+        h('p', { class: 'nova-section' }, t('topUp') + ' (Voucher)'),
         h('form', { class: 'nova-inline', onsubmit: async event => {
           event.preventDefault();
-          if (totalCoins >= 50) {
-            const agreed = confirm('Compliance Verification: Send/Withdrawal of 50+ coins requires agreement to QUNDA Payout Terms & Conditions. Proceed?');
-            if (!agreed) return;
-          }
           if (!code.value.trim()) return;
           note.textContent = t('loading');
           try {
-            const result = await api(`${config.api.wallet}?action=redeem-topup-code`, { method: 'POST', body: { code: code.value.trim() }, timeout: 15000 });
+            const result = await api(`${config.api.base.replace(/\/api$/, '')}/functions/v1/redeem-voucher`, { method: 'POST', body: { code: code.value.trim() }, timeout: 15000 });
+            if (result?.error) throw new Error(result.error);
             balance.textContent = count(Number(result?.coins) || 0);
             wallet.mutate({ coins: Number(result?.coins) || 0 });
-            note.textContent = result?.message || `+${count(Number(result?.added) || 0)} ${t('coins')}`;
+            note.textContent = result?.message || `Successfully redeemed!`;
             code.value = '';
+            setTimeout(() => this.#wallet(), 1000);
           } catch (error) { fail(note, error); }
         } }, code, h('button', { class: 'pill-btn hot', type: 'submit' }, t('topUp'))),
         note
       );
-      await renderPlayCoinPackages(playTopups, balance, note);
     } catch (error) { box.replaceChildren(h('p', { class: 'muted center' }, error?.message || t('retry'))); }
   }
 
