@@ -439,19 +439,47 @@ export class ComposeSheet {
       this.openPicker(this.mediaInput);
     };
     const openDrafts = () => {
-      if (this.files.length || this.caption.value.trim() || this.audioFile) this.showReview();
-      else toast(t('studioNoDrafts'));
+      let drafts = [];
+      try { drafts = JSON.parse(localStorage.getItem('mw_post_drafts') || '[]'); } catch { drafts = []; }
+      const draftSheet = new Sheet({ title: t('studioDrafts'), className: 'drafts-sheet', autoFocus: false });
+      if (!drafts.length) {
+        draftSheet.body.replaceChildren(
+          h('div', { class: 'stack center', style: 'padding: 24px;' },
+            h('p', { class: 'muted' }, t('studioNoDrafts')),
+            h('button', { class: 'pill-btn hot', type: 'button', onclick: () => { draftSheet.close(); startNewVideo(); } }, t('studioNewVideo') || 'Start New')
+          )
+        );
+      } else {
+        draftSheet.body.replaceChildren(
+          h('div', { class: 'stack' },
+            ...drafts.map((draft, idx) => h('div', { class: 'nova-list-row' },
+              h('div', { class: 'chat-text' }, h('b', {}, (draft.caption || 'Draft').slice(0, 40)), h('small', { class: 'muted' }, new Date(draft.at || Date.now()).toLocaleString())),
+              h('button', { class: 'pill-btn hot', type: 'button', onclick: () => {
+                draftSheet.close();
+                this.caption.value = draft.caption || '';
+                this.captionCount.textContent = `${this.caption.value.length} / ${this.caption.maxLength}`;
+                this.showReview();
+              } }, 'Open'),
+              h('button', { class: 'pill-btn danger', type: 'button', onclick: () => {
+                drafts.splice(idx, 1);
+                try { localStorage.setItem('mw_post_drafts', JSON.stringify(drafts)); } catch {}
+                draftSheet.close();
+                openDrafts();
+              } }, 'Delete')
+            ))
+          )
+        );
+      }
+      draftSheet.open();
     };
     const startNewVideo = () => {
-      this.form.dataset.mode = 'camera';
-      this.createHub.hidden = true;
-      this.viewModeButtons.camera.classList.add('is-selected');
-      this.viewModeButtons.camera.setAttribute('aria-pressed', 'true');
-      this.viewModeButtons.create.classList.remove('is-selected');
-      this.viewModeButtons.create.setAttribute('aria-pressed', 'false');
-      this.captureDuration = 15_000;
-      this.setCaptureMode('video');
-      void this.startCamera();
+      const videoPicker = h('input', { type: 'file', accept: 'video/*', hidden: true, onchange: event => {
+        const files = [...(event.target.files || [])];
+        if (files.length) void this.pickMedia(files);
+      } });
+      document.body.append(videoPicker);
+      videoPicker.click();
+      setTimeout(() => videoPicker.remove(), 1000);
     };
     const templateFilters = [
       ['all', t('studioTemplateForYou')],
@@ -477,6 +505,7 @@ export class ComposeSheet {
             this.style.value = style;
             templateGrid.querySelectorAll('.creator-template').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
             this.message.textContent = '';
+            this.openPicker(this.mediaInput);
           },
         }, h('span', { class: `creator-template-preview style-${style}`, 'aria-hidden': 'true' }, '✦'), h('small', {}, label));
         return button;
