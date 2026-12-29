@@ -241,7 +241,7 @@ export class NovaMenu {
     const person = { id: auth.userId, name: this.profile?.name || auth.name, avatar: this.profile?.avatar || '' };
     this.onlineBadge = h('span', {});
     this.activeLine = h('small', { class: 'muted' });
-    const coins = row('🪙', t('balance'), { detail: '…', onclick: async () => { if (await walletReady()) this.#wallet(); } });
+    const coins = row('🪙', 'Wallet & Coins', { detail: '…', onclick: async () => { if (await walletReady()) this.#wallet(); } });
     const languageName = languages.find(item => item.code === lang)?.name || 'English';
     // Gold Admin dashboard button: shown straight away for the owner's account (masiyatunda@gmail.com). Every admin
     // action is checked again on the server, so this only decides what the owner sees.
@@ -433,9 +433,10 @@ export class NovaMenu {
       };
       const userCurrency = detectCurrency();
       const formatCurrency = (tzsValue) => {
+        if (!tzsValue || tzsValue <= 0) return '0 TZS';
         const curr = FX_RATES[userCurrency] || FX_RATES.TZS;
-        const converted = Math.max(0.01, tzsValue * curr.rate);
-        if (userCurrency === 'TZS' || userCurrency === 'KES') return `${Math.max(1, Math.round(converted)).toLocaleString()} ${userCurrency}`;
+        const converted = tzsValue * curr.rate;
+        if (userCurrency === 'TZS' || userCurrency === 'KES') return `${Math.round(converted).toLocaleString()} ${userCurrency}`;
         return `${curr.symbol}${converted.toFixed(2)}`;
       };
 
