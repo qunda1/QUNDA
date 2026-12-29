@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "609622478880",
+    "project_id": "qunda-fcm",
+    "storage_bucket": "qunda-fcm.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:609622478880:android:79c3e5964e53a958da2c45",
+        "android_client_info": {
+          "package_name": "com.masiyatunda.qunda"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB4Y7eEkjW7Mtfx9VeJY_6f-L0tPyl7sqs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
