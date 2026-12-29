@@ -78,7 +78,7 @@ serve(async (req) => {
         android: {
           priority: "HIGH",
           notification: {
-            channel_id: "qunda_default",
+            channel_id: "qunda_alerts",
             sound: "default",
           },
         },

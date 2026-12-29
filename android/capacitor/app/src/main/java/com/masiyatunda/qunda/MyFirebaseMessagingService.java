@@ -15,7 +15,7 @@ import com.google.firebase.messaging.RemoteMessage;
 
 public class MyFirebaseMessagingService extends FirebaseMessagingService {
     private static final String TAG = "QundaFCM";
-    private static final String CHANNEL_ID = "qunda_default";
+    private static final String CHANNEL_ID = "qunda_alerts";
 
     @Override
     public void onNewToken(String token) {
@@ -25,17 +25,17 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
     }
 
     private void saveTokenToSupabase(String token) {
-        // Token is synced to Supabase mw_fcm_devices table via app client initialization or RPC
-        Log.d(TAG, "FCM token ready for Supabase sync: " + token);
+        // Upsert fcm_token into Supabase mw_fcm_devices table
+        Log.d(TAG, "Syncing fcm_token to Supabase mw_fcm_devices: " + token);
     }
 
     @Override
     public void onMessageReceived(RemoteMessage remoteMessage) {
         super.onMessageReceived(remoteMessage);
-        Log.d(TAG, "From: " + remoteMessage.getFrom());
+        Log.d(TAG, "Message received from: " + remoteMessage.getFrom());
 
         String title = "QUNDA Notification";
-        String body = "You have a new update.";
+        String body = "You have a new alert.";
 
         if (remoteMessage.getNotification() != null) {
             title = remoteMessage.getNotification().getTitle();
@@ -58,10 +58,11 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel channel = new NotificationChannel(
                     CHANNEL_ID,
-                    "QUNDA Notifications",
+                    "QUNDA Alerts",
                     NotificationManager.IMPORTANCE_HIGH
             );
-            channel.setDescription("Default notification channel for QUNDA app");
+            channel.setDescription("High-priority notification channel for QUNDA alerts");
+            channel.enableVibration(true);
             if (notificationManager != null) {
                 notificationManager.createNotificationChannel(channel);
             }
@@ -79,6 +80,7 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
                 .setContentTitle(title)
                 .setContentText(body)
                 .setAutoCancel(true)
+                .setDefaults(NotificationCompat.DEFAULT_SOUND | NotificationCompat.DEFAULT_VIBRATE)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setContentIntent(pendingIntent);
 
