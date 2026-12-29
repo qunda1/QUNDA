@@ -351,16 +351,17 @@ export class ComposeSheet {
     this.moreButton = moreButton;
     const galleryButton = h('button', {
       class: 'creator-gallery', type: 'button', 'aria-label': 'Free gallery',
-      style: 'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:64px;min-height:64px;padding:6px;border-radius:14px;background:rgba(255,255,255,0.12);color:#ffffff;',
+      style: 'position:relative;overflow:hidden;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;',
       onclick: () => this.openPicker(this.mediaInput),
     },
       h('img', {
-        src: new URL('../../assets/gallery-icon.png', import.meta.url).href,
+        src: '/gallary%20-ico.png',
         alt: 'Free',
-        style: 'width:26px;height:26px;object-fit:contain;display:block;margin:0 auto 2px;border-radius:6px;',
-        onerror: "this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='block';"
+        style: 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;',
+        onerror: "this.style.display='none';"
       }),
-      h('span', { style: 'font-size:11px;line-height:1.1;font-weight:600;' }, 'Free')
+      h('div', { style: 'position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.72),rgba(0,0,0,0.18));pointer-events:none;' }),
+      h('span', { style: 'position:relative;z-index:2;color:#ffffff;font-weight:700;font-size:12px;text-shadow:0 1px 3px rgba(0,0,0,0.9);' }, 'Free')
     );
     this.shutter = h('button', {
       class: 'creator-shutter', type: 'button', 'aria-label': t('camera'), title: t('camera'),
