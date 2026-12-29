@@ -431,12 +431,12 @@ export class NovaMenu {
         return `${curr.symbol}${converted.toFixed(2)}`;
       };
 
-      const getGiftTzsPrice = (itemOrKey, index = 0) => {
-        const key = typeof itemOrKey === 'string' ? itemOrKey : itemOrKey?.key;
-        if (key === 'maua' || index === 0) return 100; // Flower = 100 TZS
-        const rank = Math.max(1, index);
-        return Math.max(100, Math.round(100 * Math.pow(1.35, rank)));
+      const getGiftTzsPrice = (itemOrKey) => {
+        const coins = typeof itemOrKey === 'object' ? itemOrKey?.coins : (giftMeta.get(itemOrKey)?.coins || 10);
+        return Number(coins) * 1000; // Linear formula: coins * 1000 TZS
       };
+      const getBaseTzs = coins => Number(coins || 10) * 1000;
+      console.log('[QUNDA_WALLET] v-fix-1000 loaded with linear coins * 1000 pricing.');
 
       const totalCoins = Number(info?.coins) || 0;
       const totalGiftsCount = received.reduce((sum, item) => sum + (Number(item.count || item.quantity || 1) || 1), 0);
@@ -470,7 +470,8 @@ export class NovaMenu {
       } });
 
       const calculatorSection = h('div', { class: 'wallet-calculator-card', style: 'background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 16px; margin: 12px 0;' },
-        h('h4', { style: 'margin-bottom: 8px;' }, `📊 Gift-to-Money Calculator (${userCurrency})`),
+        h('h4', { style: 'margin-bottom: 2px;' }, `📊 Gift-to-Money Calculator (${userCurrency})`),
+        h('small', { class: 'muted', style: 'display: block; margin-bottom: 8px; font-size: 10px;' }, 'v-fix-1000'),
         h('div', { class: 'stack', style: 'gap: 8px;' },
           h('label', {}, 'Select Gift Type:', selectGift),
           h('label', {}, 'Quantity:', qtyInput),
