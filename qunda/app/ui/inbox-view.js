@@ -405,7 +405,17 @@ class ChatSheet {
   #render() {
     const rows = [...this.messages.values()].sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
     if (!rows.length) { this.list.replaceChildren(h('p', { class: 'muted center msg-empty' }, t('sayHello'))); return; }
-    this.list.replaceChildren(...rows.map(row => this.#bubble(row)));
+
+    if (this.selecting) {
+      const countLabel = h('span', { style: 'font-weight: bold;' }, `${this.selectedIds.size} selected`);
+      const deleteBtn = h('button', { class: 'pill-btn danger', type: 'button', onclick: () => this.#deleteSelectedMultiple() }, t('delete') || 'Delete');
+      const cancelBtn = h('button', { class: 'pill-btn', type: 'button', onclick: () => { this.selecting = false; this.selectedIds.clear(); this.#render(); } }, t('cancel') || 'Cancel');
+      const actionBar = h('div', { class: 'chat-selection-bar', style: 'display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: rgba(255,255,255,0.06); border-bottom: 1px solid var(--line); margin-bottom: 8px;' },
+        countLabel, h('div', { style: 'display: flex; gap: 6px;' }, deleteBtn, cancelBtn));
+      this.list.replaceChildren(actionBar, ...rows.map(row => this.#bubble(row)));
+    } else {
+      this.list.replaceChildren(...rows.map(row => this.#bubble(row)));
+    }
     requestAnimationFrame(() => { this.list.scrollTop = this.list.scrollHeight; });
   }
 
@@ -421,10 +431,18 @@ class ChatSheet {
       ? mediaMessageContent({ ...row, ...revealed, view_once: false })
       : encrypted ? h('p', {}, `🔒 ${t('encrypted')}`)
         : mediaMessageContent(row, { mine, onViewOnce: row.view_once && !mine ? () => this.#viewOnce(row) : undefined });
-    const sharedUrl = encrypted ? '' : watchableUrl(row.body)
-      || (row.message_type !== 'video_note' && (row.message_type === 'video' || row.media_type?.startsWith('video/'))
-        ? watchableUrl(row.media_url) : '');
-    const bubble = h('div', { class: `msg${mine ? ' mine' : ''}${row.pending ? ' pending' : ''}${row.failed ? ' failed' : ''}`, 'data-id': row.id },
+
+    const isSelected = this.selecting && this.selectedIds.has(row.id);
+    const bubble = h('div', {
+      class: `msg${mine ? ' mine' : ''}${row.pending ? ' pending' : ''}${row.failed ? ' failed' : ''}${isSelected ? ' selected-msg' : ''}`,
+      'data-id': row.id,
+      style: isSelected ? 'border: 2px solid var(--accent); background: rgba(132,86,255,0.12);' : ''
+    },
+      this.selecting ? h('input', { type: 'checkbox', checked: isSelected, style: 'margin-right: 8px; transform: scale(1.2); cursor: pointer;', onclick: event => event.stopPropagation(), onchange: () => {
+        if (this.selectedIds.has(row.id)) this.selectedIds.delete(row.id);
+        else this.selectedIds.add(row.id);
+        this.#render();
+      } }) : null,
       content,
       h('small', {}, formatDateTime(row.created_at, { hour: '2-digit', minute: '2-digit' }), row.edited_at ? ` · ${t('edited')}` : '',
         mine && sent ? h('span', {
@@ -433,7 +451,16 @@ class ChatSheet {
           title: t(read ? 'seen' : 'messageSent'),
         }, read ? '✓✓' : '✓') : null,
         row.failed ? ` · ${t('messageFailed')}` : ''));
-    if (!row.pending && !row.failed) {
+
+    if (this.selecting) {
+      bubble.style.cursor = 'pointer';
+      bubble.onclick = event => {
+        event.stopPropagation();
+        if (this.selectedIds.has(row.id)) this.selectedIds.delete(row.id);
+        else this.selectedIds.add(row.id);
+        this.#render();
+      };
+    } else if (!row.pending && !row.failed) {
       let pressTimer = 0;
       bubble.addEventListener('pointerdown', () => {
         pressTimer = setTimeout(() => {
@@ -467,10 +494,36 @@ class ChatSheet {
     } }, t('deleteForMe') || 'Delete for me');
     const selectBtn = h('button', { class: 'pill-btn', type: 'button', onclick: () => {
       sheet.close();
-      toast(t('selectMultiple') || 'Select multiple activated');
+      this.selecting = true;
+      this.selectedIds.clear();
+      this.selectedIds.add(row.id);
+      this.#render();
     } }, t('selectMultiple') || 'Select multiple');
     sheet.body.replaceChildren(copyBtn, deleteMeBtn, selectBtn);
     sheet.open();
+  }
+
+  async #deleteSelectedMultiple() {
+    const ids = [...this.selectedIds];
+    if (!ids.length) return;
+    const confirmed = confirm(`Delete ${ids.length} selected message(s)?`);
+    if (!confirmed) return;
+    try {
+      await api(`${config.api.message}?action=hide`, { method: 'POST', body: { ids } });
+      for (const id of ids) {
+        this.messages.delete(id);
+        const revealed = this.revealed.get(id);
+        if (revealed?.media_url?.startsWith('blob:')) URL.revokeObjectURL(revealed.media_url);
+        this.revealed.delete(id);
+      }
+      this.selecting = false;
+      this.selectedIds.clear();
+      this.#render();
+      import('../data/chats.js').then(m => m.inbox.refresh());
+      toast('Selected messages deleted');
+    } catch (error) {
+      toast(error?.message || t('retry'));
+    }
   }
 
   async #clearChat() {
