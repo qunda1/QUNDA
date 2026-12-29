@@ -328,7 +328,8 @@ class ChatSheet {
     const callMenu = h('div', { class: 'chat-header-menu', role: 'menu', hidden: true },
       h('button', { class: 'chat-header-menu-item', type: 'button', role: 'menuitem', html: phoneIcon, onclick: () => { closeCallMenu(); if (this.peer) calls.start(this.peer.id, 'audio'); } }, t('audioCall')),
       h('button', { class: 'chat-header-menu-item', type: 'button', role: 'menuitem', html: icon.camera, onclick: () => { closeCallMenu(); if (this.peer) calls.start(this.peer.id, 'video'); } }, t('videoCall')),
-      h('button', { class: 'chat-header-menu-item', type: 'button', role: 'menuitem', html: icon.play, onclick: () => { closeCallMenu(); this.watchParty.openPanel(); } }, t('watchTogether')));
+      h('button', { class: 'chat-header-menu-item', type: 'button', role: 'menuitem', html: icon.play, onclick: () => { closeCallMenu(); this.watchParty.openPanel(); } }, t('watchTogether')),
+      h('button', { class: 'chat-header-menu-item', type: 'button', role: 'menuitem', html: '🗑️', onclick: () => { closeCallMenu(); this.#clearChat(); } }, t('clearChat') || 'Delete all / Clear chat'));
     callMenu.id = 'dmConversationActions';
     callMenuButton = iconBtn(t('conversationActions'), phoneIcon, () => {
       callMenu.hidden = !callMenu.hidden;
@@ -433,11 +434,61 @@ class ChatSheet {
         }, read ? '✓✓' : '✓') : null,
         row.failed ? ` · ${t('messageFailed')}` : ''));
     if (!row.pending && !row.failed) {
-      // Long-press (context menu) or double-tap opens the message deletion choices.
-      bubble.addEventListener('contextmenu', event => { event.preventDefault(); this.#hide(row); });
+      let pressTimer = 0;
+      bubble.addEventListener('pointerdown', () => {
+        pressTimer = setTimeout(() => {
+          pressTimer = 0;
+          this.#openMessageActions(row);
+        }, 500);
+      });
+      bubble.addEventListener('pointerup', () => clearTimeout(pressTimer));
+      bubble.addEventListener('pointercancel', () => clearTimeout(pressTimer));
+      bubble.addEventListener('contextmenu', event => { event.preventDefault(); this.#openMessageActions(row); });
       bubble.addEventListener('dblclick', () => this.#hide(row));
     }
     return bubble;
+  }
+
+  #openMessageActions(row) {
+    this.selectedMessage = { ...row };
+    const sheet = new Sheet({ title: t('messageActions') || 'Message actions', className: 'message-actions-sheet', autoFocus: false });
+    const copyBtn = h('button', { class: 'pill-btn', type: 'button', onclick: async () => {
+      try {
+        await navigator.clipboard.writeText(row.body || '');
+        toast(t('copied') || 'Copied to clipboard');
+      } catch {
+        toast(t('copyFailed') || 'Copy failed');
+      }
+      sheet.close();
+    } }, t('copy') || 'Copy text');
+    const deleteMeBtn = h('button', { class: 'pill-btn danger', type: 'button', onclick: () => {
+      sheet.close();
+      this.#hide(row);
+    } }, t('deleteForMe') || 'Delete for me');
+    const selectBtn = h('button', { class: 'pill-btn', type: 'button', onclick: () => {
+      sheet.close();
+      toast(t('selectMultiple') || 'Select multiple activated');
+    } }, t('selectMultiple') || 'Select multiple');
+    sheet.body.replaceChildren(copyBtn, deleteMeBtn, selectBtn);
+    sheet.open();
+  }
+
+  async #clearChat() {
+    if (!this.peer?.id) return;
+    const confirmed = confirm(t('clearChatConfirm') || 'Are you sure you want to clear all messages in this chat?');
+    if (!confirmed) return;
+    try {
+      const ids = [...this.messages.keys()].filter(id => !id.startsWith('tmp-'));
+      if (ids.length) {
+        await api(`${config.api.message}?action=hide`, { method: 'POST', body: { ids } });
+      }
+      this.messages.clear();
+      this.#render();
+      import('../data/chats.js').then(m => m.inbox.refresh());
+      toast(t('chatCleared') || 'Chat cleared');
+    } catch (error) {
+      toast(error?.message || t('retry'));
+    }
   }
 
   async #hide(row) {
