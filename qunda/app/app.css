@@ -1553,7 +1553,7 @@ html[data-low-end] .create-orb, html[data-low-end] .gift-card, html[data-low-end
   .compose-schedule-date-wrap { transition: none; }
 }
 .compose-preview img, .compose-preview video { width: 100%; max-height: 280px; object-fit: contain; border-radius: 12px; background: var(--void); }
-.compose-preview .compose-photo img, .compose-preview .compose-photo video { max-height: none; object-fit: cover; }
+.compose-preview .compose-photo img, .compose-preview .compose-photo video { max-height: none; object-fit: contain; }
 
 /* ---- Profile grid tiles + post detail popup ------------------------------------------------------------------ */
 .profile-tile { position: relative; cursor: pointer; outline: none; }
@@ -2860,7 +2860,7 @@ html:is([data-mw-tone="light"],[data-mw-appearance="light"],[data-mw-appearance=
 .creator-close,
 .creator-sound-button { background: rgba(8,9,25,.38); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); }
 .creator-capture-row { width: min(360px, calc(100% - 32px)); min-height: 64px !important; gap: 16px !important; margin-bottom: 2px !important; }
-.creator-gallery,
+.creator-gallery { width: 56px; height: 56px; border-radius: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: visible !important; }
 .creator-effects-shortcut { width: 52px; height: 52px; border-radius: 15px; font-size: 25px; }
 .creator-gallery svg,
 .creator-effects-shortcut svg { width: 26px; height: 26px; }
