@@ -406,10 +406,12 @@ class ChatSheet {
     const rows = [...this.messages.values()].sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
     if (!rows.length) { this.list.replaceChildren(h('p', { class: 'muted center msg-empty' }, t('sayHello'))); return; }
 
+    if (!this.selectedIds || !(this.selectedIds instanceof Set)) this.selectedIds = new Set();
+
     if (this.selecting) {
-      const countLabel = h('span', { style: 'font-weight: bold;' }, `${this.selectedIds.size} selected`);
+      const countLabel = h('span', { style: 'font-weight: bold;' }, `${this.selectedIds?.size ?? 0} selected`);
       const deleteBtn = h('button', { class: 'pill-btn danger', type: 'button', onclick: () => this.#deleteSelectedMultiple() }, t('delete') || 'Delete');
-      const cancelBtn = h('button', { class: 'pill-btn', type: 'button', onclick: () => { this.selecting = false; this.selectedIds.clear(); this.#render(); } }, t('cancel') || 'Cancel');
+      const cancelBtn = h('button', { class: 'pill-btn', type: 'button', onclick: () => { this.selecting = false; this.selectedIds?.clear(); this.#render(); } }, t('cancel') || 'Cancel');
       const actionBar = h('div', { class: 'chat-selection-bar', style: 'display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: rgba(255,255,255,0.06); border-bottom: 1px solid var(--line); margin-bottom: 8px;' },
         countLabel, h('div', { style: 'display: flex; gap: 6px;' }, deleteBtn, cancelBtn));
       this.list.replaceChildren(actionBar, ...rows.map(row => this.#bubble(row)));
