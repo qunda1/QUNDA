@@ -1086,7 +1086,6 @@ export class LiveView {
   // ---- Broadcasting ----------------------------------------------------------------------------------------
   openGoLive() {
     if (!this.hooks.requireLogin()) return;
-    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) { toast(t('cameraNeeded')); return; }
     this.goSheet ||= this.#buildGoLiveSheet();
     this.goSheet.open();
     void this.#startGoLivePreview('camera');
@@ -1101,15 +1100,17 @@ export class LiveView {
       });
     }
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: this.goFacing || 'user' } });
-      if (request !== this.goPreviewRequest || !this.goSheet?.isOpen || this.goMode === 'audio') {
-        stream.getTracks().forEach(track => track.stop());
-        return;
+      if (navigator.mediaDevices?.getUserMedia) {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: this.goFacing || 'user' } });
+        if (request !== this.goPreviewRequest || !this.goSheet?.isOpen || this.goMode === 'audio') {
+          stream.getTracks().forEach(track => track.stop());
+          return;
+        }
+        this.goPreviewStream = stream;
+        this.goPreviewVideo.srcObject = stream;
+        await this.goPreviewVideo.play().catch(() => {});
+        this.goPreviewError.textContent = '';
       }
-      this.goPreviewStream = stream;
-      this.goPreviewVideo.srcObject = stream;
-      await this.goPreviewVideo.play();
-      this.goPreviewError.textContent = '';
     } catch (error) {
       if (request === this.goPreviewRequest) {
         this.goPreviewError.textContent = String(error?.message || t('cameraNeeded')).replace(/\b(?:null|undefined)\b/gi, '').trim() || t('cameraNeeded');
