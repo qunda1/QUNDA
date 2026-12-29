@@ -1,4 +1,4 @@
--- Migration: Gift Coins, Play Purchases, Ledger & Payout Requests Engine (Idempotent)
+-- Migration: Gift Coins, Play Purchases, Ledger & Payout Requests Engine (Idempotent, Linear TZS Rate)
 
 create table if not exists public.coin_wallets (
   user_id uuid primary key references auth.users(id) on delete cascade,
@@ -50,7 +50,7 @@ create policy "Users can view own coin_ledger" on public.coin_ledger for select 
 create policy "Users can view own payout_requests" on public.payout_requests for select using (auth.uid() = user_id);
 create policy "Users can insert own payout_requests" on public.payout_requests for insert with check (auth.uid() = user_id);
 
--- RPC: request_gift_payout (secure transaction deducting gifts_balance and creating payout request)
+-- RPC: request_gift_payout (secure transaction deducting gifts_balance and calculating linear TZS amount)
 create or replace function public.request_gift_payout(p_gifts_amount bigint, p_method text, p_destination text)
 returns jsonb
 security definer
@@ -81,8 +81,8 @@ begin
     raise exception 'Insufficient gifts balance';
   end if;
 
-  -- Base rate conversion: e.g. 1 gift = 1 TZS (or configurable scale)
-  v_amount_tzs := p_gifts_amount * 1;
+  -- Linear base rate conversion: 1,000 coins = 100 TZS (1 coin = 0.1 TZS)
+  v_amount_tzs := greatest(1, floor(p_gifts_amount * 0.1)::bigint);
 
   -- Deduct gifts balance
   update public.coin_wallets
