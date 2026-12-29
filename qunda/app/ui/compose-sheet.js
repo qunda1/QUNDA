@@ -354,10 +354,12 @@ export class ComposeSheet {
       style: 'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:64px;min-height:64px;padding:6px;border-radius:14px;background:rgba(255,255,255,0.12);color:#ffffff;',
       onclick: () => this.openPicker(this.mediaInput),
     },
-      h('svg', { viewBox: '0 0 24 24', width: '24', height: '24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', style: 'display:block;width:24px;height:24px;flex:0 0 auto;' },
-        h('circle', { cx: '17.5', cy: '6.5', r: '2', fill: 'currentColor', stroke: 'none' }),
-        h('path', { d: 'M3 19l6-8 4.5 6 3-4 4.5 6H3z', fill: 'currentColor', stroke: 'none' })
-      ),
+      h('img', {
+        src: '/gallary%20-ico.png',
+        alt: 'Free',
+        style: 'width:26px;height:26px;object-fit:contain;display:block;margin:0 auto 2px;border-radius:6px;',
+        onerror: "this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='block';"
+      }),
       h('span', { style: 'font-size:11px;line-height:1.1;font-weight:600;' }, 'Free')
     );
     this.shutter = h('button', {

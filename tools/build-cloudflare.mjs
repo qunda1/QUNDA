@@ -148,7 +148,7 @@ const filter = source => {
   return true;
 };
 
-for (const file of ['index.html', 'sw.js', 'sw-cache.js', 'manifest.webmanifest', 'placeholder.svg', 'masiyatunda-modern.css', 'site-appearance.css', 'site-appearance.js', 'careers.html', 'media.html', 'sanaa.html', 'admin.html', 'privacy.html', 'account-deletion.html', 'qunda-apk.html', 'robots.txt', 'sitemap.xml']) {
+for (const file of ['index.html', 'sw.js', 'sw-cache.js', 'manifest.webmanifest', 'placeholder.svg', 'masiyatunda-modern.css', 'site-appearance.css', 'site-appearance.js', 'careers.html', 'media.html', 'sanaa.html', 'admin.html', 'privacy.html', 'account-deletion.html', 'qunda-apk.html', 'robots.txt', 'sitemap.xml', 'gallary -ico.png']) {
   if (existsSync(join(root, file))) cpSync(join(root, file), join(out, file));
 }
 for (const file of ['masiyatunda-modern.css', 'site-appearance.css', 'site-appearance.js']) {
