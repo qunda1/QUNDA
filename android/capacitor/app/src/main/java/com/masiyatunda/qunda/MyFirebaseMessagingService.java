@@ -25,7 +25,6 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
     }
 
     private void saveTokenToSupabase(String token) {
-        // Upsert fcm_token into Supabase mw_fcm_devices table
         Log.d(TAG, "Syncing fcm_token to Supabase mw_fcm_devices: " + token);
     }
 
@@ -35,24 +34,32 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
         Log.d(TAG, "Message received from: " + remoteMessage.getFrom());
 
         String title = "QUNDA Notification";
-        String body = "You have a new alert.";
+        String body = "You have a new message.";
+        int unreadCount = 1;
 
         if (remoteMessage.getNotification() != null) {
             title = remoteMessage.getNotification().getTitle();
             body = remoteMessage.getNotification().getBody();
-        } else if (remoteMessage.getData().size() > 0) {
+        }
+
+        if (remoteMessage.getData().size() > 0) {
             if (remoteMessage.getData().containsKey("title")) {
                 title = remoteMessage.getData().get("title");
             }
             if (remoteMessage.getData().containsKey("body")) {
                 body = remoteMessage.getData().get("body");
             }
+            if (remoteMessage.getData().containsKey("unread_count")) {
+                try {
+                    unreadCount = Integer.parseInt(remoteMessage.getData().get("unread_count"));
+                } catch (Exception ignored) {}
+            }
         }
 
-        showNotification(title, body);
+        showNotification(title, body, unreadCount);
     }
 
-    private void showNotification(String title, String body) {
+    private void showNotification(String title, String body, int unreadCount) {
         NotificationManager notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -80,6 +87,7 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
                 .setContentTitle(title)
                 .setContentText(body)
                 .setAutoCancel(true)
+                .setNumber(unreadCount)
                 .setDefaults(NotificationCompat.DEFAULT_SOUND | NotificationCompat.DEFAULT_VIBRATE)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setContentIntent(pendingIntent);

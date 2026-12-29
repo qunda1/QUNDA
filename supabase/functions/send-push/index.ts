@@ -1,6 +1,6 @@
 // Supabase Edge Function: send-push
 // Sends push notifications via Firebase Cloud Messaging (FCM) HTTP v1 API
-// using Google OAuth2 access token generated from FIREBASE_SERVICE_ACCOUNT_JSON.
+// including unread_count in data payload for app badge updates.
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createSign, KEYUTIL } from "https://deno.land/x/djwt@v2.8/mod.ts";
@@ -60,7 +60,7 @@ serve(async (req) => {
     }
     const serviceAccount = JSON.parse(serviceAccountJson);
 
-    const { fcm_token, title, body, data } = await req.json();
+    const { fcm_token, title, body, data, unread_count } = await req.json();
     if (!fcm_token || !title || !body) {
       return new Response(JSON.stringify({ error: "Bad Request: Missing required fields (fcm_token, title, body)" }), {
         status: 400,
@@ -74,12 +74,16 @@ serve(async (req) => {
       message: {
         token: fcm_token,
         notification: { title, body },
-        data: data || {},
+        data: {
+          ...(data || {}),
+          unread_count: String(unread_count || 1),
+        },
         android: {
           priority: "HIGH",
           notification: {
             channel_id: "qunda_alerts",
             sound: "default",
+            notification_count: Number(unread_count || 1),
           },
         },
       },
