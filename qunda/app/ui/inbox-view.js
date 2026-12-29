@@ -506,13 +506,17 @@ class ChatSheet {
   }
 
   async #deleteSelectedMultiple() {
-    const ids = [...this.selectedIds];
-    if (!ids.length) return;
-    const confirmed = confirm(`Delete ${ids.length} selected message(s)?`);
-    if (!confirmed) return;
     try {
-      await api(`${config.api.message}?action=hide`, { method: 'POST', body: { ids } });
+      if (!this.selectedIds || !(this.selectedIds instanceof Set) || this.selectedIds.size === 0) {
+        toast('No messages selected');
+        return;
+      }
+      const ids = [...this.selectedIds];
+      const confirmed = confirm(`Delete ${ids.length} selected message(s)?`);
+      if (!confirmed) return;
+
       for (const id of ids) {
+        await deleteForMe(id);
         this.messages.delete(id);
         const revealed = this.revealed.get(id);
         if (revealed?.media_url?.startsWith('blob:')) URL.revokeObjectURL(revealed.media_url);
@@ -524,7 +528,7 @@ class ChatSheet {
       import('../data/chats.js').then(m => m.inbox.refresh());
       toast('Selected messages deleted');
     } catch (error) {
-      toast(error?.message || t('retry'));
+      toast(error?.message || 'Could not delete selected messages.');
     }
   }
 
@@ -534,15 +538,17 @@ class ChatSheet {
     if (!confirmed) return;
     try {
       const ids = [...this.messages.keys()].filter(id => !id.startsWith('tmp-'));
-      if (ids.length) {
-        await api(`${config.api.message}?action=hide`, { method: 'POST', body: { ids } });
+      for (const id of ids) {
+        await deleteForMe(id).catch(() => {});
+        this.messages.delete(id);
       }
-      this.messages.clear();
+      this.selecting = false;
+      if (this.selectedIds) this.selectedIds.clear();
       this.#render();
       import('../data/chats.js').then(m => m.inbox.refresh());
       toast(t('chatCleared') || 'Chat cleared');
     } catch (error) {
-      toast(error?.message || t('retry'));
+      toast(error?.message || 'Could not clear chat.');
     }
   }
 
