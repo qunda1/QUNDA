@@ -37,9 +37,9 @@ function formatCompactMoney(amount, currencyCode) {
 }
 
 function getGiftTzsPrice(coins) {
-  // Linear formula: 1,000 coins = 100 TZS (1 coin = 0.1 TZS), Flower = 100 TZS minimum
+  // Linear formula: coins * 1000 TZS (e.g. 100 coins = 100,000 TZS, 86 coins = 86,000 TZS)
   const val = Number(coins) || 10;
-  return Math.max(100, Math.round(val * 0.1));
+  return val * 1000;
 }
 
 function formatGiftMoney(coins) {
