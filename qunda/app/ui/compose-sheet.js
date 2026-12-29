@@ -355,7 +355,7 @@ export class ComposeSheet {
       onclick: () => this.openPicker(this.mediaInput),
     },
       h('img', {
-        src: '/gallary%20-ico.png',
+        src: new URL('../../assets/gallery-icon.png', import.meta.url).href,
         alt: 'Free',
         style: 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;',
         onerror: "this.style.display='none';"
