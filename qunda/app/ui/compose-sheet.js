@@ -350,19 +350,15 @@ export class ComposeSheet {
     });
     this.moreButton = moreButton;
     const galleryButton = h('button', {
-      class: 'creator-gallery', type: 'button', 'aria-label': t('choosePhotosOrVideo'), title: t('choosePhotosOrVideo'),
+      class: 'creator-gallery', type: 'button', 'aria-label': 'Free gallery',
+      style: 'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:64px;min-height:64px;padding:6px;border-radius:14px;background:rgba(255,255,255,0.12);color:#ffffff;',
       onclick: () => this.openPicker(this.mediaInput),
-      style: 'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;opacity:1;visibility:visible;',
     },
-      h('svg', {
-        viewBox: '0 0 24 24', width: '24', height: '24', fill: 'none', stroke: '#ffffff', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
-        style: 'display:block;width:24px;height:24px;flex-shrink:0;', 'aria-hidden': 'true', focusable: 'false',
-      },
-        h('rect', { x: '3', y: '4', width: '18', height: '16', rx: '2.5' }),
-        h('circle', { cx: '16.5', cy: '9', r: '1.5', fill: '#ffffff', stroke: 'none' }),
-        h('path', { d: 'M5.5 17.5l4.8-5.2 3.2 3.4 2.3-2.4 2.7 4.2z', fill: '#ffffff', stroke: 'none' })
+      h('svg', { viewBox: '0 0 24 24', width: '24', height: '24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', style: 'display:block;width:24px;height:24px;flex:0 0 auto;' },
+        h('circle', { cx: '17.5', cy: '6.5', r: '2', fill: 'currentColor', stroke: 'none' }),
+        h('path', { d: 'M3 19l6-8 4.5 6 3-4 4.5 6H3z', fill: 'currentColor', stroke: 'none' })
       ),
-      h('span', {}, 'Free')
+      h('span', { style: 'font-size:11px;line-height:1.1;font-weight:600;' }, 'Free')
     );
     this.shutter = h('button', {
       class: 'creator-shutter', type: 'button', 'aria-label': t('camera'), title: t('camera'),
