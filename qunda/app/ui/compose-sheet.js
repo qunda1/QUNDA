@@ -352,12 +352,14 @@ export class ComposeSheet {
     const galleryButton = h('button', {
       class: 'creator-gallery', type: 'button', 'aria-label': t('choosePhotosOrVideo'), title: t('choosePhotosOrVideo'),
       onclick: () => this.openPicker(this.mediaInput),
+      style: 'display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px;',
     },
-      h('svg', { viewBox: '0 0 24 24', width: '26', height: '26', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', focusable: 'false', 'shape-rendering': 'geometricPrecision', style: 'display: block; width: 24px; height: 24px; color: #fff;' },
+      h('svg', { viewBox: '0 0 24 24', width: '22', height: '22', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', focusable: 'false', style: 'display: block; width: 22px; height: 22px; color: #fff;' },
         h('rect', { x: '3', y: '3', width: '18', height: '18', rx: '3', ry: '3' }),
         h('circle', { cx: '8.5', cy: '8.5', r: '1.5' }),
         h('polyline', { points: '21 15 16 10 5 21' })
-      )
+      ),
+      h('small', { style: 'font-size: 10px; font-weight: 700; color: #facc15; line-height: 1;' }, 'Free')
     );
     this.shutter = h('button', {
       class: 'creator-shutter', type: 'button', 'aria-label': t('camera'), title: t('camera'),
