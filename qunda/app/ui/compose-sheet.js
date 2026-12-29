@@ -338,49 +338,80 @@ export class ComposeSheet {
       onclick: () => this.sheet.close(),
     }, '×');
     const tool = (action, symbol, label, handler) => h('button', {
-      class: 'creator-tool', type: 'button', 'data-tool': action, 'aria-label': label, title: label, onclick: handler,
-    }, h('span', { 'aria-hidden': 'true' }, symbol), h('small', {}, label));
+      class: 'tiktok-tool-btn', type: 'button', 'data-tool': action, 'aria-label': label, title: label, onclick: handler,
+    }, h('span', { class: 'tiktok-tool-icon', 'aria-hidden': 'true' }, symbol));
+
     const flipButton = tool('flip', '↻', t('flipCamera'), () => { void this.flipCamera(); });
-    const flashButton = tool('flash', 'ϟ', t('flash'), () => { void this.toggleFlash(flashButton); });
-    const effectsButton = tool('effects', '✧', t('effects'), () => this.cycleCameraFilter(effectsButton));
-    const moreButton = tool('more', '···', t('moreOptions'), () => {
+    const flashButton = tool('flash', '⚡', t('flash'), () => { void this.toggleFlash(flashButton); });
+    const timerButton = tool('timer', '⏱', t('timer'), () => { this.toggleCaptureTimer(timerButton); });
+    const gridButton = tool('grid', '▤', t('grid'), () => { this.toggleCameraGrid(gridButton); });
+    const effectsButton = tool('effects', '✨', t('effects'), () => this.cycleCameraFilter(effectsButton));
+    const moreButton = tool('more', '⋯', t('moreOptions'), () => {
       this.cameraSettingsPanel.hidden = !this.cameraSettingsPanel.hidden;
       moreButton?.classList?.toggle('is-active', !this.cameraSettingsPanel.hidden);
-      moreButton?.setAttribute('aria-expanded', String(!this.cameraSettingsPanel.hidden));
     });
     this.moreButton = moreButton;
+
+    let toolbarExpanded = false;
+    const extraTools = h('div', { class: 'tiktok-extra-tools', hidden: true }, timerButton, gridButton, moreButton);
+    const expandButton = tool('expand', 'v', 'More options', () => {
+      toolbarExpanded = !toolbarExpanded;
+      extraTools.hidden = !toolbarExpanded;
+      const icon = expandButton.querySelector('.tiktok-tool-icon');
+      if (icon) icon.textContent = toolbarExpanded ? '∧' : 'v';
+    });
+
+    const tiktokRightRail = h('aside', { class: 'tiktok-right-rail', 'aria-label': t('camera') },
+      flipButton, flashButton, effectsButton, expandButton, extraTools
+    );
+
     const galleryButton = h('button', {
-      class: 'creator-gallery', type: 'button', 'aria-label': 'Free gallery',
-      style: 'position:relative;overflow:hidden;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;',
+      class: 'tiktok-dock-gallery', type: 'button', 'aria-label': 'Gallery',
       onclick: () => this.openPicker(this.mediaInput),
     },
       h('img', {
-        src: new URL('../../assets/gallery-icon.png', import.meta.url).href,
-        alt: 'Free',
-        style: 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;',
-        onerror: "this.style.display='none';"
+        src: new URL('../../gallary -ico.png', import.meta.url).href,
+        alt: 'Gallery',
+        class: 'tiktok-gallery-thumb',
+        onerror: event => {
+          try { event.target.src = new URL('../../assets/gallery-icon.png', import.meta.url).href; } catch {}
+        }
       }),
-      h('div', { style: 'position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.72),rgba(0,0,0,0.18));pointer-events:none;' }),
-      h('span', { style: 'position:relative;z-index:2;color:#ffffff;font-weight:700;font-size:12px;text-shadow:0 1px 3px rgba(0,0,0,0.9);' }, 'Free')
+      h('span', { class: 'tiktok-gallery-badge' }, 'Free')
     );
+
     this.shutter = h('button', {
-      class: 'creator-shutter', type: 'button', 'aria-label': t('camera'), title: t('camera'),
+      class: 'tiktok-shutter-btn', type: 'button', 'aria-label': t('camera'), title: t('camera'),
       onclick: () => { void this.capture(); },
-    }, h('span', { 'aria-hidden': 'true' }));
-    const effectsShortcut = h('button', {
-      class: 'creator-effects-shortcut', type: 'button', 'aria-label': t('effects'), title: t('effects'),
+    }, h('span', { class: 'tiktok-shutter-inner', 'aria-hidden': 'true' }));
+
+    const effectCircle = h('button', {
+      class: 'tiktok-shutter-side tiktok-effect-circle', type: 'button', 'aria-label': t('effects'), title: t('effects'),
       onclick: () => this.cycleCameraFilter(effectsButton),
-    }, '✧');
+    }, h('span', { 'aria-hidden': 'true' }, '✨'));
+
+    const liveNowBtn = h('button', {
+      class: 'tiktok-shutter-side tiktok-live-now', type: 'button', 'aria-label': 'LIVE now', title: 'LIVE now',
+      onclick: () => {
+        this.sheet.close();
+        this.onGoLive?.();
+      },
+    }, h('span', { class: 'tiktok-live-dot', 'aria-hidden': 'true' }), h('span', { class: 'tiktok-live-label' }, 'LIVE now'));
+
+    const shutterRow = h('div', { class: 'tiktok-shutter-row' }, effectCircle, this.shutter, liveNowBtn);
+
     const captureModes = [
-      [t('photo'), 'photo', 0],
-      [t('studioVideo15'), 'video', 15_000],
-      [t('studioVideo60'), 'video', 60_000],
-      [t('studioVideo10m'), 'video', 600_000],
+      ['10m', 'video', 600_000],
+      ['60s', 'video', 60_000],
+      ['15s', 'video', 15_000],
+      ['PHOTO', 'photo', 0],
+      ['TEXT', 'text', 0],
     ];
-    const modeRow = h('div', { class: 'creator-mode-row', role: 'group', 'aria-label': t('camera') },
+    this.modeButtons = [];
+    const modeRow = h('div', { class: 'tiktok-mode-row', role: 'group', 'aria-label': t('camera') },
       ...captureModes.map(([label, mode, duration]) => {
         const button = h('button', {
-          class: 'creator-mode', type: 'button', 'aria-pressed': String(mode === 'photo'),
+          class: `tiktok-mode-pill${mode === 'photo' ? ' active' : ''}`, type: 'button', 'aria-pressed': String(mode === 'photo'),
           dataset: { mode, duration: String(duration) },
           onclick: () => {
             this.captureDuration = duration;
@@ -590,15 +621,22 @@ export class ComposeSheet {
       class: 'creator-review-back', type: 'button', onclick: () => this.returnFromReview(),
     }, t('studioReviewBack'));
     this.reviewBackButton = reviewBack;
+    const liveTab = h('button', {
+      class: 'tiktok-dock-tab', type: 'button',
+      onclick: () => {
+        this.sheet.close();
+        this.onGoLive?.();
+      },
+    }, 'LIVE');
+
     const cameraViewButton = h('button', {
-      class: 'creator-view-mode is-selected', type: 'button', 'aria-pressed': 'true',
+      class: 'tiktok-dock-tab active', type: 'button', 'aria-pressed': 'true',
       onclick: () => {
         this.form.dataset.mode = 'camera';
         this.createHub.hidden = true;
-        cameraViewButton.classList.add('is-selected');
-        cameraViewButton.setAttribute('aria-pressed', 'true');
-        createViewButton.classList.remove('is-selected');
-        createViewButton.setAttribute('aria-pressed', 'false');
+        cameraViewButton.classList.add('active');
+        createViewButton.classList.remove('active');
+        liveTab.classList.remove('active');
         this.captureDuration = 15_000;
         this.setCaptureMode('photo');
         this.form.dataset.view = 'camera';
@@ -606,22 +644,23 @@ export class ComposeSheet {
         this.stageMessage.textContent = '';
         void this.startCamera();
       },
-    }, t('camera'));
+    }, 'CAMERA');
+
     const createViewButton = h('button', {
-      class: 'creator-view-mode', type: 'button', 'aria-pressed': 'false',
+      class: 'tiktok-dock-tab', type: 'button', 'aria-pressed': 'false',
       onclick: () => {
         this.leaveCameraView();
         this.form.dataset.mode = 'create';
         this.createHub.hidden = false;
-        createViewButton.classList.add('is-selected');
-        createViewButton.setAttribute('aria-pressed', 'true');
-        cameraViewButton.classList.remove('is-selected');
-        cameraViewButton.setAttribute('aria-pressed', 'false');
+        createViewButton.classList.add('active');
+        cameraViewButton.classList.remove('active');
+        liveTab.classList.remove('active');
         this.form.dataset.view = 'camera';
         this.reviewPanel.hidden = true;
         this.setCaptureMode('photo');
       },
-    }, t('create'));
+    }, 'CREATE');
+
     this.viewModeButtons = { camera: cameraViewButton, create: createViewButton };
     this.cameraToolButtons = { flashButton, effectsButton, moreButton: this.moreButton };
     this.scheduleToggle.id = 'composeScheduleToggle';
@@ -630,6 +669,10 @@ export class ComposeSheet {
         h('b', {}, t('studioSchedulePost')),
         h('small', { class: 'muted' }, t('studioScheduleHint'))),
       this.scheduleToggle);
+
+    const dockCenter = h('div', { class: 'tiktok-dock-center' }, liveTab, cameraViewButton, createViewButton);
+    const bottomDock = h('div', { class: 'tiktok-bottom-dock' }, galleryButton, dockCenter);
+
     this.reviewPanel.append(
       h('header', { class: 'creator-review-head' }, reviewBack, h('strong', {}, t('studioReviewPost'))),
       this.captionWrap,
@@ -637,6 +680,7 @@ export class ComposeSheet {
       detailsToggle,
       this.creatorDetails,
       h('div', { class: 'creator-submit-area' }, this.submit, this.message));
+
     this.form = h('form', {
       class: 'compose-form creator-form',
       onsubmit: event => { event.preventDefault(); this.publish(); },
@@ -648,12 +692,11 @@ export class ComposeSheet {
     h('div', { class: 'creator-stage-wrap' },
       this.stage, this.textStage, this.stageMessage,
       this.cameraSettingsPanel,
-      h('aside', { class: 'creator-tool-rail', 'aria-label': t('camera') }, flipButton, flashButton, effectsButton, moreButton)),
+      tiktokRightRail),
     this.createHub,
     modeRow,
-    h('div', { class: 'creator-capture-row' }, galleryButton, this.shutter, effectsShortcut),
-    h('div', { class: 'creator-bottom-dock' }, liveShortcut,
-      h('div', { class: 'creator-bottom-switch', role: 'group', 'aria-label': t('create') }, cameraViewButton, createViewButton)),
+    shutterRow,
+    bottomDock,
     this.reviewPanel);
     this.sheet.body.append(this.form);
     this.wait = new WaitIndicator(this.sheet.panel);
@@ -1448,8 +1491,15 @@ export class ComposeSheet {
       const active = selectedButton
         ? button === selectedButton
         : button.dataset.mode === mode && (mode !== 'video' || Number(button.dataset.duration) === this.captureDuration);
+      button.classList.toggle('active', active);
       button.setAttribute('aria-pressed', String(active));
     });
+  }
+
+  toggleCameraGrid(button) {
+    const enabled = !button?.classList?.contains('is-active');
+    button?.classList?.toggle('is-active', enabled);
+    this.stage.classList.toggle('has-grid', enabled);
   }
 
   async flipCamera() {
