@@ -91,6 +91,12 @@ async function requestToken(live, host, { direct = false, stage = false } = {}) 
     room: live.room, roomName: live.room, identity: auth.userId, name: auth.name, participantName: auth.name,
     role: host ? 'host' : 'viewer', title: live.title, scope: 'public', action: 'token', roomSessionId, ...(stage && !host ? { stage: true } : {}),
   };
+  const token = await accessToken().catch(() => null);
+  const authHeaders = {
+    'Content-Type': 'application/json',
+    ...(config.supabase?.anonKey ? { apikey: config.supabase.anonKey } : {}),
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
   let payload;
   let lastUrl = '';
   let lastStatus = 0;
@@ -100,7 +106,7 @@ async function requestToken(live, host, { direct = false, stage = false } = {}) 
     try {
       const res = await fetch(lastUrl, {
         method: 'POST', body: JSON.stringify({ ...body, direct: true }), signal: AbortSignal.timeout(12000),
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders,
       });
       lastStatus = res.status;
       const text = await res.text();
@@ -121,7 +127,7 @@ async function requestToken(live, host, { direct = false, stage = false } = {}) 
       try {
         const response = await fetch(endpoint, {
           method: 'POST', body: JSON.stringify(body), signal: AbortSignal.timeout(12000),
-          headers: { 'Content-Type': 'application/json' },
+          headers: authHeaders,
         });
         lastStatus = response.status;
         const text = await response.text();

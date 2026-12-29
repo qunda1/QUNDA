@@ -275,15 +275,12 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void requestWebPermissions(PermissionRequest request) {
+        if (request == null) return;
         if (pendingWebPermission != null) {
-            request.deny();
-            return;
+            try { pendingWebPermission.deny(); } catch (Exception ignored) {}
+            pendingWebPermission = null;
         }
         List<String> permissions = requiredRuntimePermissions(request);
-        if (permissions == null) {
-            request.deny();
-            return;
-        }
         List<String> missing = new ArrayList<>();
         for (String permission : permissions) {
             if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) missing.add(permission);
@@ -298,16 +295,15 @@ public class MainActivity extends AppCompatActivity {
 
     private List<String> requiredRuntimePermissions(PermissionRequest request) {
         List<String> permissions = new ArrayList<>();
+        if (request == null || request.getResources() == null) return permissions;
         for (String resource : request.getResources()) {
             if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resource)) {
                 if (!permissions.contains(Manifest.permission.RECORD_AUDIO)) permissions.add(Manifest.permission.RECORD_AUDIO);
             } else if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource)) {
                 if (!permissions.contains(Manifest.permission.CAMERA)) permissions.add(Manifest.permission.CAMERA);
-            } else {
-                return null;
             }
         }
-        return permissions.isEmpty() ? null : permissions;
+        return permissions;
     }
 
     @Override
@@ -317,10 +313,6 @@ public class MainActivity extends AppCompatActivity {
         PermissionRequest request = pendingWebPermission;
         pendingWebPermission = null;
         List<String> required = requiredRuntimePermissions(request);
-        if (required == null) {
-            request.deny();
-            return;
-        }
         for (String permission : required) {
             if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
                 request.deny();
