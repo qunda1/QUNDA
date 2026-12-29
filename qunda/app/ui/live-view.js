@@ -299,7 +299,7 @@ function applyRoom(slide, session, status) {
     renderRequests(slide, session, status);
   }
 
-  // Guest boxes
+  // Guest boxes: only active speakers generate tiles on the grid
   const speakers = roomMembers(status).filter(member => member.state === 'speaker');
   const guestSeats = settings.showGuestSlots ? Math.max(0, Math.min(8, Number(settings.layout || 9) - 1)) : 0;
   r.seatCount.hidden = !host || !settings.showGuestSlots;
@@ -319,24 +319,6 @@ function applyRoom(slide, session, status) {
     }
     tile._member = member;
     orderedTiles.push(tile);
-  }
-  for (let seat = 1; seat <= guestSeats; seat++) {
-    if (speakers[seat - 1]) continue;
-    let placeholder = r.guests.querySelector(`[data-seat="${seat}"]`);
-    if (!placeholder) {
-      const label = host ? t('invite') : t('requestJoin');
-      const unavailable = !host && (session.stage === 'joining' || session.stage === 'guest'
-        || session.settings.admission === 'broadcast' || session.settings.allowRequests === false);
-      placeholder = h('button', {
-        class: 'live-guest live-guest-slot', type: 'button', role: 'listitem', 'data-seat': seat,
-        'data-act': host ? 'guests' : 'stage', 'data-no-swipe': true, 'aria-label': `${label} · ${t('seats')} ${seat}`,
-        title: label, disabled: unavailable,
-      }, h('span', { class: 'live-slot-plus', 'aria-hidden': 'true' }, '+'),
-      h('span', { class: 'live-guest-name' }, label));
-    }
-    if (!host) placeholder.disabled = session.stage === 'joining' || session.stage === 'guest'
-      || session.settings.admission === 'broadcast' || session.settings.allowRequests === false;
-    orderedTiles.push(placeholder);
   }
   for (const tile of [...r.guests.children]) {
     if (!orderedTiles.includes(tile)) tile.remove();
