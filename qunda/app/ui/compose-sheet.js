@@ -355,9 +355,9 @@ export class ComposeSheet {
       style: 'display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px;',
     },
       h('svg', { viewBox: '0 0 24 24', width: '22', height: '22', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', focusable: 'false', style: 'display: block; width: 22px; height: 22px; color: #fff;' },
-        h('rect', { x: '3', y: '3', width: '18', height: '18', rx: '3', ry: '3' }),
+        h('rect', { x: '3', y: '3', width: '18', height: '18', rx: '2', ry: '2' }),
         h('circle', { cx: '8.5', cy: '8.5', r: '1.5' }),
-        h('polyline', { points: '21 15 16 10 5 21' })
+        h('path', { d: 'M21 15l-5-5L5 21' })
       ),
       h('small', { style: 'font-size: 10px; font-weight: 700; color: #facc15; line-height: 1;' }, 'Free')
     );
