@@ -370,14 +370,14 @@ export class ComposeSheet {
       onclick: () => this.openPicker(this.mediaInput),
     },
       h('img', {
-        src: new URL('../../gallary -ico.png', import.meta.url).href,
+        src: new URL('../../assets/gallery.png', import.meta.url).href,
         alt: 'Gallery',
         class: 'tiktok-gallery-thumb',
         onerror: event => {
           try { event.target.src = new URL('../../assets/gallery-icon.png', import.meta.url).href; } catch {}
         }
       }),
-      h('span', { class: 'tiktok-gallery-badge' }, 'Free')
+      h('span', { class: 'tiktok-gallery-badge', html: icon.image, 'aria-label': 'Gallery' })
     );
 
     this.shutter = h('button', {
