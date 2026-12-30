@@ -956,6 +956,14 @@ idle(() => {
       button?.setAttribute('aria-label', count ? `${t('live')} · ${count} ${t('liveRoomsNow')}` : t('live'));
       button?.setAttribute('title', count ? `${count} ${t('liveRoomsNow')}` : t('live'));
 
+      const orbitLiveBadge = $('orbitLiveBadge');
+      if (orbitLiveBadge) {
+        orbitLiveBadge.hidden = count === 0;
+        orbitLiveBadge.textContent = count > 9 ? '9+' : String(count);
+      }
+      const homeNavBtn = document.querySelector('.nav-btn[data-nav="home"]');
+      homeNavBtn?.classList.toggle('has-live', count > 0);
+
       const freshLives = activeList.filter(live => !knownLiveRooms.has(live.room));
       if (knownLiveRooms.size > 0 && freshLives.length > 0) {
         const latest = freshLives[0];

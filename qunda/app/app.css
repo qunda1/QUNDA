@@ -99,6 +99,33 @@ html[data-view="walkie"] .topbar { display: none; }
 }
 .nav-btn { position: relative; display: grid; justify-items: center; gap: 2px; min-width: 0; width: 100%; font-size: clamp(8.5px, 2.8vw, 10.5px); color: var(--muted); padding: 5px 1px; }
 .nav-btn[data-unread]::after { content: attr(data-unread); position: absolute; top: 0; left: calc(50% + 7px); min-width: 16px; height: 16px; padding: 0 4px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.82); border-radius: 999px; background: #e23b65; color: #fff; font-size: 10px; font-weight: 800; line-height: 1; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+.nav-live-badge {
+  position: absolute;
+  top: 1px;
+  right: calc(50% - 18px);
+  min-width: 16px;
+  height: 15px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  background: var(--accent, #b05cff);
+  color: #fff;
+  font-size: 8.5px;
+  font-weight: 800;
+  line-height: 1;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.85);
+  box-shadow: 0 2px 8px rgba(0,0,0,.4);
+  animation: liveBadgePulse 1.5s infinite ease-in-out;
+  pointer-events: none;
+}
+.nav-live-badge[hidden] {
+  display: none !important;
+}
+.nav-btn.has-live svg {
+  color: var(--accent, #b05cff);
+  filter: drop-shadow(0 0 8px rgba(176,92,255,.7));
+}
 .nav-btn svg { font-size: clamp(20px, 6vw, 24px); }
 .nav-btn span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nav-btn[aria-current] { color: var(--fg); }
