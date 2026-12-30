@@ -708,7 +708,21 @@ html[data-view="home"].feed-clean-active .bottombar {
 .live-bar-host > .icon-btn.gift { color: #ffc93c; border-color: rgba(255,201,60,.36); }
 .live-bar-host > .icon-btn.like { color: var(--accent); }
 
-/* ---- LIVE soft keyboard adjustments (visualViewport + Android WebView) ---- */
+/* ---- LIVE room root frozen container height ---- */
+.live-room-root,
+.live-view,
+.live-pager,
+.slide.live-slide {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+}
+
+/* ---- LIVE soft keyboard adjustments (visualViewport + Android WebView overlay) ---- */
 :root {
   --kb-height: 0px;
 }
@@ -738,16 +752,23 @@ body.live-keyboard-open .bottom-nav {
   pointer-events: none !important;
 }
 
+.live-stage,
+.live-slide[data-tiles="1"] .live-stage,
 .keyboard-open .live-stage,
 body.live-keyboard-open .live-stage {
-  padding-bottom: calc(var(--kb-height, 0px) + 76px);
-  box-sizing: border-box;
+  position: fixed !important;
+  inset: 0 !important;
+  bottom: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  padding-bottom: 0 !important;
+  overflow: hidden !important;
 }
 
 .keyboard-open .live-stage .live-track,
 body.live-keyboard-open .live-stage .live-track {
   object-fit: cover !important;
-  object-position: 50% 20% !important;
+  object-position: center !important;
 }
 .host-stage .live-hearts { right: 14px; bottom: calc(215px + env(safe-area-inset-bottom)); }
 .lc-host-media-bar { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0; }
