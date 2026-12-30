@@ -1556,15 +1556,18 @@ html[data-low-end] .create-orb, html[data-low-end] .gift-card, html[data-low-end
 
 .tiktok-gl-form {
   position: fixed !important;
-  inset: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  top: auto !important;
   z-index: 50 !important;
   display: flex !important;
   flex-direction: column !important;
-  justify-content: space-between !important;
-  background: transparent !important;
-  pointer-events: none !important;
+  gap: 12px !important;
+  padding: 12px 14px calc(14px + env(safe-area-inset-bottom)) !important;
+  background: linear-gradient(to top, rgba(10, 10, 14, 0.92), rgba(10, 10, 14, 0.68) 70%, transparent) !important;
+  pointer-events: auto !important;
   margin: 0 !important;
-  padding: 0 !important;
 }
 
 .tiktok-gl-form > * {
@@ -1572,12 +1575,20 @@ html[data-low-end] .create-orb, html[data-low-end] .gift-card, html[data-low-end
 }
 
 .tiktok-gl-top-section {
-  position: relative;
-  z-index: 10;
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 60;
   padding: max(44px, env(safe-area-inset-top)) 14px 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
+  pointer-events: none;
+}
+
+.tiktok-gl-top-section > * {
+  pointer-events: auto;
 }
 
 .tiktok-gl-header {
@@ -1686,7 +1697,7 @@ html[data-low-end] .create-orb, html[data-low-end] .gift-card, html[data-low-end
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  padding-top: max(46px, env(safe-area-inset-top));
+  width: 100%;
 }
 
 .tiktok-gl-grid-toggle {
@@ -1878,7 +1889,7 @@ html[data-low-end] .create-orb, html[data-low-end] .gift-card, html[data-low-end
 .tiktok-gl-mode-item {
   background: transparent;
   border: none;
-  color: rgba(255, 255, 255, 0.6);
+  color: #ffffff;
   font-size: 12px;
   font-weight: 700;
   display: flex;
@@ -1888,12 +1899,16 @@ html[data-low-end] .create-orb, html[data-low-end] .gift-card, html[data-low-end
   white-space: nowrap;
   padding: 4px 8px;
   border-radius: 12px;
-  transition: all 0.2s ease;
+  text-shadow: none;
+  opacity: 0.92;
+  transition: background 0.2s ease, opacity 0.2s ease;
 }
 
 .tiktok-gl-mode-item.is-selected {
   color: #ffffff;
-  background: rgba(255, 255, 255, 0.15);
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.16);
+  text-shadow: none;
 }
 
 .tiktok-gl-bottom-dock {
@@ -1901,17 +1916,16 @@ html[data-low-end] .create-orb, html[data-low-end] .gift-card, html[data-low-end
   align-items: center;
   justify-content: center;
   gap: 24px;
-  padding-top: 4px;
-  padding-bottom: max(18px, env(safe-area-inset-bottom));
-  background: #0b0b10;
-  margin-top: 4px;
+  padding: 2px 0 0;
+  background: transparent;
+  margin-top: 0;
   width: 100%;
 }
 
 .tiktok-gl-dock-tab {
   background: transparent;
   border: none;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(255, 255, 255, 0.65);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.8px;
@@ -1922,7 +1936,7 @@ html[data-low-end] .create-orb, html[data-low-end] .gift-card, html[data-low-end
 
 .tiktok-gl-dock-tab.active {
   color: #ffffff;
-  text-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+  text-shadow: none;
 }
 
 .creator-form[data-view="review"] > .tiktok-mode-row,

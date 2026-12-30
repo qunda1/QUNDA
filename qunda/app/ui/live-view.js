@@ -1159,9 +1159,9 @@ export class LiveView {
     gamingSheet.body.append(h('section', { class: 'gl-panel-section' },
       h('p', { class: 'gl-panel-note' }, t('liveFeatureUnavailable'))));
 
-    const rewardsBtn = h('button', { class: 'tiktok-gl-rewards-pill', type: 'button', onclick: () => openRewards() }, '✦ ', t('liveRewards'));
+    const rewardsBtn = h('button', { class: 'tiktok-gl-rewards-pill', type: 'button', onclick: () => openRewards() }, '✦ ', 'Scaled LIVE Rewards');
     const rankBtn = h('button', { class: 'tiktok-gl-icon-btn', type: 'button', 'aria-label': t('liveRoomCheck'), title: t('liveRoomCheck'), onclick: () => openReadiness() }, '🏆');
-    const guideBtn = h('button', { class: 'tiktok-gl-icon-btn', type: 'button', 'aria-label': t('liveSettings'), title: t('liveSettings'), onclick: () => preliveSettings.open() }, 'ℹ');
+    const guideBtn = h('button', { class: 'tiktok-gl-icon-btn', type: 'button', 'aria-label': t('liveSettings'), title: t('liveSettings'), onclick: () => preliveSettings.open() }, '▶');
 
     const header = h('header', { class: 'tiktok-gl-header' },
       closeBtn,
@@ -1530,12 +1530,13 @@ export class LiveView {
       bottomDock
     );
 
+    const topSection = h('div', { class: 'tiktok-gl-top-section' }, header, banner);
+
     const previewWrap = h('div', { class: 'tiktok-gl-preview-wrap' },
-      previewBackdrop, this.goPreviewVideo,
-      header, banner, this.goPreviewError
+      previewBackdrop, this.goPreviewVideo, this.goPreviewError
     );
 
-    sheet.body.append(previewWrap, form);
+    sheet.body.append(previewWrap, topSection, form);
     return sheet;
   }
 
