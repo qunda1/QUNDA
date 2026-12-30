@@ -92,7 +92,7 @@ function liveChrome({ host = false } = {}) {
   }, h('span', { 'aria-hidden': 'true', ...(symbol.startsWith('<svg') ? { html: symbol } : {}) }, symbol.startsWith('<svg') ? '' : symbol),
   h('small', {}, label));
   const guestsBadge = h('span', { class: 'live-badge-count', hidden: true });
-  const requestsBadge = h('span', { class: 'live-badge-count', hidden: true });
+  const requestsBadge = h('span', { class: 'live-badge-count' }, '0/7');
   const requestsContainer = h('div', { class: 'live-host-requests-action' }, hostAction('guests', t('requests'), icon.guests), requestsBadge);
   const seatCount = h('span', { class: 'live-seat-count', hidden: true, 'aria-live': 'polite' });
   // Viewers: a labelled pill in the bottom bar so joining as a guest is always obvious
@@ -110,14 +110,14 @@ function liveChrome({ host = false } = {}) {
     ? h('div', { class: 'live-bar live-bar-host', 'data-no-swipe': true }, form, giftBtn, likeBtn)
     : h('div', { class: 'live-bar' }, form, stageBtn, giftBtn, likeBtn,
       h('button', { class: 'icon-btn', type: 'button', 'data-act': 'share', 'aria-label': t('share'), html: icon.share }));
-  const hostActions = host ? h('nav', { class: 'live-host-actions', 'data-no-swipe': true, 'aria-label': t('liveControls') },
-    hostAction('voice', t('effects'), '✦'),
-    h('div', { class: 'live-host-guests-action' }, hostAction('multi-guest', t('multiGuest'), icon.guests), seatCount, guestsBadge),
+  const hostActions = host ? h('nav', { class: 'live-controls-bar live-host-actions', 'data-no-swipe': true, 'aria-label': t('liveControls') },
+    h('div', { class: 'live-host-layouts-action' }, hostAction('multi-guest', t('layouts') || t('multiGuest') || 'Layouts', '▦')),
     requestsContainer,
-    hostAction('share', t('share'), icon.share),
-    hostAction('settings', t('moreOptions'), '···')) : null;
+    hostAction('voice', t('effects') || 'Effects', '✦'),
+    hostAction('share', t('share') || 'Share', icon.share),
+    hostAction('settings', t('moreOptions') || '...', '···')) : null;
   const hostFooterStack = host
-    ? h('div', { class: 'live-footer-stack', 'data-no-swipe': true }, comments, bar, hostActions)
+    ? h('div', { class: 'live-footer-stack', 'data-no-swipe': true }, comments, hostActions, bar)
     : null;
   const hostNotices = null;
   const top = h('div', { class: 'live-top' },
@@ -301,8 +301,11 @@ function applyRoom(slide, session, status) {
     r.guestsBadge.hidden = !waiting;
     r.guestsBadge.textContent = String(waiting);
     if (r.requestsBadge) {
-      r.requestsBadge.hidden = !waiting;
-      r.requestsBadge.textContent = String(waiting);
+      const isSolo = settings.guestLayout === 'full_screen' || settings.multiGuestEnabled === false || settings.showGuestSlots === false || Number(settings.layout) <= 1;
+      const guestSeats = isSolo ? 0 : Math.max(0, Math.min(8, Number(settings.layout || 4) - 1));
+      const totalSeats = guestSeats > 0 ? guestSeats : 7;
+      r.requestsBadge.hidden = false;
+      r.requestsBadge.textContent = `${waiting}/${totalSeats}`;
     }
     renderRequests(slide, session, status);
   }
@@ -1816,7 +1819,7 @@ export class LiveView {
           .finally(() => { button.disabled = false; });
       }
       else if (act === 'settings') controls.openSettings();
-      else if (act === 'multi-guest') controls.openMultiGuest();
+      else if (act === 'multi-guest' || act === 'layouts') controls.openMultiGuest();
       else if (act === 'viewers') controls.openViewers();
       else if (act === 'moderation') controls.openModeration();
       else if (act === 'comments-toggle') {

@@ -657,12 +657,12 @@ html[data-view="home"].feed-clean-active .bottombar {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: 0;
+  bottom: var(--nav-h, 0px);
   z-index: 45;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 16px 10px max(10px, env(safe-area-inset-bottom));
+  padding: 12px 10px max(8px, env(safe-area-inset-bottom));
   background: linear-gradient(to top, #07070b 75%, rgba(7, 7, 11, 0.88) 92%, transparent);
   pointer-events: none;
 }
@@ -684,7 +684,8 @@ html[data-view="home"].feed-clean-active .bottombar {
   display: flex;
   align-items: center;
 }
-.live-host-actions { position: static; inset: auto; z-index: 5; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 4px 2px; border: 1px solid rgba(202,184,255,.16); border-radius: 16px; background: rgba(12,12,20,.92); overflow: visible; }
+.live-controls-bar,
+.live-host-actions { position: static; inset: auto; z-index: 45; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 4px 2px; border: 1px solid rgba(202,184,255,.16); border-radius: 16px; background: rgba(12,12,20,.92); overflow: visible; }
 .live-host-action { position: relative; display: grid; justify-items: center; align-content: center; gap: 2px; min-width: 0; min-height: 44px; padding: 3px 2px; border-radius: 11px; color: rgba(247,243,255,.94); touch-action: manipulation; overflow: hidden; }
 .live-host-action:active { background: rgba(169,137,255,.16); transform: scale(.96); }
 .live-host-action > span { display: grid; width: 20px; height: 20px; place-items: center; font-size: 16px; line-height: 1; }
