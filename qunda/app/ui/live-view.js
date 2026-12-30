@@ -1147,7 +1147,8 @@ export class LiveView {
       });
     }
     this.goPreviewError = h('p', { class: 'gl-preview-error', role: 'status', 'aria-live': 'polite' });
-    const close = h('button', { class: 'gl-close', type: 'button', 'aria-label': t('close'), onclick: () => sheet.close() }, '×');
+
+    const closeBtn = h('button', { class: 'tiktok-gl-close-btn', type: 'button', 'aria-label': t('close'), onclick: () => sheet.close() }, '×');
     const rewardsSheet = new Sheet({ title: t('liveRewards'), className: 'lc-sheet gl-rewards-sheet', autoFocus: false });
     const readinessSheet = new Sheet({ title: t('liveRoomCheck'), className: 'lc-sheet gl-readiness-sheet', autoFocus: false });
     const fanClubSheet = new Sheet({ title: t('fanClub'), className: 'lc-sheet gl-fan-club-sheet', autoFocus: false });
@@ -1156,80 +1157,128 @@ export class LiveView {
     const gamingSheet = new Sheet({ title: t('mobileGaming'), className: 'lc-sheet gl-gaming-sheet', autoFocus: false });
     gamingSheet.body.append(h('section', { class: 'gl-panel-section' },
       h('p', { class: 'gl-panel-note' }, t('liveFeatureUnavailable'))));
-    const rewards = h('button', { class: 'gl-rewards', type: 'button', onclick: () => openRewards() }, '✦ ', t('liveRewards'));
-    const readiness = h('button', { class: 'gl-readiness-button', type: 'button', 'aria-label': t('liveRoomCheck'), title: t('liveRoomCheck'), onclick: () => openReadiness() },
-      h('span', { html: icon.live, 'aria-hidden': 'true' }));
-    const statusIcons = h('div', { class: 'gl-status-actions' },
-      h('button', { type: 'button', 'aria-label': t('liveSettings'), title: t('liveSettings'), onclick: () => preliveSettings.open() },
-        h('span', { html: icon.gear, 'aria-hidden': 'true' })));
-    const mission = h('aside', { class: 'gl-mission' },
-      h('span', { 'aria-hidden': 'true' }, '✦'), h('span', {}, t('liveMissionHint')),
-      h('button', { type: 'button', 'aria-label': t('dismiss'), onclick: () => mission.remove() }, '×'));
+
+    const rewardsBtn = h('button', { class: 'tiktok-gl-rewards-pill', type: 'button', onclick: () => openRewards() }, '✦ ', t('liveRewards'));
+    const rankBtn = h('button', { class: 'tiktok-gl-icon-btn', type: 'button', 'aria-label': t('liveRoomCheck'), title: t('liveRoomCheck'), onclick: () => openReadiness() }, '🏆');
+    const guideBtn = h('button', { class: 'tiktok-gl-icon-btn', type: 'button', 'aria-label': t('liveSettings'), title: t('liveSettings'), onclick: () => preliveSettings.open() }, 'ℹ');
+
+    const header = h('header', { class: 'tiktok-gl-header' },
+      closeBtn,
+      h('div', { class: 'tiktok-gl-header-actions' }, rewardsBtn, rankBtn, guideBtn)
+    );
+
+    const banner = h('aside', { class: 'tiktok-gl-banner' },
+      h('span', { style: 'color:#ffd700;font-size:14px;' }, '✦'),
+      h('span', { class: 'tiktok-gl-banner-text' }, "You've reached Stage 1 in LIVE Journey! Check it out"),
+      h('button', { class: 'tiktok-gl-banner-close', type: 'button', 'aria-label': t('dismiss'), onclick: () => banner.remove() }, '×')
+    );
+
     const togglePreviewEffect = (button, className) => {
       const active = button.getAttribute('aria-pressed') !== 'true';
       button.setAttribute('aria-pressed', String(active));
       sheet.panel.classList.toggle(className, active);
     };
+
     const tool = (label, symbol, handler) => h('button', {
-      class: 'gl-tool', type: 'button', 'aria-label': label, onclick: handler,
-    }, h('span', { 'aria-hidden': 'true', ...(symbol.trimStart().startsWith('<svg') ? { html: symbol } : {}) },
-      symbol.trimStart().startsWith('<svg') ? '' : symbol), h('small', {}, label));
-    const moreToolsSheet = new Sheet({ title: t('more') || 'More', className: 'lc-sheet gl-more-sheet', autoFocus: false });
-    const moreToolsGrid = h('div', { class: 'gl-tool-grid' },
-      tool(t('liveSettings'), '⚙', () => { moreToolsSheet.close(); preliveSettings.open(); }),
-      tool(t('multiGuest'), '♧', () => { moreToolsSheet.close(); guestSheet.open(); }),
+      class: 'tiktok-gl-tool', type: 'button', 'aria-label': label, onclick: handler,
+    },
+      h('span', { class: 'tiktok-gl-tool-icon', 'aria-hidden': 'true' }, symbol),
+      h('span', { class: 'tiktok-gl-tool-label' }, label)
+    );
+
+    let toolsGridExpanded = true;
+    const toolsGrid = h('div', { class: 'tiktok-gl-tools-grid' },
+      // Row 1
+      tool(t('flipCamera'), '↻', () => { void this.#flipGoLivePreview(); }),
+      tool(t('beautify'), '✧', event => togglePreviewEffect(event.currentTarget, 'beautified')),
+      tool(t('effects'), '✦', event => togglePreviewEffect(event.currentTarget, 'effects-on')),
+      tool(t('liveSettings'), '⚙', () => preliveSettings.open()),
+      tool(t('multiGuest'), '♧', () => guestSheet.open()),
+      // Row 2
       tool(t('servicePlus'), '✚', async () => {
-        moreToolsSheet.close();
         sheet.close();
         try {
           if (!this.hooks.openServiceStudio) throw new Error(t('studioServiceUnavailable'));
           await this.hooks.openServiceStudio();
         } catch (error) { toast(error?.message || t('studioServiceUnavailable')); }
       }),
-      tool(t('fanClub'), '♕', () => { moreToolsSheet.close(); openFanClub(); }),
-      tool(t('interact'), '♡', () => { moreToolsSheet.close(); openInteract(); }),
-      tool(t('share'), '↗', () => { moreToolsSheet.close(); openPreliveShare(); }),
-      tool(t('promote'), '↟', () => { moreToolsSheet.close(); openPromotion(); })
+      tool(t('fanClub'), '♕', () => openFanClub()),
+      tool(t('interact'), '♡', () => openInteract()),
+      tool(t('share'), '↗', () => openPreliveShare()),
+      tool(t('promote'), '↟', () => openPromotion())
     );
-    moreToolsSheet.body.append(h('section', { class: 'gl-panel-section' }, moreToolsGrid));
 
-    const toolRows = h('div', { class: 'gl-tool-grid' },
-      tool(t('flipCamera'), '↻', () => { void this.#flipGoLivePreview(); }),
-      tool(t('beautify'), '✧', event => togglePreviewEffect(event.currentTarget, 'beautified')),
-      tool(t('effects'), '✦', event => togglePreviewEffect(event.currentTarget, 'effects-on')),
-      tool(t('more') || 'More', '⋯', () => moreToolsSheet.open()));
-    const title = h('input', { class: 'gl-title', type: 'text', maxlength: '80', placeholder: t('liveTitle'), 'aria-label': t('liveTitle'), enterkeyhint: 'go' });
-    const goalInput = h('input', { class: 'gl-goal-input', type: 'text', maxlength: '80', placeholder: t('liveGoalPlaceholder'), 'aria-label': t('liveGoalPlaceholder'), hidden: true });
-    const goal = h('button', { class: 'gl-goal-button', type: 'button', onclick: () => {
-      goalInput.hidden = !goalInput.hidden;
-      if (!goalInput.hidden) goalInput.focus({ preventScroll: true });
-    } }, '◎ ', t('liveGoal'));
-    const titleRow = h('div', { class: 'gl-title-row' }, title, goal);
-    const start = h('button', { class: 'gl-start', type: 'submit' }, h('i', { class: 'gl-dot', 'aria-hidden': 'true' }), t('goLive'));
+    const gridToggle = h('button', {
+      class: 'tiktok-gl-grid-toggle', type: 'button', 'aria-label': 'Toggle tools',
+      onclick: () => {
+        toolsGridExpanded = !toolsGridExpanded;
+        toolsGrid.hidden = !toolsGridExpanded;
+        gridToggle.textContent = toolsGridExpanded ? 'v' : '^';
+      }
+    }, 'v');
+
+    const gridContainer = h('div', { class: 'tiktok-gl-grid-container' }, gridToggle, toolsGrid);
+
+    const myProfile = profiles.peek(auth.userId);
+    const userAvatarImg = h('img', {
+      class: 'tiktok-gl-avatar',
+      src: myProfile?.avatar || new URL('../../assets/qunda_watermark.png', import.meta.url).href,
+      alt: auth.name || 'User',
+      onerror: (e) => { e.target.style.display = 'none'; }
+    });
+
+    const title = h('input', {
+      class: 'tiktok-gl-title-input', type: 'text', maxlength: '80',
+      placeholder: t('liveTitle') || 'Title of your LIVE',
+      'aria-label': t('liveTitle'), enterkeyhint: 'go'
+    });
+    title.value = myProfile?.display_name ? `${myProfile.display_name}'s LIVE` : '';
+
+    const goalInput = h('input', {
+      class: 'tiktok-gl-goal-input', type: 'text', maxlength: '80',
+      placeholder: t('liveGoalPlaceholder'), 'aria-label': t('liveGoalPlaceholder'), hidden: true
+    });
+
+    const goalBtn = h('button', {
+      class: 'tiktok-gl-goal-btn', type: 'button',
+      onclick: () => {
+        goalInput.hidden = !goalInput.hidden;
+        if (!goalInput.hidden) goalInput.focus({ preventScroll: true });
+      }
+    }, '◎ ', t('liveGoal'));
+
+    const titleRow = h('div', { class: 'tiktok-gl-title-wrap' }, userAvatarImg, title, goalBtn);
+    const startBtn = h('button', { class: 'tiktok-gl-start-btn', type: 'submit' }, t('goLive'));
+
     const modes = [
-      ['audio', t('voiceChat'), icon.mic],
-      ['camera', t('deviceCamera'), icon.camera],
-      ['gaming', t('mobileGaming'), '▣'],
-      ['video', t('live'), '●'],
+      ['audio', t('voiceChat'), '🎤'],
+      ['camera', t('deviceCamera'), '📷'],
+      ['gaming', t('mobileGaming'), '🎮'],
     ];
+
     const modeButtons = [];
-    const modeRow = h('div', { class: 'gl-mode-row', role: 'group', 'aria-label': t('goLive') },
+    const modesRow = h('div', { class: 'tiktok-gl-modes-row', role: 'group', 'aria-label': t('goLive') },
       ...modes.map(([value, label, symbol], index) => {
-        const button = h('button', { class: `gl-mode${index === 3 ? ' is-selected' : ''}`, type: 'button', 'aria-pressed': String(index === 3), onclick: () => {
-          if (value === 'gaming') { gamingSheet.open(); return; }
-          this.goMode = value;
-          modeButtons.forEach(item => {
-            const selected = item === button;
-            item.classList.toggle('is-selected', selected);
-            item.setAttribute('aria-pressed', String(selected));
-          });
-          if (value === 'audio') this.#stopGoLivePreview();
-          else void this.#startGoLivePreview('mode');
-        } }, h('span', { 'aria-hidden': 'true', ...(typeof symbol === 'string' && symbol.trimStart().startsWith('<svg') ? { html: symbol } : {}) },
-          typeof symbol === 'string' && symbol.trimStart().startsWith('<svg') ? '' : symbol), label);
+        const button = h('button', {
+          class: `tiktok-gl-mode-item${index === 1 ? ' is-selected' : ''}`, type: 'button',
+          'aria-pressed': String(index === 1),
+          onclick: () => {
+            if (value === 'gaming') { gamingSheet.open(); return; }
+            this.goMode = value;
+            modeButtons.forEach(item => {
+              const selected = item === button;
+              item.classList.toggle('is-selected', selected);
+              item.setAttribute('aria-pressed', String(selected));
+            });
+            if (value === 'audio') this.#stopGoLivePreview();
+            else void this.#startGoLivePreview('mode');
+          }
+        }, h('span', { 'aria-hidden': 'true' }, symbol), label);
         modeButtons.push(button);
         return button;
-      }));
+      })
+    );
+
     const scopeSelect = h('select', { class: 'field', onchange: event => { scope = event.target.value; } },
       h('option', { value: 'public' }, t('everyone')),
       h('option', { value: 'followers' }, t('followersOnly')));
@@ -1404,74 +1453,60 @@ export class LiveView {
       h('div', { class: 'gl-layout-heading' }, h('b', {}, t('guestLayout')), h('button', { class: 'gl-show-all', type: 'button', onclick: () => layoutCards.classList.toggle('show-all') }, t('showAll'))),
       layoutCards, autoAccept, audienceChoices));
     this.preGuestSheet = guestSheet;
-    const dock = h('nav', { class: 'gl-dock', 'aria-label': t('goLive') });
-    const dockTabs = [
-      [t('live'), 'live'],
-      [t('camera'), 'camera'],
-      [t('create'), 'create'],
-    ].map(([label, target], index) => h('button', {
-      type: 'button', class: `gl-dock-tab${index === 0 ? ' selected' : ''}`, 'aria-current': index === 0 ? 'page' : null,
+
+    const liveDockTab = h('button', { class: 'tiktok-gl-dock-tab active', type: 'button' }, 'LIVE');
+    const cameraDockTab = h('button', {
+      class: 'tiktok-gl-dock-tab', type: 'button',
       onclick: async () => {
-        if (target === 'live') {
-          this.goMode = 'video';
-          modeButtons.forEach((item, modeIndex) => {
-            const selected = modeIndex === 3;
-            item.classList.toggle('is-selected', selected);
-            item.setAttribute('aria-pressed', String(selected));
-          });
-          dockTabs.forEach((tab, tabIndex) => {
-            const selected = tabIndex === 0;
-            tab.classList.toggle('selected', selected);
-            if (selected) tab.setAttribute('aria-current', 'page');
-            else tab.removeAttribute('aria-current');
-          });
-          if (!this.goPreviewStream) void this.#startGoLivePreview('mode');
-          return;
-        }
-        if (target === 'camera') {
-          this.goMode = 'camera';
-          modeButtons.forEach((item, modeIndex) => {
-            const selected = modeIndex === 1;
-            item.classList.toggle('is-selected', selected);
-            item.setAttribute('aria-pressed', String(selected));
-          });
-        }
-        dockTabs.forEach((tab, tabIndex) => {
-          const selected = tabIndex === (target === 'camera' ? 1 : 2);
-          tab.classList.toggle('selected', selected);
-          if (selected) tab.setAttribute('aria-current', 'page');
-          else tab.removeAttribute('aria-current');
-        });
-        if (!this.hooks.openStudio) {
-          toast(t('cameraAccessFailed'));
-          return;
-        }
+        if (!this.hooks.openStudio) { toast(t('cameraAccessFailed')); return; }
         try {
-          await this.hooks.openStudio(target);
+          await this.hooks.openStudio('camera');
           sheet.close();
-        } catch (error) {
-          toast(String(error?.message || t('cameraAccessFailed')).replace(/\b(?:null|undefined)\b/gi, '').trim() || t('cameraAccessFailed'));
-        }
-      },
-    }, label));
-    dock.append(...dockTabs);
-    sheet.body.append(h('div', { class: 'gl-preview' }, previewBackdrop, this.goPreviewVideo,
-      h('div', { class: 'gl-preview-overlay' }),
-      h('header', { class: 'gl-topbar' }, close, h('div', { class: 'gl-top-actions' }, rewards, readiness, statusIcons)),
-      mission, this.goPreviewError),
-    h('form', { class: 'gl-form', onsubmit: event => {
-      event.preventDefault();
-      this.broadcastStarting = true;
-      const currentSheet = sheet;
-      currentSheet.close();
-      currentSheet.root?.remove();
-      const liveTitle = [title.value.trim(), goalInput.value.trim() ? `${t('liveGoal')}: ${goalInput.value.trim()}` : ''].filter(Boolean).join(' · ').slice(0, 80);
-      void this.#broadcast(liveTitle, this.goMode === 'audio' ? 'audio' : 'video', {
-        scope, admission, autoAcceptRequests: acceptRequests, whoCanJoin,
-        comments, layout, layoutStyle, allowRequests: true, showGuestSlots: true,
-      }, null, currentSheet);
-    } },
-    toolRows, titleRow, goalInput, start, modeRow, dock));
+        } catch (error) { toast(error?.message || t('cameraAccessFailed')); }
+      }
+    }, 'CAMERA');
+    const createDockTab = h('button', {
+      class: 'tiktok-gl-dock-tab', type: 'button',
+      onclick: async () => {
+        if (!this.hooks.openStudio) { toast(t('cameraAccessFailed')); return; }
+        try {
+          await this.hooks.openStudio('create');
+          sheet.close();
+        } catch (error) { toast(error?.message || t('cameraAccessFailed')); }
+      }
+    }, 'CREATE');
+
+    const bottomDock = h('div', { class: 'tiktok-gl-bottom-dock' }, liveDockTab, cameraDockTab, createDockTab);
+
+    const form = h('form', {
+      class: 'tiktok-gl-form',
+      onsubmit: event => {
+        event.preventDefault();
+        this.broadcastStarting = true;
+        const currentSheet = sheet;
+        currentSheet.close();
+        currentSheet.root?.remove();
+        const liveTitle = [title.value.trim(), goalInput.value.trim() ? `${t('liveGoal')}: ${goalInput.value.trim()}` : ''].filter(Boolean).join(' · ').slice(0, 80);
+        void this.#broadcast(liveTitle, this.goMode === 'audio' ? 'audio' : 'video', {
+          scope, admission, autoAcceptRequests: acceptRequests, whoCanJoin,
+          comments, layout, layoutStyle, allowRequests: true, showGuestSlots: true,
+        }, null, currentSheet);
+      }
+    },
+      gridContainer,
+      titleRow,
+      goalInput,
+      startBtn,
+      modesRow,
+      bottomDock
+    );
+
+    const previewWrap = h('div', { class: 'tiktok-gl-preview-wrap' },
+      previewBackdrop, this.goPreviewVideo,
+      header, banner, this.goPreviewError
+    );
+
+    sheet.body.append(previewWrap, form);
     return sheet;
   }
 
