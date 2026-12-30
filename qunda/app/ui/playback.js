@@ -17,12 +17,14 @@ class Playback {
     this.observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
         const video = entry.target;
-        if (this.suspended || document.visibilityState === 'hidden') {
+        if (this.suspended) {
           this.visible.delete(video);
           continue;
         }
-        if (entry.intersectionRatio >= THRESHOLD) { this.visible.add(video); this.#play(video); }
-        else {
+        if (entry.intersectionRatio >= THRESHOLD) {
+          this.visible.add(video);
+          this.#play(video);
+        } else if (document.visibilityState === 'visible') {
           this.visible.delete(video);
           if (!video.paused) video.pause();
           if (!entry.isIntersecting || entry.intersectionRatio === 0) {
@@ -198,7 +200,7 @@ class Playback {
   onMute(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); }
 
   #play(video) {
-    if (this.suspended || document.visibilityState === 'hidden' || this.userPaused.has(video) || !video.getAttribute('src')) return;
+    if (this.suspended || this.userPaused.has(video) || !video.getAttribute('src')) return;
     video.muted = this.muted;
     const attempt = video.play();
     attempt?.catch?.(error => {
