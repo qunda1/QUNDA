@@ -1421,17 +1421,24 @@ button.live-viewers { color: inherit; font: inherit; font-size: 12.5px; cursor: 
 /* ---- Truly Transparent / Translucent Glass Comments Sheet ---- */
 .comments-backdrop,
 .comments-sheet-backdrop,
-.comments-sheet-layer .sheet-backdrop,
+.sheet-layer .comments-sheet-backdrop,
+.sheet-layer.open .comments-sheet-backdrop,
+.sheet-layer.comments-sheet-layer .sheet-backdrop,
+.sheet-layer.open.comments-sheet-layer .sheet-backdrop,
 .sheet-layer:has(.comments-sheet) .sheet-backdrop,
-.sheet-layer.open:has(.comments-sheet) .sheet-backdrop,
-.sheet-layer.open.comments-sheet-layer .sheet-backdrop {
+.sheet-layer.open:has(.comments-sheet) .sheet-backdrop {
   background: transparent !important;
+  background-color: transparent !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   opacity: 0 !important;
   pointer-events: auto !important;
 }
 
+html[data-device] .sheet-layer .sheet.comments-sheet,
+html[data-device] .sheet-layer.open .sheet.comments-sheet,
+.sheet-layer .sheet.comments-sheet,
+.sheet-layer.open .sheet.comments-sheet,
 .sheet.comments-sheet,
 .comments-sheet {
   position: fixed !important;
@@ -1452,6 +1459,7 @@ button.live-viewers { color: inherit; font: inherit; font-size: 12.5px; cursor: 
   box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.3) !important;
   padding: 0 14px 0 !important;
   overflow: hidden !important;
+  transform: none !important;
 }
 
 .comments-header,
@@ -1460,10 +1468,12 @@ button.live-viewers { color: inherit; font: inherit; font-size: 12.5px; cursor: 
   color: #fff !important;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85) !important;
   background: transparent !important;
+  background-color: transparent !important;
 }
 
 .comments-sheet .sheet-grip {
   background: transparent !important;
+  background-color: transparent !important;
 }
 
 .comments-sheet .comment b {
@@ -1483,15 +1493,19 @@ button.live-viewers { color: inherit; font: inherit; font-size: 12.5px; cursor: 
 }
 
 @media (min-width: 720px) {
+  html[data-device] .sheet-layer .sheet.comments-sheet,
+  html[data-device] .sheet-layer.open .sheet.comments-sheet,
   .sheet.comments-sheet,
   .comments-sheet {
     left: 50% !important;
     right: auto !important;
     width: 520px !important;
     margin-left: -260px !important;
+    transform: none !important;
   }
 }
 
+.comments-sheet .sheet-body,
 .sheet.comments-sheet .sheet-body {
   display: flex !important;
   flex-direction: column !important;
@@ -1501,16 +1515,21 @@ button.live-viewers { color: inherit; font: inherit; font-size: 12.5px; cursor: 
   margin: 0 !important;
   min-height: 0 !important;
   background: transparent !important;
+  background-color: transparent !important;
 }
 
 .comments-list,
-.comments-sheet .comment-list {
+.comments-sheet .comment-list,
+.sheet.comments-sheet .comment-list,
+.comments-sheet .comment,
+.comments-sheet .comment-content {
   flex: 1 1 auto !important;
   overflow-y: auto !important;
   min-height: 0 !important;
   padding: 6px 0 10px !important;
   scrollbar-width: none;
   background: transparent !important;
+  background-color: transparent !important;
 }
 
 .comments-sheet .comment-list::-webkit-scrollbar {
@@ -1518,7 +1537,9 @@ button.live-viewers { color: inherit; font: inherit; font-size: 12.5px; cursor: 
 }
 
 .comments-composer,
-.comments-sheet .comment-form {
+.comments-sheet .comment-form,
+.sheet.comments-sheet .comment-form,
+.sheet-layer .sheet.comments-sheet .comment-form {
   position: sticky !important;
   bottom: 0 !important;
   flex-shrink: 0 !important;
@@ -1526,6 +1547,7 @@ button.live-viewers { color: inherit; font: inherit; font-size: 12.5px; cursor: 
   gap: 8px !important;
   padding: 8px 0 calc(var(--kb-height, 0px) + env(safe-area-inset-bottom) + 8px) 0 !important;
   background: transparent !important;
+  background-color: transparent !important;
   border-top: 1px solid rgba(196, 181, 253, 0.18) !important;
   z-index: 5 !important;
   transform: none !important;

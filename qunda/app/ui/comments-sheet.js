@@ -11,6 +11,18 @@ export class CommentsSheet {
   constructor({ requireLogin }) {
     this.requireLogin = requireLogin;
     this.sheet = new Sheet({ title: t('comments'), className: 'comments-sheet', onClose: () => this.#stop() });
+    const backdrop = this.sheet.root.querySelector('.sheet-backdrop');
+    if (backdrop) {
+      backdrop.style.setProperty('background', 'transparent', 'important');
+      backdrop.style.setProperty('backdrop-filter', 'none', 'important');
+      backdrop.style.setProperty('-webkit-backdrop-filter', 'none', 'important');
+      backdrop.style.setProperty('opacity', '0', 'important');
+    }
+    if (this.sheet.panel) {
+      this.sheet.panel.style.setProperty('background', 'rgba(14, 16, 28, 0.42)', 'important');
+      this.sheet.panel.style.setProperty('backdrop-filter', 'blur(8px)', 'important');
+      this.sheet.panel.style.setProperty('-webkit-backdrop-filter', 'blur(8px)', 'important');
+    }
     this.list = h('div', { class: 'comment-list' });
     this.input = h('input', { class: 'field', type: 'text', maxlength: '1000', placeholder: t('addComment'), enterkeyhint: 'send', 'aria-label': t('addComment') });
     this.input.addEventListener('focus', (e) => {
