@@ -682,7 +682,9 @@ export class FeedView {
       h('aside', { class: 'rail' }, h('div', { class: 'rail-author', 'data-act': 'profile' }, avatarNode, follow), like, comment, save, download, gift, share),
       h('div', { class: 'meta' }, name, caption, adBar), suggest, groupInvite, liveCard,
       videoControls);
-    slide._refs = { video, img, text, paused, missing, videoState, slideshowBadge, avatarNode, follow, like, comment, save, download, gift, share, name, caption, videoControls, mute, seek, currentTime, durationTime, adBar, suggest, groupInvite, liveCard, liveCardAvatarNode, liveCardHostName, liveCardTitle, liveCardViewersCount, liveCardWatchBtn, updateSeek };
+    const railNode = slide.querySelector('.rail');
+    const metaNode = slide.querySelector('.meta');
+    slide._refs = { media, rail: railNode, meta: metaNode, video, img, text, paused, missing, videoState, slideshowBadge, avatarNode, follow, like, comment, save, download, gift, share, name, caption, videoControls, mute, seek, currentTime, durationTime, adBar, suggest, groupInvite, liveCard, liveCardAvatarNode, liveCardHostName, liveCardTitle, liveCardViewersCount, liveCardWatchBtn, updateSeek };
     const imagePointers = new Map();
     let imagePinch = null, imageScale = 1, imageX = 0, imageY = 0, suppressImageClickUntil = 0;
     const paintImageZoom = () => {
@@ -835,23 +837,27 @@ export class FeedView {
     const r = slide._refs;
     if (post?.kind === 'live-card') {
       slide.dataset.kind = 'live-card';
-      r.media.hidden = true;
-      r.meta.hidden = true;
-      r.videoControls.hidden = true;
-      r.adBar.hidden = true;
-      r.suggest.hidden = true;
-      r.groupInvite.hidden = true;
-      r.liveCard.hidden = false;
-      paintAvatar(r.liveCardAvatarNode, post.host, 72);
-      r.liveCardHostName.textContent = displayName(post.host?.name);
-      r.liveCardTitle.textContent = post.title || t('live');
-      r.liveCardViewersCount.textContent = count(post.viewerCount || 1);
-      r.liveCardWatchBtn.setAttribute('data-room', post.room || '');
+      if (r.media) r.media.hidden = true;
+      if (r.rail) r.rail.hidden = true;
+      if (r.meta) r.meta.hidden = true;
+      if (r.videoControls) r.videoControls.hidden = true;
+      if (r.adBar) r.adBar.hidden = true;
+      if (r.suggest) r.suggest.hidden = true;
+      if (r.groupInvite) r.groupInvite.hidden = true;
+      if (r.liveCard) {
+        r.liveCard.hidden = false;
+        paintAvatar(r.liveCardAvatarNode, post.host, 72);
+        r.liveCardHostName.textContent = displayName(post.host?.name);
+        r.liveCardTitle.textContent = post.title || t('live');
+        r.liveCardViewersCount.textContent = `${count(post.viewerCount || 1)} ${t('viewers')}`;
+        r.liveCardWatchBtn.setAttribute('data-room', post.room || '');
+      }
       return;
     }
-    r.liveCard.hidden = true;
-    r.media.hidden = false;
-    r.meta.hidden = false;
+    if (r.liveCard) r.liveCard.hidden = true;
+    if (r.media) r.media.hidden = false;
+    if (r.rail) r.rail.hidden = false;
+    if (r.meta) r.meta.hidden = false;
     const type = mediaKind(post);
     slide.dataset.type = type;
     if (post.kind) slide.dataset.kind = post.kind; else delete slide.dataset.kind;
