@@ -77,7 +77,7 @@ function liveChrome({ host = false } = {}) {
     }),
     h('b', { class: 'live-resting-title' }, t('liveResting')),
     h('span', { class: 'live-resting-message' }, t('liveRadioContinues')));
-  const input = h('input', { class: 'live-input', type: 'text', maxlength: '300', placeholder: t('sayHi'), enterkeyhint: 'send', 'aria-label': t('sayHi') });
+  const input = h('input', { class: 'live-input', type: 'text', maxlength: '300', placeholder: 'Say something...', enterkeyhint: 'send', 'aria-label': 'Say something...' });
   const form = h('form', { class: 'live-form', 'data-no-swipe': true }, input);
   // Stream controls: always visible for the host, shown to a viewer while they are a guest on stage.
   const micBtn = h('button', { class: 'icon-btn', type: 'button', 'data-act': 'mic', 'aria-label': t('microphone'), title: t('microphone'), html: icon.mic });
@@ -87,13 +87,8 @@ function liveChrome({ host = false } = {}) {
     h('button', { class: 'icon-btn live-video-only', type: 'button', 'data-act': 'flip', 'aria-label': t('flipCamera'), title: t('flipCamera'), html: icon.flip }),
     voiceBtn, micBtn, camBtn,
     host ? null : h('button', { class: 'icon-btn leave', type: 'button', 'data-act': 'leave-stage', 'aria-label': t('leaveStage'), title: t('leaveStage'), html: icon.leave }));
-  const hostAction = (act, label, symbol, attributes = {}) => h('button', {
-    class: 'live-host-action', type: 'button', 'data-act': act, 'aria-label': label, ...attributes,
-  }, h('span', { 'aria-hidden': 'true', ...(symbol.startsWith('<svg') ? { html: symbol } : {}) }, symbol.startsWith('<svg') ? '' : symbol),
-  h('small', {}, label));
   const guestsBadge = h('span', { class: 'live-badge-count', hidden: true });
   const requestsBadge = h('span', { class: 'live-badge-count', hidden: true });
-  const requestsContainer = h('div', { class: 'live-host-requests-action' }, hostAction('guests', t('requests'), icon.guests), requestsBadge);
   const seatCount = h('span', { class: 'live-seat-count', hidden: true, 'aria-live': 'polite' });
   // Viewers: a labelled pill in the bottom bar so joining as a guest is always obvious
   // (Request to join → Requested → on stage). It is never replaced by a view-only layout.
@@ -106,21 +101,22 @@ function liveChrome({ host = false } = {}) {
     h('button', { class: 'live-entry-choice-watch', type: 'button', 'data-act': 'watch' }, t('liveContinueWatching')));
   const giftBtn = h('button', { class: 'icon-btn gift', type: 'button', 'data-act': 'gift', 'data-no-swipe': true, 'aria-label': t('gift'), title: t('gift'), html: icon.gift });
   const likeBtn = h('button', { class: 'icon-btn like', type: 'button', 'data-act': 'like', 'aria-label': 'Like', html: icon.heart });
-  const bar = h('div', { class: 'live-bar' }, ...(host ? [tools, form] : [form]),
-    ...(host ? [] : [stageBtn, giftBtn, likeBtn,
-      h('button', { class: 'icon-btn', type: 'button', 'data-act': 'share', 'aria-label': t('share'), html: icon.share })]));
-  const hostActions = host ? h('nav', { class: 'live-host-actions', 'data-no-swipe': true, 'aria-label': t('liveControls') },
-    hostAction('voice', t('effects'), '✦'),
-    h('div', { class: 'live-host-guests-action' }, hostAction('multi-guest', t('multiGuest'), icon.guests), seatCount, guestsBadge),
-    requestsContainer,
-    hostAction('comments-toggle', t('comments2'), '▤', { 'aria-pressed': 'false' }),
-    hostAction('share', t('share'), icon.share),
-    hostAction('settings', t('moreOptions'), '···')) : null;
+  const hostMultiGuestBtn = host ? h('button', { class: 'icon-btn has-badge', type: 'button', 'data-act': 'multi-guest', 'data-no-swipe': true, 'aria-label': t('multiGuest'), title: t('multiGuest') },
+    h('span', { html: icon.guests, 'aria-hidden': 'true' }), requestsBadge, guestsBadge, seatCount) : null;
+  const hostEffectsBtn = host ? h('button', { class: 'icon-btn', type: 'button', 'data-act': 'voice', 'data-no-swipe': true, 'aria-label': t('effects'), title: t('effects') }, '✦') : null;
+  const hostShareBtn = host ? h('button', { class: 'icon-btn', type: 'button', 'data-act': 'share', 'data-no-swipe': true, 'aria-label': t('share'), title: t('share'), html: icon.share }) : null;
+  const hostMoreBtn = host ? h('button', { class: 'icon-btn', type: 'button', 'data-act': 'settings', 'data-no-swipe': true, 'aria-label': t('moreOptions'), title: t('moreOptions') }, '···') : null;
+  const bar = host
+    ? h('div', { class: 'live-bar live-bar-host', 'data-no-swipe': true }, form, hostMultiGuestBtn, hostEffectsBtn, giftBtn, hostShareBtn, hostMoreBtn)
+    : h('div', { class: 'live-bar' }, form, stageBtn, giftBtn, likeBtn,
+      h('button', { class: 'icon-btn', type: 'button', 'data-act': 'share', 'aria-label': t('share'), html: icon.share }));
+  const hostQuickHeart = host ? h('button', { class: 'icon-btn like live-host-heart', type: 'button', 'data-act': 'like', 'data-no-swipe': true, 'aria-label': 'Like', html: icon.heart }) : null;
+  const hostActions = null;
   const hostNotices = null;
   const top = h('div', { class: 'live-top' },
     h('div', { class: 'live-host', 'data-act': 'profile' }, avatarNode, h('div', {}, name, h('small', { class: 'live-tag' }, t('live'))), host ? null : follow),
     viewers, sound, close);
-  const node = h('section', { class: 'slide live-slide' }, grid, brandMark('live'), h('div', { class: 'shade' }), resting, top, host ? null : tools, entryChoice, pinned, comments, hearts, banner, state, host ? requests : null, hostNotices, hostActions, bar);
+  const node = h('section', { class: 'slide live-slide' }, grid, brandMark('live'), h('div', { class: 'shade' }), resting, top, host ? null : tools, entryChoice, pinned, comments, hearts, hostQuickHeart, banner, state, host ? requests : null, hostNotices, hostActions, bar);
   node._refs = { avatarNode, name, follow, viewers: viewers.querySelector('b'), viewersWrap: viewers, sound, cover, background, stage, stageBackdrop, guests, grid, hostLabel, requests, pinned, comments, hearts, banner, state, resting, input, form, tools, micBtn, voiceBtn, camBtn, stageBtn, stageLabel, entryChoice, choiceCount: entryChoice?.querySelector('.live-entry-choice-count'), giftBtn, likeBtn, guestsBadge, requestsBadge, seatCount };
   // Re-arrange the grid whenever a guest tile appears or leaves (tiles come from both room status and video tracks).
   new MutationObserver(() => layoutGrid(node)).observe(guests, { childList: true });
@@ -135,7 +131,7 @@ function layoutGrid(slide) {
   const tiles = String(Math.min(1 + r.guests.childElementCount, 10));
   if (r.grid.dataset.tiles !== tiles) r.grid.dataset.tiles = tiles;
   if (slide.dataset.tiles !== tiles) slide.dataset.tiles = tiles;
-  r.grid.style.setProperty('--side-tiles', String(Math.max(4, r.guests.childElementCount)));
+  r.grid.style.setProperty('--side-tiles', String(Math.max(1, r.guests.childElementCount)));
   slide.classList.toggle('has-guests', tiles !== '1');
 }
 
@@ -224,8 +220,11 @@ function applyRoom(slide, session, status) {
   const self = status.self || {};
   const host = session.host;
   const layoutStyle = settings.layoutStyle === 'featured' ? 'featured' : 'fullscreen';
+  const guestLayout = settings.guestLayout || (settings.showGuestSlots === false || Number(settings.layout) <= 1 ? 'full_screen' : layoutStyle === 'featured' ? 'fluid_panel' : 'fluid_grid');
   r.grid.dataset.layout = layoutStyle;
   slide.dataset.layout = layoutStyle;
+  r.grid.dataset.guestLayout = guestLayout;
+  slide.dataset.guestLayout = guestLayout;
   paintHostBackground(slide, settings);
 
   // Pinned comment
@@ -299,10 +298,11 @@ function applyRoom(slide, session, status) {
     renderRequests(slide, session, status);
   }
 
-  // Guest boxes: only active speakers generate tiles on the grid
+  // Guest boxes: active speakers + empty placeholder slots based on chosen guestLayout
   const speakers = roomMembers(status).filter(member => member.state === 'speaker');
-  const guestSeats = settings.showGuestSlots ? Math.max(0, Math.min(8, Number(settings.layout || 9) - 1)) : 0;
-  r.seatCount.hidden = !host || !settings.showGuestSlots;
+  const isSolo = settings.guestLayout === 'full_screen' || settings.multiGuestEnabled === false || settings.showGuestSlots === false || Number(settings.layout) <= 1;
+  const guestSeats = isSolo ? 0 : Math.max(0, Math.min(8, Number(settings.layout || 4) - 1));
+  r.seatCount.hidden = !host || isSolo || guestSeats === 0;
   r.seatCount.textContent = `${speakers.length}/${guestSeats}`;
   const orderedTiles = [];
   for (const member of speakers) {
@@ -320,8 +320,9 @@ function applyRoom(slide, session, status) {
     tile._member = member;
     orderedTiles.push(tile);
   }
-  if (settings.showGuestSlots && host) {
-    const emptySlots = Math.max(0, Math.min(3, guestSeats - speakers.length));
+  if (!isSolo && settings.showGuestSlots !== false && host) {
+    const maxPreviewSlots = settings.guestLayout === 'side_by_side' ? 1 : settings.guestLayout === 'fluid_panel' ? 2 : 3;
+    const emptySlots = Math.max(0, Math.min(maxPreviewSlots, guestSeats - speakers.length));
     for (let i = 0; i < emptySlots; i++) {
       const slotNumber = speakers.length + i + 1;
       const slotId = `slot-${slotNumber}`;
@@ -1624,7 +1625,11 @@ export class LiveView {
     const wait = new WaitIndicator(stage);
     const session = new LiveSession(live, { host: true, mode });
     const picker = voicePicker(session);
-    const controls = new HostControls(session, { openProfile: person => this.hooks.openProfile(person) });
+    const controls = new HostControls(session, {
+      openProfile: person => this.hooks.openProfile(person),
+      onEndLive: () => finish(undefined, { endLive: true, userAction: true }),
+      onToggleBeautify: enabled => stage.classList.toggle('host-beautified', Boolean(enabled)),
+    });
     const unbind = connectUi(stage, session);
     if (!existingLive && initialSettings && Object.keys(initialSettings).length) {
       const seededSettings = {
@@ -1767,6 +1772,11 @@ export class LiveView {
       if (!act) return;
       if (streamControl(act, session, button, stage)) return;
       if (act === 'minimize') minimizeStage();
+      else if (act === 'like') session.like();
+      else if (act === 'gift') {
+        Promise.resolve(this.hooks.openGifts?.({ room: live.room, to: live.host, session }))
+          .catch(error => toast(error?.message || t('giftFailed')));
+      }
       else if (act === 'voice') picker.open();
       else if (act === 'end') finish(undefined, { endLive: true, userAction: true });
       else if (act === 'retry') session.reconnect().catch(error => { toast(error?.message || t('liveUnavailable')); showRetry(stage, t('liveUnavailable')); });

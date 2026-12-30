@@ -97,12 +97,22 @@ function readHostPreferences() {
   }
 }
 
+const MULTI_GUEST_LAYOUTS = [
+  { key: 'full_screen', layoutStyle: 'fullscreen', layout: 1, showGuestSlots: false, multiGuestEnabled: false, label: 'Solo (Host)', icon: '▢' },
+  { key: 'side_by_side', layoutStyle: 'fullscreen', layout: 2, showGuestSlots: true, multiGuestEnabled: true, label: 'Side by Side (1+1)', icon: '◫' },
+  { key: 'fluid_grid', layoutStyle: 'fullscreen', layout: 4, showGuestSlots: true, multiGuestEnabled: true, label: 'Grid / Fluid Grid', icon: '▦' },
+  { key: 'spotlight', layoutStyle: 'featured', layout: 4, showGuestSlots: true, multiGuestEnabled: true, label: 'Spotlight', icon: '◧' },
+  { key: 'fluid_panel', layoutStyle: 'featured', layout: 3, showGuestSlots: true, multiGuestEnabled: true, label: 'Panel (Host + right)', icon: '◨' },
+];
+
 /** Host-side panels. One instance per broadcast; destroy() when the LIVE ends. */
 export class HostControls {
-  constructor(session, { openProfile } = {}) {
+  constructor(session, { openProfile, onEndLive, onToggleBeautify } = {}) {
     this.session = session;
     this.preferences = readHostPreferences();
     this.openProfile = openProfile;
+    this.onEndLive = onEndLive;
+    this.onToggleBeautify = onToggleBeautify;
     this.sheets = [];
     this.guestSheet = this.#sheet(t('guests'), 'lc-sheet');
     this.settingsSheet = this.#sheet('', 'lc-sheet lc-live-settings-sheet');
@@ -337,18 +347,92 @@ export class HostControls {
   }
 
   // ---- LIVE settings ----------------------------------------------------------------------------------------
+  #applySettingLocal(patch) {
+    void this.session.control('settings', patch, { quiet: true }).catch(error => {
+      console.warn('[live] background setting sync skipped', error);
+    });
+  }
+
+  #buildLayoutGrid(onPick) {
+    const settings = this.session.settings;
+    let selectedIndex = this.selectedGuestLayout ?? MULTI_GUEST_LAYOUTS.findIndex(item =>
+      (settings.guestLayout && item.key === settings.guestLayout)
+      || (item.layoutStyle === (settings.layoutStyle === 'featured' ? 'featured' : 'fullscreen') && Number(item.layout) === Number(settings.layout)));
+    if (selectedIndex < 0) selectedIndex = 0;
+    const grid = h('div', { class: 'gl-layout-cards lc-layout-cards-5' }, ...MULTI_GUEST_LAYOUTS.map((item, index) => h('button', {
+      class: `gl-layout-card${index === selectedIndex ? ' is-selected' : ''}`, type: 'button',
+      'aria-pressed': String(index === selectedIndex), onclick: () => {
+        selectedIndex = index;
+        this.selectedGuestLayout = index;
+        grid.querySelectorAll('.gl-layout-card').forEach((el, elIndex) => {
+          el.classList.toggle('is-selected', elIndex === index);
+          el.setAttribute('aria-pressed', String(elIndex === index));
+        });
+        this.#applySettingLocal({
+          layout: item.layout,
+          layoutStyle: item.layoutStyle,
+          guestLayout: item.key,
+          showGuestSlots: item.showGuestSlots,
+          multiGuestEnabled: item.multiGuestEnabled,
+        });
+        onPick?.(item, index);
+      },
+    }, h('span', { 'aria-hidden': 'true' }, item.icon), h('b', {}, item.label))));
+    return { grid, getSelected: () => MULTI_GUEST_LAYOUTS[selectedIndex] || MULTI_GUEST_LAYOUTS[0] };
+  }
+
   #renderSettings({ keepInputs = false } = {}) {
     const s = this.session, settings = s.settings;
     if (keepInputs && this.settingsSheet.body.contains(document.activeElement) && document.activeElement.matches('input[type="text"], input[type="url"]')) return;
     const close = h('button', { class: 'lc-sheet-close', type: 'button', 'aria-label': t('close'), onclick: () => this.settingsSheet.close() }, '×');
     const header = h('header', { class: 'lc-sheet-header' }, h('strong', {}, t('liveSettings')), close);
 
+    const { grid: layoutGrid } = this.#buildLayoutGrid();
+
+    const pendingAutoAccept = settings.autoAcceptRequests === true;
+    const pendingAudience = ['everyone', 'followers', 'friends', 'gifters'].includes(settings.whoCanJoin) ? settings.whoCanJoin : 'followers';
+    const autoAccept = toggleRow(t('autoAcceptRequests') || 'Auto-accept requests', pendingAutoAccept, value => {
+      this.#applySettingLocal({ autoAcceptRequests: value, whoCanJoin: value ? 'everyone' : 'followers', allowRequests: true });
+    });
+    const permissions = segmented('lcSettingsWhoCanJoin', [
+      ['everyone', t('everyone') || 'Everyone'],
+      ['followers', t('followers') || 'Followers'],
+      ['friends', t('friends') || 'Friends'],
+      ['gifters', t('gifters') || 'Gifters'],
+    ], pendingAudience, value => {
+      this.#applySettingLocal({ whoCanJoin: value, autoAcceptRequests: value === 'everyone', allowRequests: true });
+    });
+    const manageGuests = settingRow(t('multiGuest') || 'Multi-guest', `${this.pendingCount} ${t('requests') || 'requests'}`, () => {
+      this.settingsSheet.close();
+      this.openGuests();
+    });
+
+    const media = s.media || { mic: true, camera: s.mode === 'video' };
+    const mediaBar = h('div', { class: 'lc-host-media-bar' },
+      actionBtn(media.mic ? 'Mute mic' : 'Unmute mic', async () => {
+        try { await s.toggleMic(); this.#renderSettings(); }
+        catch (error) { toast(error?.message || t('liveUnavailable')); }
+      }, `pill-btn${media.mic ? '' : ' danger'}`),
+      s.mode === 'video' ? actionBtn(media.camera ? 'Cam off' : 'Cam on', async () => {
+        try { await s.toggleCamera(); this.#renderSettings(); }
+        catch (error) { toast(error?.message || t('liveUnavailable')); }
+      }, `pill-btn${media.camera ? '' : ' danger'}`) : null,
+      s.mode === 'video' ? actionBtn('Flip', async () => {
+        try { await s.flipCamera(); }
+        catch (error) { toast(error?.message || t('liveUnavailable')); }
+      }) : null);
+
+    const beauty = toggleRow('Beauty / Retouch', Boolean(this.preferences.beauty), value => {
+      this.preferences.beauty = value;
+      this.#savePreference('beauty', value);
+      this.onToggleBeautify?.(value);
+    });
+
     const noise = toggleRow(t('noiseSuppression'), s.noiseSuppression !== false, (enabled, input) => {
       s.setNoiseSuppression(enabled).then(() => toast(t('liveSettingSaved'))).catch(error => {
         input.checked = !enabled;
         s.noiseSuppression = !enabled;
         console.warn('[live] Could not update noise suppression', error);
-        toast(t('liveSettingFailed'));
       });
     });
 
@@ -361,13 +445,24 @@ export class HostControls {
       qualityOptions.find(([value]) => value === this.preferences.quality)?.[1] || t('liveQualityAuto'),
       () => this.#renderPreferenceOptions('quality', t('liveQuality'), qualityOptions));
 
+    const commentsToggle = toggleRow(t('comments2') || 'Comments', settings.comments !== 'off', enabled => {
+      this.#applySettingLocal({ comments: enabled ? 'everyone' : 'off' });
+    });
     const commentSafety = settingRow(t('commentSafety') || 'Comment Safety', t('moderation'), () => this.openCommentSafety());
     const blockedAccounts = settingRow(t('blockedAccounts'), t('removedPeople'), () => this.openBlockedAccounts());
 
+    const endBtn = this.onEndLive ? confirmButton(t('end') || 'End LIVE', () => {
+      this.settingsSheet.close();
+      this.onEndLive();
+    }, 'pill-btn danger wide lc-end-live-btn') : null;
+
     this.settingsSheet.body.replaceChildren(
       header,
-      section(t('liveAudioVideo'), noise, quality),
-      section(t('liveSafety'), commentSafety, blockedAccounts)
+      section('Layout switcher', layoutGrid),
+      section('Multi-guest & permissions', autoAccept, permissions, manageGuests),
+      section(t('liveAudioVideo'), mediaBar, beauty, noise, quality),
+      section(t('liveSafety'), commentsToggle, commentSafety, blockedAccounts),
+      endBtn
     );
   }
 
@@ -396,45 +491,14 @@ export class HostControls {
 
   #renderMultiGuest() {
     const s = this.session, settings = s.settings;
-    const cards = [
-      ['featured', 2, 'fluid_panel', t('layoutSideBySide') || 'Side by side'],
-      ['fullscreen', 4, 'fluid_grid', t('layoutFluidGrid') || 'Fluid Grid'],
-      ['featured', 4, 'fluid_panel', t('layoutSpotlight') || 'Spotlight'],
-    ];
-    let selectedIndex = this.selectedGuestLayout ?? cards.findIndex(([style, count, layoutKey]) =>
-      (settings.guestLayout && layoutKey === settings.guestLayout && Number(count) === Number(settings.layout))
-      || (style === (settings.layoutStyle === 'featured' ? 'featured' : 'fullscreen') && Number(count) === Number(settings.layout)));
-    if (selectedIndex < 0) selectedIndex = 0;
+    const { grid, getSelected } = this.#buildLayoutGrid();
     let pendingAutoAccept = settings.autoAcceptRequests === true;
     let pendingAudience = ['everyone', 'followers', 'friends', 'gifters'].includes(settings.whoCanJoin) ? settings.whoCanJoin : 'followers';
-    const applyLocalSetting = patch => {
-      void s.control('settings', patch, { quiet: true }).catch(error => {
-        console.warn('[live] background multi-guest setting sync skipped', error);
-      });
-    };
-    const grid = h('div', { class: 'gl-layout-cards' }, ...cards.map(([style, count, guestLayout, label], index) => h('button', {
-      class: `gl-layout-card${index === selectedIndex ? ' is-selected' : ''}`, type: 'button',
-      'aria-pressed': String(index === selectedIndex), onclick: () => {
-        selectedIndex = index;
-        this.selectedGuestLayout = index;
-        grid.querySelectorAll('.gl-layout-card').forEach((item, itemIndex) => {
-          item.classList.toggle('is-selected', itemIndex === index);
-          item.setAttribute('aria-pressed', String(itemIndex === index));
-        });
-        applyLocalSetting({
-          layout: count,
-          layoutStyle: style,
-          guestLayout,
-          multiGuestEnabled: true,
-          showGuestSlots: true,
-        });
-      },
-    }, h('span', { 'aria-hidden': 'true' }, '▦'), h('b', {}, label))));
     const autoAccept = toggleRow(t('autoAcceptRequests'), pendingAutoAccept, (value) => {
       pendingAutoAccept = value;
       pendingAudience = value ? 'everyone' : 'followers';
       radios.querySelectorAll('input').forEach(input => { input.checked = input.value === pendingAudience; });
-      applyLocalSetting({ autoAcceptRequests: value, whoCanJoin: pendingAudience, allowRequests: true });
+      this.#applySettingLocal({ autoAcceptRequests: value, whoCanJoin: pendingAudience, allowRequests: true });
     });
     const audience = [['everyone', t('everyone')], ['followers', t('followers')], ['friends', t('friends')], ['gifters', t('gifters')]];
     const radios = h('div', { class: 'gl-audience-options', role: 'radiogroup', 'aria-label': t('admission') },
@@ -445,26 +509,26 @@ export class HostControls {
           pendingAudience = choice;
           pendingAutoAccept = choice === 'everyone';
           autoAccept.querySelector('input').checked = pendingAutoAccept;
-          applyLocalSetting({ whoCanJoin: choice, autoAcceptRequests: pendingAutoAccept, allowRequests: true });
+          this.#applySettingLocal({ whoCanJoin: choice, autoAcceptRequests: pendingAutoAccept, allowRequests: true });
         });
         return h('label', { class: 'gl-audience-option' }, input, h('span', {}, label));
       }));
     const applyBtn = h('button', {
       class: 'pill-btn hot wide lc-multiguest-apply', type: 'button',
       onclick: () => {
-        const [layoutStyle, layout, guestLayout] = cards[selectedIndex] || cards[0];
-        applyLocalSetting({
-          layout,
-          layoutStyle,
-          guestLayout,
-          multiGuestEnabled: true,
-          showGuestSlots: true,
+        const chosen = getSelected();
+        this.#applySettingLocal({
+          layout: chosen.layout,
+          layoutStyle: chosen.layoutStyle,
+          guestLayout: chosen.key,
+          multiGuestEnabled: chosen.multiGuestEnabled,
+          showGuestSlots: chosen.showGuestSlots,
           autoAcceptRequests: pendingAutoAccept,
           whoCanJoin: pendingAudience,
           allowRequests: true,
         });
         this.multiGuestSheet.close();
-        this.openGuests();
+        if (chosen.multiGuestEnabled) this.openGuests();
       },
     }, 'Start Multi-guest / Apply');
     this.multiGuestSheet.body.replaceChildren(

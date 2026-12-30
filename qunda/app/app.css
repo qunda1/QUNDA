@@ -667,10 +667,21 @@ html[data-view="home"].feed-clean-active .bottombar {
 .live-viewer-notice { justify-content: space-between; }
 .live-viewer-notice button { display: grid; flex: none; width: 28px; height: 28px; place-items: center; border-radius: 50%; background: rgba(255,255,255,.08); color: #fff; font-size: 19px; }
 .host-stage.host-beautified .live-stage .live-track { filter: brightness(1.05) saturate(1.12) contrast(1.03); }
-.host-stage .live-comments { right: 112px; bottom: calc(126px + var(--live-lift)); max-height: 25%; }
-.host-stage .live-requests { bottom: calc(126px + var(--live-lift)); }
-.lc-host-media-bar { display: flex; gap: 8px; padding: 8px 0 4px; }
-.lc-host-media-bar .pill-btn { flex: 1; }
+.host-stage .live-comments { left: 10px; right: 64px; bottom: calc(62px + var(--live-lift)); max-height: 30%; }
+.host-stage .live-requests { bottom: calc(64px + var(--live-lift)); }
+.live-bar-host { gap: 6px; padding: 8px 10px var(--live-lift); align-items: center; }
+.live-bar-host .live-form { flex: 1 1 auto; min-width: 0; }
+.live-bar-host .live-input { height: 38px; background: rgba(12,13,30,.58); border: 1px solid rgba(255,255,255,.16); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.live-bar-host > .icon-btn { flex: 0 0 36px; width: 36px; height: 36px; background: rgba(12,13,30,.58); border: 1px solid rgba(255,255,255,.14); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.live-bar-host > .icon-btn.gift { color: #ffc93c; border-color: rgba(255,201,60,.36); }
+.live-bar-host > .icon-btn.has-badge { position: relative; min-width: 36px; width: 36px; padding: 0; }
+.live-bar-host > .icon-btn.has-badge .live-seat-count { display: none; }
+.live-host-heart { position: absolute; z-index: 4; right: 12px; bottom: calc(64px + var(--live-lift)); width: 40px; height: 40px; border-radius: 50%; background: rgba(12,13,30,.58); border: 1px solid rgba(255,255,255,.16); color: var(--accent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.host-stage .live-hearts { right: 14px; bottom: calc(108px + var(--live-lift)); }
+.lc-host-media-bar { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0; }
+.lc-host-media-bar .pill-btn { flex: 1 1 0; min-width: 72px; }
+.lc-layout-cards-5 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+.lc-end-live-btn { margin-top: 8px; min-height: 44px; font-weight: 800; }
 .lc-multiguest-apply { margin-top: 10px; min-height: 44px; font-weight: 800; }
 .lc-seat.is-host { border-color: rgba(196,181,253,.55); background: rgba(76,29,149,.38); }
 
@@ -745,15 +756,18 @@ html[data-view="home"].feed-clean-active .bottombar {
 .live-slide:not(.audio-live) .live-grid:not([data-tiles="1"]) .live-cover .live-badge { display: none; }
 /* Grid height per head count lives on the slide, so comments and the pinned comment can start right below the grid.
    Every template has exactly enough cells for its tiles (host spans included), so no tile spills into a hidden row. */
-.live-slide { --grid-top: calc(60px + env(safe-area-inset-top)); --grid-h: 58%; }
-.live-slide[data-tiles="2"] { --grid-h: min(52%, 68vw); }
-.live-slide[data-tiles="3"] { --grid-h: min(58%, 92vw); }
-.live-slide[data-tiles="4"] { --grid-h: min(58%, 100vw); }
-.live-slide[data-tiles="5"], .live-slide[data-tiles="6"] { --grid-h: min(56%, 90vw); }
-.live-slide[data-tiles="7"], .live-slide[data-tiles="8"], .live-slide[data-tiles="9"] { --grid-h: min(60%, 100vw); }
-.live-slide[data-tiles="10"] { --grid-h: 60%; }
-/* Always leave room for at least a few comments and the bottom bar under the grid. */
-.live-slide:not(.audio-live) .live-grid:not([data-tiles="1"]) { height: min(var(--grid-h), calc(100% - var(--grid-top) - 200px - var(--live-lift))); }
+.live-slide { --grid-top: calc(60px + env(safe-area-inset-top)); --grid-h: 72%; }
+.live-slide[data-tiles="2"] { --grid-h: min(68%, 118vw); }
+.live-slide[data-tiles="3"] { --grid-h: min(72%, 124vw); }
+.live-slide[data-tiles="4"] { --grid-h: min(72%, 124vw); }
+.live-slide[data-tiles="5"], .live-slide[data-tiles="6"] { --grid-h: min(70%, 118vw); }
+.live-slide[data-tiles="7"], .live-slide[data-tiles="8"], .live-slide[data-tiles="9"] { --grid-h: min(72%, 124vw); }
+.live-slide[data-tiles="10"] { --grid-h: 72%; }
+/* Always leave room for the bottom bar while letting host/guest video fill the screen like TikTok LIVE. */
+.live-slide:not(.audio-live) .live-grid:not([data-tiles="1"]) { height: min(var(--grid-h), calc(100% - var(--grid-top) - 72px - var(--live-lift))); }
+.live-slide .live-grid[data-guest-layout="side_by_side"]:not([data-tiles="1"]) { grid-template: 1fr / 1fr 1fr; }
+.live-slide .live-grid[data-guest-layout="fluid_panel"]:not([data-tiles="1"]) { grid-template-columns: minmax(0, 1.55fr) minmax(90px, 1fr); grid-template-rows: repeat(var(--side-tiles, 2), minmax(0, 1fr)); }
+.live-slide .live-grid[data-guest-layout="spotlight"]:not([data-tiles="1"]) { grid-template-columns: minmax(0, 2.35fr) minmax(68px, .85fr); grid-template-rows: repeat(var(--side-tiles, 3), minmax(0, 1fr)); }
 .live-grid[data-tiles="2"] { grid-template: 1fr / 1fr 1fr; }
 .live-grid[data-tiles="3"] { grid-template: 1fr 1fr / 1fr 1fr; }
 .live-grid[data-tiles="3"] .live-host-cell { grid-row: span 2; }
@@ -773,7 +787,7 @@ html[data-view="home"].feed-clean-active .bottombar {
 /* Featured layout reserves one large host window and a vertical rail for up to eight guest seats. */
 .live-slide .live-grid[data-layout="featured"]:not([data-tiles="1"]) {
   inset: auto 4px auto; top: var(--grid-top);
-  height: min(var(--grid-h), calc(100% - var(--grid-top) - 200px - var(--live-lift)));
+  height: min(var(--grid-h), calc(100% - var(--grid-top) - 72px - var(--live-lift)));
   grid-template-columns: minmax(0, 2.2fr) minmax(52px, .8fr);
   grid-template-rows: repeat(var(--side-tiles, 4), minmax(0, 1fr));
 }
@@ -798,7 +812,8 @@ html[data-view="home"].feed-clean-active .bottombar {
 .live-slide.has-guests:not(.audio-live) .mw-mark--live { opacity: .5; }
 /* Stream controls turn into a row above the bar so the column never covers the bottom-right tile. */
 .live-slide.has-guests:not(.audio-live) .live-tools { bottom: calc(52px + var(--live-lift)); flex-direction: row; right: 10px; gap: 8px; }
-.live-slide.has-guests:not(.audio-live):is(.host-stage, .on-stage) .live-comments { bottom: calc(102px + var(--live-lift)); }
+.live-slide.host-stage.has-guests:not(.audio-live) .live-comments { top: auto; bottom: calc(62px + var(--live-lift)); max-height: 30%; }
+.live-slide.has-guests:not(.audio-live):is(.host-stage, .on-stage) .live-comments { bottom: calc(62px + var(--live-lift)); }
 @keyframes tileIn { from { opacity: 0; transform: scale(.94); } }
 
 /* Viewer: labelled "Request to join" pill, always in the bottom bar */
