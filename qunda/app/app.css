@@ -3640,7 +3640,11 @@ html[data-low-end] .call-btn, html[data-low-end] .call-controls, html[data-low-e
 /* Authentication and language picker (guests can switch language before logging in). */
 .auth-lang { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
 .auth-lang .field { flex: 1; min-height: 40px; }
-.sheet.auth-sheet { max-height: min(92dvh, 760px); padding: 0 20px calc(18px + env(safe-area-inset-bottom)); border: none; border-top: 1px solid rgba(255,255,255,.14); border-radius: 28px 28px 0 0; background: linear-gradient(180deg, rgba(20,22,42,.98), rgba(10,12,24,.99)); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 -10px 40px rgba(0,0,0,.6); }
+.sheet.auth-sheet {
+  max-height: calc(100dvh - var(--kb-height, 0px) - 12px) !important;
+  padding: 0 20px calc(var(--kb-height, 0px) + env(safe-area-inset-bottom) + 18px) !important;
+  border: none; border-top: 1px solid rgba(255,255,255,.14); border-radius: 28px 28px 0 0; background: linear-gradient(180deg, rgba(20,22,42,.98), rgba(10,12,24,.99)); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 -10px 40px rgba(0,0,0,.6);
+}
 .auth-sheet .sheet-grip { height: 20px; flex: none; }
 .auth-sheet .sheet-title { margin: 0 40px 4px 0; font-size: 22px; line-height: 1.2; font-weight: 750; letter-spacing: -.02em; }
 .auth-sheet .sheet-body { gap: 14px; overflow-y: auto; overscroll-behavior: contain; }

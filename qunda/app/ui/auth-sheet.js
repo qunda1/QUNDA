@@ -40,7 +40,8 @@ function fieldError(input) {
 
 export class AuthSheet {
   constructor() {
-    this.sheet = new Sheet({ title: t('signIn'), className: 'auth-sheet' });
+    this.sheet = new Sheet({ title: t('signIn'), className: 'auth-sheet', onClose: () => this.#stop() });
+    this.viewportListener = null;
     const email = h('input', {
       id: 'auth-email', class: 'field', type: 'email', autocomplete: 'email username', autofillHint: 'email', inputmode: 'email', autocapitalize: 'none',
       placeholder: t('emailPlaceholder'),
@@ -53,6 +54,15 @@ export class AuthSheet {
       placeholder: t('passwordPlaceholder'), 'aria-label': t('password'), required: true,
     });
     const confirmPassword = h('input', {
+      id: 'auth-confirm-password', class: 'field', type: 'password', autocomplete: 'off',
+      placeholder: t('confirmPasswordPlaceholder'), 'aria-label': t('confirmPassword'),
+    });
+    for (const input of [email, password, confirmPassword]) {
+      input.addEventListener('focus', () => {
+        this.#updateKeyboardInset();
+        setTimeout(() => input.scrollIntoView?.({ block: 'center', behavior: 'smooth' }), 150);
+      });
+    }
       id: 'auth-confirm-password', class: 'field', type: 'password', autocomplete: 'off',
       placeholder: t('confirmPasswordPlaceholder'), 'aria-label': t('confirmPassword'),
     });
@@ -376,6 +386,25 @@ export class AuthSheet {
     }
     this.sheet.body.append(form, languageButton);
   }
+  #updateKeyboardInset() {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const kbHeight = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+    const kbValue = `${Math.max(0, kbHeight)}px`;
+    this.sheet.panel?.style.setProperty('--kb-height', kbValue);
+    document.documentElement.style.setProperty('--kb-height', kbValue);
+  }
+
+  #stop() {
+    if (this.viewportListener) {
+      window.visualViewport?.removeEventListener('resize', this.viewportListener);
+      window.visualViewport?.removeEventListener('scroll', this.viewportListener);
+      this.viewportListener = null;
+    }
+    this.sheet.panel?.style.removeProperty('--kb-height');
+    document.documentElement.style.removeProperty('--kb-height');
+  }
+
   open(mode = 'signin', { email = '' } = {}) {
     this.setMode(mode === 'signup' ? 'signup' : 'signin');
     const suggestedEmail = email || (typeof localStorage !== 'undefined' ? localStorage.getItem('mw_user_email') : '') || '';
@@ -391,5 +420,9 @@ export class AuthSheet {
     this.emailInput.disabled = false;
     this.emailInput.readOnly = false;
     this.sheet.open();
+    this.viewportListener = () => this.#updateKeyboardInset();
+    window.visualViewport?.addEventListener('resize', this.viewportListener);
+    window.visualViewport?.addEventListener('scroll', this.viewportListener);
+    this.#updateKeyboardInset();
   }
 }
