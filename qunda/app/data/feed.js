@@ -24,17 +24,26 @@ async function fetchPage(scope, before) {
   if (scope !== 'foryou' && !auth.userId) return { posts: [], next: null };
   const limit = scope === 'foryou' && !before ? INITIAL_FEED_PAGE_SIZE : config.feed.pageSize;
   try {
-    const page = await api(pageUrl(scope, before, limit), { timeout: 18000 });
-    if (!page || typeof page !== 'object' || !Array.isArray(page.posts)) {
-      return { posts: [], next: null };
+    const page = await api(pageUrl(scope, before, limit), { timeout: 8000 });
+    if (page && typeof page === 'object' && Array.isArray(page.posts) && page.posts.length > 0) {
+      const posts = page.posts.filter(post => post && typeof post === 'object' && post.id != null);
+      profiles.prime(posts.map(post => post.author));
+      return { posts, next: typeof page.next === 'string' && page.next ? page.next : null };
     }
-    const posts = page.posts.filter(post => post && typeof post === 'object' && post.id != null);
-    profiles.prime(posts.map(post => post.author));
-    return { posts, next: typeof page.next === 'string' && page.next ? page.next : null };
   } catch (error) {
-    console.warn('[feed] fetchPage network error handled gracefully:', error);
-    return { posts: [], next: null };
+    console.warn('[feed] fetchPage API query failed, trying direct Supabase fallback:', error);
   }
+  try {
+    const sb = await supabase();
+    const fallbackPosts = await loadPublicPosts(sb, { publishedOnly: true, limit });
+    if (Array.isArray(fallbackPosts) && fallbackPosts.length > 0) {
+      profiles.prime(fallbackPosts.map(post => post.author));
+      return { posts: fallbackPosts, next: null };
+    }
+  } catch (fallbackError) {
+    console.warn('[feed] direct Supabase fallback query failed:', fallbackError);
+  }
+  return { posts: [], next: null };
 }
 
 export async function fetchSharedPost(id) {

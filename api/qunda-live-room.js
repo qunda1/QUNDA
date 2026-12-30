@@ -501,30 +501,29 @@ const STARTING_MS = 90_000;
 async function lives({ ctx }) {
   let rows;
   try {
-    rows = await ctx.rest(`mw_video_live_sessions?is_live=eq.true&select=${LIVE_SELECT}&order=started_at.desc&limit=60`);
+    rows = await ctx.rest(`mw_video_live_sessions?or=(is_live.eq.true,status.eq.live)&select=${LIVE_SELECT}&order=started_at.desc&limit=60`);
   } catch (error) {
-    if (isMissingColumn(error, 'is_live')) {
-      rows = await ctx.rest(`mw_video_live_sessions?status=eq.live&select=${LIVE_STATUS_SELECT}&order=started_at.desc&limit=60`);
-      rows = (Array.isArray(rows) ? rows : []).map(row => ({ ...row, is_live: row.status === 'live' }));
-    } else {
-      if (isMissingSchema(error) && /mw_video_live_sessions/i.test(String(error?.message || ''))) return { sessions: [], verified: false };
-      throw error;
+    try {
+      rows = await ctx.rest(`mw_video_live_sessions?is_live=eq.true&select=${LIVE_SELECT}&order=started_at.desc&limit=60`);
+    } catch {
+      try {
+        rows = await ctx.rest(`mw_video_live_sessions?status=eq.live&select=${LIVE_STATUS_SELECT}&order=started_at.desc&limit=60`);
+      } catch {
+        return { sessions: [], verified: false };
+      }
     }
   }
-  rows = Array.isArray(rows) ? rows : [];
+  rows = (Array.isArray(rows) ? rows : []).map(row => ({ ...row, is_live: true }));
   const named = rows.filter(row => ROOM.test(row.room_name || ''));
-  if (!named.length || !livekitConfigured(ctx.env)) return { sessions: named.map(row => ({ ...row, viewer_count: null })), verified: false };
-  let rooms;
-  try {
-    const data = await livekit('ListRooms', null, { names: named.map(row => row.room_name) }, { roomList: true }, ctx.env);
-    rooms = new Map((data?.rooms || []).map(room => [room.name, room]));
-  } catch { return { sessions: named.map(row => ({ ...row, viewer_count: null })), verified: false }; }
-  const running = named.filter(row => {
-    if (row.is_live === false || row.status === 'ended') return false;
-    const room = rooms?.get(row.room_name);
-    if (room && Number(room.num_publishers ?? room.numPublishers ?? 0) > 0) return true;
-    return true;
-  });
+  if (!named.length) return { sessions: [], verified: false };
+  let rooms = new Map();
+  if (livekitConfigured(ctx.env)) {
+    try {
+      const data = await livekit('ListRooms', null, { names: named.map(row => row.room_name) }, { roomList: true }, ctx.env);
+      if (data?.rooms) rooms = new Map((data.rooms || []).map(room => [room.name, room]));
+    } catch {}
+  }
+  const running = named.filter(row => row.is_live !== false && row.status !== 'ended');
   return {
     sessions: running.map(row => {
       const room = rooms?.get(row.room_name);
