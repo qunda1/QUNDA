@@ -13,9 +13,14 @@ export class CommentsSheet {
     this.sheet = new Sheet({ title: t('comments'), className: 'comments-sheet', onClose: () => this.#stop() });
     this.list = h('div', { class: 'comment-list' });
     this.input = h('input', { class: 'field', type: 'text', maxlength: '1000', placeholder: t('addComment'), enterkeyhint: 'send', 'aria-label': t('addComment') });
+    this.input.addEventListener('focus', (e) => {
+      e.preventDefault();
+      requestAnimationFrame(() => this.#updateKeyboardInset());
+    });
     this.form = h('form', { class: 'comment-form', onsubmit: event => this.#submit(event) }, this.input, h('button', { class: 'pill-btn', type: 'submit' }, t('send')));
     this.sheet.body.append(this.list, this.form);
     this.items = [];
+    this.viewportListener = null;
   }
 
   open(post) {
@@ -28,7 +33,22 @@ export class CommentsSheet {
     this.off = source.subscribe(items => this.#render(items));
     this.offAuth = bus.on('auth', () => this.#render(this.items));
     source.load().then(value => { if (value === undefined) source.refresh().then(items => !items && this.#render([])); });
+
+    this.viewportListener = () => this.#updateKeyboardInset();
+    window.visualViewport?.addEventListener('resize', this.viewportListener);
+    window.visualViewport?.addEventListener('scroll', this.viewportListener);
+
     this.sheet.open();
+    this.#updateKeyboardInset();
+  }
+
+  #updateKeyboardInset() {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const kbHeight = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+    const kbValue = `${Math.max(0, kbHeight)}px`;
+    this.sheet.panel?.style.setProperty('--kb-height', kbValue);
+    document.documentElement.style.setProperty('--kb-height', kbValue);
   }
 
   #stop() {
@@ -36,6 +56,12 @@ export class CommentsSheet {
     this.off = null;
     this.offAuth?.();
     this.offAuth = null;
+    if (this.viewportListener) {
+      window.visualViewport?.removeEventListener('resize', this.viewportListener);
+      window.visualViewport?.removeEventListener('scroll', this.viewportListener);
+      this.viewportListener = null;
+    }
+    this.sheet.panel?.style.removeProperty('--kb-height');
   }
 
   #render(items) {
