@@ -12,7 +12,7 @@ import { catalog, giftIcon } from '../data/gifts.js';
 import { VerticalPager } from './pager.js';
 import { LiveSession } from './live-session.js';
 import { loadLiveKit } from '../core/sdk.js';
-import { HostControls, InvitePrompt } from './live-controls.js';
+import { HostControls, InvitePrompt, LIVE_LAYOUT_OPTIONS, selectLiveLayout } from './live-controls.js';
 import { Sheet } from './sheet.js';
 import { openShare } from './share-sheet.js';
 import { h, icon, count, toast, paintAvatar, brandMark, avatar, WaitIndicator } from './dom.js';
@@ -87,8 +87,13 @@ function liveChrome({ host = false } = {}) {
     h('button', { class: 'icon-btn live-video-only', type: 'button', 'data-act': 'flip', 'aria-label': t('flipCamera'), title: t('flipCamera'), html: icon.flip }),
     voiceBtn, micBtn, camBtn,
     host ? null : h('button', { class: 'icon-btn leave', type: 'button', 'data-act': 'leave-stage', 'aria-label': t('leaveStage'), title: t('leaveStage'), html: icon.leave }));
+  const hostAction = (act, label, symbol, attributes = {}) => h('button', {
+    class: 'live-host-action', type: 'button', 'data-act': act, 'aria-label': label, ...attributes,
+  }, h('span', { 'aria-hidden': 'true', ...(symbol.startsWith('<svg') ? { html: symbol } : {}) }, symbol.startsWith('<svg') ? '' : symbol),
+  h('small', {}, label));
   const guestsBadge = h('span', { class: 'live-badge-count', hidden: true });
   const requestsBadge = h('span', { class: 'live-badge-count', hidden: true });
+  const requestsContainer = h('div', { class: 'live-host-requests-action' }, hostAction('guests', t('requests'), icon.guests), requestsBadge);
   const seatCount = h('span', { class: 'live-seat-count', hidden: true, 'aria-live': 'polite' });
   // Viewers: a labelled pill in the bottom bar so joining as a guest is always obvious
   // (Request to join → Requested → on stage). It is never replaced by a view-only layout.
@@ -101,22 +106,23 @@ function liveChrome({ host = false } = {}) {
     h('button', { class: 'live-entry-choice-watch', type: 'button', 'data-act': 'watch' }, t('liveContinueWatching')));
   const giftBtn = h('button', { class: 'icon-btn gift', type: 'button', 'data-act': 'gift', 'data-no-swipe': true, 'aria-label': t('gift'), title: t('gift'), html: icon.gift });
   const likeBtn = h('button', { class: 'icon-btn like', type: 'button', 'data-act': 'like', 'aria-label': 'Like', html: icon.heart });
-  const hostMultiGuestBtn = host ? h('button', { class: 'icon-btn has-badge', type: 'button', 'data-act': 'multi-guest', 'data-no-swipe': true, 'aria-label': t('multiGuest'), title: t('multiGuest') },
-    h('span', { html: icon.guests, 'aria-hidden': 'true' }), requestsBadge, guestsBadge, seatCount) : null;
-  const hostEffectsBtn = host ? h('button', { class: 'icon-btn', type: 'button', 'data-act': 'voice', 'data-no-swipe': true, 'aria-label': t('effects'), title: t('effects') }, '✦') : null;
-  const hostShareBtn = host ? h('button', { class: 'icon-btn', type: 'button', 'data-act': 'share', 'data-no-swipe': true, 'aria-label': t('share'), title: t('share'), html: icon.share }) : null;
-  const hostMoreBtn = host ? h('button', { class: 'icon-btn', type: 'button', 'data-act': 'settings', 'data-no-swipe': true, 'aria-label': t('moreOptions'), title: t('moreOptions') }, '···') : null;
   const bar = host
-    ? h('div', { class: 'live-bar live-bar-host', 'data-no-swipe': true }, form, hostMultiGuestBtn, hostEffectsBtn, giftBtn, hostShareBtn, hostMoreBtn)
+    ? h('div', { class: 'live-bar live-bar-host', 'data-no-swipe': true }, form, likeBtn)
     : h('div', { class: 'live-bar' }, form, stageBtn, giftBtn, likeBtn,
       h('button', { class: 'icon-btn', type: 'button', 'data-act': 'share', 'aria-label': t('share'), html: icon.share }));
-  const hostQuickHeart = host ? h('button', { class: 'icon-btn like live-host-heart', type: 'button', 'data-act': 'like', 'data-no-swipe': true, 'aria-label': 'Like', html: icon.heart }) : null;
-  const hostActions = null;
+  const hostActions = host ? h('nav', { class: 'live-host-actions', 'data-no-swipe': true, 'aria-label': t('liveControls') },
+    hostAction('voice', t('effects'), '✦'),
+    h('div', { class: 'live-host-guests-action' }, hostAction('multi-guest', t('multiGuest'), icon.guests), seatCount, guestsBadge),
+    requestsContainer,
+    hostAction('comments-toggle', t('comments2'), '▤', { 'aria-pressed': 'false' }),
+    hostAction('gift', t('gift'), icon.gift),
+    hostAction('share', t('share'), icon.share),
+    hostAction('settings', t('moreOptions'), '···')) : null;
   const hostNotices = null;
   const top = h('div', { class: 'live-top' },
     h('div', { class: 'live-host', 'data-act': 'profile' }, avatarNode, h('div', {}, name, h('small', { class: 'live-tag' }, t('live'))), host ? null : follow),
     viewers, sound, close);
-  const node = h('section', { class: 'slide live-slide' }, grid, brandMark('live'), h('div', { class: 'shade' }), resting, top, host ? null : tools, entryChoice, pinned, comments, hearts, hostQuickHeart, banner, state, host ? requests : null, hostNotices, hostActions, bar);
+  const node = h('section', { class: 'slide live-slide' }, grid, brandMark('live'), h('div', { class: 'shade' }), resting, top, host ? null : tools, entryChoice, pinned, comments, hearts, banner, state, host ? requests : null, hostNotices, hostActions, bar);
   node._refs = { avatarNode, name, follow, viewers: viewers.querySelector('b'), viewersWrap: viewers, sound, cover, background, stage, stageBackdrop, guests, grid, hostLabel, requests, pinned, comments, hearts, banner, state, resting, input, form, tools, micBtn, voiceBtn, camBtn, stageBtn, stageLabel, entryChoice, choiceCount: entryChoice?.querySelector('.live-entry-choice-count'), giftBtn, likeBtn, guestsBadge, requestsBadge, seatCount };
   // Re-arrange the grid whenever a guest tile appears or leaves (tiles come from both room status and video tracks).
   new MutationObserver(() => layoutGrid(node)).observe(guests, { childList: true });
@@ -321,7 +327,8 @@ function applyRoom(slide, session, status) {
     orderedTiles.push(tile);
   }
   if (!isSolo && settings.showGuestSlots !== false && host) {
-    const maxPreviewSlots = settings.guestLayout === 'side_by_side' ? 1 : settings.guestLayout === 'fluid_panel' ? 2 : 3;
+    const layoutDef = LIVE_LAYOUT_OPTIONS.find(item => item.key === settings.guestLayout);
+    const maxPreviewSlots = layoutDef ? layoutDef.slots : Math.max(0, guestSeats);
     const emptySlots = Math.max(0, Math.min(maxPreviewSlots, guestSeats - speakers.length));
     for (let i = 0; i < emptySlots; i++) {
       const slotNumber = speakers.length + i + 1;
@@ -1441,45 +1448,47 @@ export class LiveView {
       url: `${location.origin}${location.pathname.replace(/[^/]*$/, '')}`,
     });
     const guestSheet = new Sheet({ title: t('multiGuestSettings'), className: 'lc-sheet gl-multi-sheet' });
-    const toGuestLayoutKey = (style, count) => {
-      if (Number(count) <= 1) return 'full_screen';
-      return style === 'featured' ? 'fluid_panel' : 'fluid_grid';
-    };
-    const guestLayoutCards = [
-      ['fullscreen', 2, t('layoutFullScreen')], ['featured', 3, t('layoutFluidPanel')],
-      ['fullscreen', 5, t('layoutFluidGrid')], ['fullscreen', 9, t('layoutFixedGrid')],
-      ['featured', 2, t('layoutSideBySide')], ['featured', 4, t('layoutSpotlight')],
-      ['fullscreen', 5, t('layoutRoundtableOne')], ['featured', 8, t('layoutRoundtableTwo')],
-    ];
     let selectedLayout = 7;
     let acceptRequests = false;
     let guestAudienceChoice = 'followers';
     let whoCanJoin = 'followers';
     const preLiveSettings = {
-      guestLayout: toGuestLayoutKey(layoutStyle, layout),
+      guestLayout: LIVE_LAYOUT_OPTIONS[selectedLayout].key,
+      layout: LIVE_LAYOUT_OPTIONS[selectedLayout].layout,
+      layoutStyle: LIVE_LAYOUT_OPTIONS[selectedLayout].layoutStyle,
+      showGuestSlots: LIVE_LAYOUT_OPTIONS[selectedLayout].showGuestSlots,
       autoAcceptRequests: acceptRequests,
       whoCanJoin,
-      multiGuestEnabled: layout > 1,
+      multiGuestEnabled: LIVE_LAYOUT_OPTIONS[selectedLayout].multiGuestEnabled,
     };
+    this.preLiveSettings = preLiveSettings;
+    this.activeLiveRoom = this.activeLiveRoom || { ...preLiveSettings };
     const syncPreLiveSettings = () => {
-      preLiveSettings.guestLayout = toGuestLayoutKey(layoutStyle, layout);
+      const chosen = LIVE_LAYOUT_OPTIONS[selectedLayout] || LIVE_LAYOUT_OPTIONS[0];
+      layoutStyle = chosen.layoutStyle;
+      layout = chosen.layout;
+      preLiveSettings.guestLayout = chosen.key;
+      preLiveSettings.layout = chosen.layout;
+      preLiveSettings.layoutStyle = chosen.layoutStyle;
+      preLiveSettings.showGuestSlots = chosen.showGuestSlots;
       preLiveSettings.autoAcceptRequests = acceptRequests;
       preLiveSettings.whoCanJoin = whoCanJoin;
-      preLiveSettings.multiGuestEnabled = layout > 1;
+      preLiveSettings.multiGuestEnabled = chosen.multiGuestEnabled;
+      selectLiveLayout(chosen, { preLiveSettings, activeLiveRoom: this.activeLiveRoom });
     };
-    const layoutCards = h('div', { class: 'gl-layout-cards' }, ...guestLayoutCards.map(([style, count, label], index) => h('button', {
+    const layoutCards = h('div', { class: 'gl-layout-cards show-all' }, ...LIVE_LAYOUT_OPTIONS.map((item, index) => h('button', {
       class: `gl-layout-card${index === selectedLayout ? ' is-selected' : ''}`, type: 'button', 'aria-pressed': String(index === selectedLayout),
       onclick: () => {
         selectedLayout = index;
-        layoutStyle = style;
-        layout = count;
+        layoutStyle = item.layoutStyle;
+        layout = item.layout;
         syncPreLiveSettings();
-        layoutCards.querySelectorAll('.gl-layout-card').forEach((item, itemIndex) => {
-          item.classList.toggle('is-selected', itemIndex === index);
-          item.setAttribute('aria-pressed', String(itemIndex === index));
+        layoutCards.querySelectorAll('.gl-layout-card').forEach((node, nodeIndex) => {
+          node.classList.toggle('is-selected', nodeIndex === index);
+          node.setAttribute('aria-pressed', String(nodeIndex === index));
         });
       },
-    }, h('span', { 'aria-hidden': 'true' }, '▦'), h('b', {}, label))));
+    }, h('span', { 'aria-hidden': 'true' }, item.icon), h('b', {}, t(item.labelKey) || item.fallback))));
     const audienceOptions = [['everyone', t('everyone')], ['followers', t('followers')], ['friends', t('friends')], ['gifters', t('gifters')]];
     const audienceChoices = h('div', { class: 'gl-audience-options', role: 'radiogroup', 'aria-label': t('admission') },
       ...audienceOptions.map(([choice, label]) => h('label', { class: 'gl-audience-option' },
@@ -1541,8 +1550,8 @@ export class LiveView {
       const liveTitle = [title.value.trim() || fallbackTitle, goalInput.value.trim() ? `${t('liveGoal')}: ${goalInput.value.trim()}` : ''].filter(Boolean).join(' · ').slice(0, 80);
       const currentSheet = sheet;
       this.#stopGoLivePreview();
+      this.preGuestSheet?.close();
       syncPreLiveSettings();
-      const showGuestSlots = preLiveSettings.multiGuestEnabled && preLiveSettings.guestLayout !== 'full_screen';
       const initialSettings = {
         scope,
         admission,
@@ -1551,10 +1560,10 @@ export class LiveView {
         guestLayout: preLiveSettings.guestLayout,
         multiGuestEnabled: preLiveSettings.multiGuestEnabled,
         comments,
-        layout,
-        layoutStyle,
+        layout: preLiveSettings.layout,
+        layoutStyle: preLiveSettings.layoutStyle,
         allowRequests: true,
-        showGuestSlots: showGuestSlots || layout > 1,
+        showGuestSlots: preLiveSettings.showGuestSlots,
         preLiveSettings: { ...preLiveSettings },
       };
       Promise.resolve(this.#broadcast(liveTitle, this.goMode === 'audio' ? 'audio' : 'video', initialSettings, null, currentSheet)).catch(error => {
@@ -1629,6 +1638,8 @@ export class LiveView {
       openProfile: person => this.hooks.openProfile(person),
       onEndLive: () => finish(undefined, { endLive: true, userAction: true }),
       onToggleBeautify: enabled => stage.classList.toggle('host-beautified', Boolean(enabled)),
+      preLiveSettings: this.preLiveSettings,
+      activeLiveRoom: this.activeLiveRoom,
     });
     const unbind = connectUi(stage, session);
     if (!existingLive && initialSettings && Object.keys(initialSettings).length) {

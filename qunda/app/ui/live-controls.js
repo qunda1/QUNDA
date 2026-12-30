@@ -97,22 +97,54 @@ function readHostPreferences() {
   }
 }
 
-const MULTI_GUEST_LAYOUTS = [
-  { key: 'full_screen', layoutStyle: 'fullscreen', layout: 1, showGuestSlots: false, multiGuestEnabled: false, label: 'Solo (Host)', icon: '▢' },
-  { key: 'side_by_side', layoutStyle: 'fullscreen', layout: 2, showGuestSlots: true, multiGuestEnabled: true, label: 'Side by Side (1+1)', icon: '◫' },
-  { key: 'fluid_grid', layoutStyle: 'fullscreen', layout: 4, showGuestSlots: true, multiGuestEnabled: true, label: 'Grid / Fluid Grid', icon: '▦' },
-  { key: 'spotlight', layoutStyle: 'featured', layout: 4, showGuestSlots: true, multiGuestEnabled: true, label: 'Spotlight', icon: '◧' },
-  { key: 'fluid_panel', layoutStyle: 'featured', layout: 3, showGuestSlots: true, multiGuestEnabled: true, label: 'Panel (Host + right)', icon: '◨' },
+export const LIVE_LAYOUT_OPTIONS = [
+  { key: 'full_screen', layoutStyle: 'fullscreen', layout: 1, showGuestSlots: false, multiGuestEnabled: false, labelKey: 'layoutFullScreen', fallback: 'Full Screen', icon: '▢', slots: 0 },
+  { key: 'fluid_panel', layoutStyle: 'featured', layout: 3, showGuestSlots: true, multiGuestEnabled: true, labelKey: 'layoutFluidPanel', fallback: 'Fluid Panel', icon: '◨', slots: 2 },
+  { key: 'fluid_grid', layoutStyle: 'fullscreen', layout: 4, showGuestSlots: true, multiGuestEnabled: true, labelKey: 'layoutFluidGrid', fallback: 'Fluid Grid', icon: '▦', slots: 3 },
+  { key: 'fixed_grid', layoutStyle: 'fullscreen', layout: 9, showGuestSlots: true, multiGuestEnabled: true, labelKey: 'layoutFixedGrid', fallback: 'Fixed Grid', icon: '⊞', slots: 8 },
+  { key: 'side_by_side', layoutStyle: 'fullscreen', layout: 2, showGuestSlots: true, multiGuestEnabled: true, labelKey: 'layoutSideBySide', fallback: 'Side by Side', icon: '◫', slots: 1 },
+  { key: 'spotlight', layoutStyle: 'featured', layout: 4, showGuestSlots: true, multiGuestEnabled: true, labelKey: 'layoutSpotlight', fallback: 'Spotlight', icon: '◧', slots: 3 },
+  { key: 'roundtable_1', layoutStyle: 'fullscreen', layout: 5, showGuestSlots: true, multiGuestEnabled: true, labelKey: 'layoutRoundtableOne', fallback: 'Roundtable I', icon: '◎', slots: 4 },
+  { key: 'roundtable_2', layoutStyle: 'featured', layout: 8, showGuestSlots: true, multiGuestEnabled: true, labelKey: 'layoutRoundtableTwo', fallback: 'Roundtable II', icon: '◉', slots: 7 },
 ];
+
+export function selectLiveLayout(option, { preLiveSettings, activeLiveRoom, session } = {}) {
+  const chosen = option || LIVE_LAYOUT_OPTIONS[0];
+  const patch = {
+    guestLayout: chosen.key,
+    layout: chosen.layout,
+    layoutStyle: chosen.layoutStyle,
+    showGuestSlots: chosen.showGuestSlots,
+    multiGuestEnabled: chosen.multiGuestEnabled,
+  };
+  if (preLiveSettings && typeof preLiveSettings === 'object') {
+    Object.assign(preLiveSettings, patch);
+  }
+  if (activeLiveRoom && typeof activeLiveRoom === 'object') {
+    activeLiveRoom.guestLayout = chosen.key;
+    activeLiveRoom.layout = chosen.layout;
+    activeLiveRoom.layoutStyle = chosen.layoutStyle;
+    activeLiveRoom.showGuestSlots = chosen.showGuestSlots;
+    activeLiveRoom.multiGuestEnabled = chosen.multiGuestEnabled;
+  }
+  if (session) {
+    void session.control('settings', patch, { quiet: true }).catch(error => {
+      console.warn('[live] background layout sync skipped', error);
+    });
+  }
+  return patch;
+}
 
 /** Host-side panels. One instance per broadcast; destroy() when the LIVE ends. */
 export class HostControls {
-  constructor(session, { openProfile, onEndLive, onToggleBeautify } = {}) {
+  constructor(session, { openProfile, onEndLive, onToggleBeautify, preLiveSettings, activeLiveRoom } = {}) {
     this.session = session;
     this.preferences = readHostPreferences();
     this.openProfile = openProfile;
     this.onEndLive = onEndLive;
     this.onToggleBeautify = onToggleBeautify;
+    this.preLiveSettings = preLiveSettings;
+    this.activeLiveRoom = activeLiveRoom;
     this.sheets = [];
     this.guestSheet = this.#sheet(t('guests'), 'lc-sheet');
     this.settingsSheet = this.#sheet('', 'lc-sheet lc-live-settings-sheet');
@@ -355,11 +387,13 @@ export class HostControls {
 
   #buildLayoutGrid(onPick) {
     const settings = this.session.settings;
-    let selectedIndex = this.selectedGuestLayout ?? MULTI_GUEST_LAYOUTS.findIndex(item =>
-      (settings.guestLayout && item.key === settings.guestLayout)
-      || (item.layoutStyle === (settings.layoutStyle === 'featured' ? 'featured' : 'fullscreen') && Number(item.layout) === Number(settings.layout)));
-    if (selectedIndex < 0) selectedIndex = 0;
-    const grid = h('div', { class: 'gl-layout-cards lc-layout-cards-5' }, ...MULTI_GUEST_LAYOUTS.map((item, index) => h('button', {
+    let selectedIndex = LIVE_LAYOUT_OPTIONS.findIndex(item => settings.guestLayout && item.key === settings.guestLayout);
+    if (selectedIndex < 0) {
+      selectedIndex = LIVE_LAYOUT_OPTIONS.findIndex(item =>
+        item.layoutStyle === (settings.layoutStyle === 'featured' ? 'featured' : 'fullscreen') && Number(item.layout) === Number(settings.layout));
+    }
+    if (selectedIndex < 0) selectedIndex = this.selectedGuestLayout ?? 0;
+    const grid = h('div', { class: 'gl-layout-cards lc-layout-cards-grid show-all' }, ...LIVE_LAYOUT_OPTIONS.map((item, index) => h('button', {
       class: `gl-layout-card${index === selectedIndex ? ' is-selected' : ''}`, type: 'button',
       'aria-pressed': String(index === selectedIndex), onclick: () => {
         selectedIndex = index;
@@ -368,17 +402,15 @@ export class HostControls {
           el.classList.toggle('is-selected', elIndex === index);
           el.setAttribute('aria-pressed', String(elIndex === index));
         });
-        this.#applySettingLocal({
-          layout: item.layout,
-          layoutStyle: item.layoutStyle,
-          guestLayout: item.key,
-          showGuestSlots: item.showGuestSlots,
-          multiGuestEnabled: item.multiGuestEnabled,
+        selectLiveLayout(item, {
+          preLiveSettings: this.preLiveSettings,
+          activeLiveRoom: this.activeLiveRoom,
+          session: this.session,
         });
         onPick?.(item, index);
       },
-    }, h('span', { 'aria-hidden': 'true' }, item.icon), h('b', {}, item.label))));
-    return { grid, getSelected: () => MULTI_GUEST_LAYOUTS[selectedIndex] || MULTI_GUEST_LAYOUTS[0] };
+    }, h('span', { 'aria-hidden': 'true' }, item.icon), h('b', {}, t(item.labelKey) || item.fallback))));
+    return { grid, getSelected: () => LIVE_LAYOUT_OPTIONS[selectedIndex] || LIVE_LAYOUT_OPTIONS[0] };
   }
 
   #renderSettings({ keepInputs = false } = {}) {
@@ -387,7 +419,9 @@ export class HostControls {
     const close = h('button', { class: 'lc-sheet-close', type: 'button', 'aria-label': t('close'), onclick: () => this.settingsSheet.close() }, '×');
     const header = h('header', { class: 'lc-sheet-header' }, h('strong', {}, t('liveSettings')), close);
 
-    const { grid: layoutGrid } = this.#buildLayoutGrid();
+    const { grid: layoutGrid } = this.#buildLayoutGrid(() => {
+      this.settingsSheet.close();
+    });
 
     const pendingAutoAccept = settings.autoAcceptRequests === true;
     const pendingAudience = ['everyone', 'followers', 'friends', 'gifters'].includes(settings.whoCanJoin) ? settings.whoCanJoin : 'followers';
@@ -491,7 +525,9 @@ export class HostControls {
 
   #renderMultiGuest() {
     const s = this.session, settings = s.settings;
-    const { grid, getSelected } = this.#buildLayoutGrid();
+    const { grid, getSelected } = this.#buildLayoutGrid(() => {
+      this.multiGuestSheet.close();
+    });
     let pendingAutoAccept = settings.autoAcceptRequests === true;
     let pendingAudience = ['everyone', 'followers', 'friends', 'gifters'].includes(settings.whoCanJoin) ? settings.whoCanJoin : 'followers';
     const autoAccept = toggleRow(t('autoAcceptRequests'), pendingAutoAccept, (value) => {
@@ -517,12 +553,12 @@ export class HostControls {
       class: 'pill-btn hot wide lc-multiguest-apply', type: 'button',
       onclick: () => {
         const chosen = getSelected();
+        selectLiveLayout(chosen, {
+          preLiveSettings: this.preLiveSettings,
+          activeLiveRoom: this.activeLiveRoom,
+          session: this.session,
+        });
         this.#applySettingLocal({
-          layout: chosen.layout,
-          layoutStyle: chosen.layoutStyle,
-          guestLayout: chosen.key,
-          multiGuestEnabled: chosen.multiGuestEnabled,
-          showGuestSlots: chosen.showGuestSlots,
           autoAcceptRequests: pendingAutoAccept,
           whoCanJoin: pendingAudience,
           allowRequests: true,
