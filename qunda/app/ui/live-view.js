@@ -1179,33 +1179,33 @@ export class LiveView {
       sheet.panel.classList.toggle(className, active);
     };
 
-    const tool = (label, symbol, handler) => h('button', {
-      class: 'tiktok-gl-tool', type: 'button', 'aria-label': label, onclick: handler,
+    const toolBtn = (label, svgCode, handler) => h('button', {
+      class: 'tiktok-gl-grid-tool', type: 'button', 'aria-label': label, onclick: handler,
     },
-      h('span', { class: 'tiktok-gl-tool-icon', 'aria-hidden': 'true' }, symbol),
+      h('span', { class: 'tiktok-gl-tool-icon' }, svgIcon(svgCode)),
       h('span', { class: 'tiktok-gl-tool-label' }, label)
     );
 
     let toolsGridExpanded = true;
     const toolsGrid = h('div', { class: 'tiktok-gl-tools-grid' },
       // Row 1
-      tool(t('flipCamera'), '↻', () => { void this.#flipGoLivePreview(); }),
-      tool(t('beautify'), '✧', event => togglePreviewEffect(event.currentTarget, 'beautified')),
-      tool(t('effects'), '✦', event => togglePreviewEffect(event.currentTarget, 'effects-on')),
-      tool(t('liveSettings'), '⚙', () => preliveSettings.open()),
-      tool(t('multiGuest'), '♧', () => guestSheet.open()),
+      toolBtn('Flip', icons.flip, () => { void this.#flipGoLivePreview(); }),
+      toolBtn('Beautify', icons.beautify, event => togglePreviewEffect(event.currentTarget, 'beautified')),
+      toolBtn('Effects', icons.effects, event => togglePreviewEffect(event.currentTarget, 'effects-on')),
+      toolBtn('Settings', icons.settings, () => preliveSettings.open()),
+      toolBtn('Multi-guest', icons.multiGuest, () => guestSheet.open()),
       // Row 2
-      tool(t('servicePlus'), '✚', async () => {
+      toolBtn('Service+', icons.servicePlus, async () => {
         sheet.close();
         try {
           if (!this.hooks.openServiceStudio) throw new Error(t('studioServiceUnavailable'));
           await this.hooks.openServiceStudio();
         } catch (error) { toast(error?.message || t('studioServiceUnavailable')); }
       }),
-      tool(t('fanClub'), '♕', () => openFanClub()),
-      tool(t('interact'), '♡', () => openInteract()),
-      tool(t('share'), '↗', () => openPreliveShare()),
-      tool(t('promote'), '↟', () => openPromotion())
+      toolBtn('Fan Club', icons.fanClub, () => openFanClub()),
+      toolBtn('Interact', icons.interact, () => openInteract()),
+      toolBtn('Share', icons.share, () => openPreliveShare()),
+      toolBtn('Promote', icons.promote, () => openPromotion())
     );
 
     const gridToggle = h('button', {
