@@ -1420,8 +1420,11 @@ button.live-viewers { color: inherit; font: inherit; font-size: 12.5px; cursor: 
 
 /* ---- Truly Transparent / Translucent Glass Comments Sheet ---- */
 .comments-backdrop,
+.comments-sheet-backdrop,
+.comments-sheet-layer .sheet-backdrop,
 .sheet-layer:has(.comments-sheet) .sheet-backdrop,
-.sheet-layer.open:has(.comments-sheet) .sheet-backdrop {
+.sheet-layer.open:has(.comments-sheet) .sheet-backdrop,
+.sheet-layer.open.comments-sheet-layer .sheet-backdrop {
   background: transparent !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;

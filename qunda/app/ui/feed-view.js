@@ -750,7 +750,7 @@ export class FeedView {
       imageY = Math.max(-maxY, Math.min(maxY, imageY));
       img.style.translate = `${imageX}px ${imageY}px`;
       img.style.scale = String(imageScale);
-      media.classList.toggle('image-zoomed', imageScale > 1);
+      media.classList.toggle('image-zoomed', imageScale > 1.05);
     };
     const resetImageZoom = () => {
       imagePointers.clear();
@@ -796,7 +796,7 @@ export class FeedView {
         suppressImageClickUntil = performance.now() + 500;
         paintImageZoom();
         event.preventDefault();
-      } else if (imagePointers.size === 1 && imageScale > 1) {
+      } else if (imagePointers.size === 1 && imageScale > 1.05) {
         imageX += point.x - point.prevX;
         imageY += point.y - point.prevY;
         point.prevX = point.x;
@@ -814,7 +814,13 @@ export class FeedView {
       if (imagePinch) suppressImageClickUntil = performance.now() + 500;
       imagePointers.delete(event.pointerId);
       if (imagePointers.size < 2) imagePinch = null;
-      for (const point of imagePointers.values()) { point.prevX = point.x; point.prevY = point.y; }
+      if (imagePointers.size === 0) {
+        if (imageScale <= 1.05) {
+          resetImageZoom();
+        }
+      } else {
+        for (const point of imagePointers.values()) { point.prevX = point.x; point.prevY = point.y; }
+      }
     };
     media.addEventListener('pointerup', endImagePointer);
     media.addEventListener('pointercancel', endImagePointer);
@@ -1143,6 +1149,13 @@ export class FeedView {
   #tap(slide) {
     const post = slide._post;
     if (!post) return;
+    if (slide._refs?.resetImageZoom && mediaKind(post) === 'image') {
+      const media = slide.querySelector('.media');
+      if (media?.classList.contains('image-zoomed')) {
+        slide._refs.resetImageZoom();
+        return;
+      }
+    }
     const isClean = slide.classList.toggle('feed-clean-view');
     document.documentElement.classList.toggle('feed-clean-active', isClean);
     if (mediaKind(post) === 'video' && slide._refs?.video) {

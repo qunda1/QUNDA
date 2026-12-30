@@ -10,8 +10,10 @@ export class Sheet {
     this.heading = h('h2', { class: 'sheet-title' }, title);
     this.panel = h('div', { class: `sheet ${className}`, role: 'dialog', 'aria-modal': 'true', 'data-no-swipe': true },
       h('div', { class: 'sheet-grip', 'aria-hidden': 'true' }), this.heading, this.body);
-    this.root = h('div', { class: 'sheet-layer', hidden: true },
-      h('div', { class: 'sheet-backdrop', onclick: () => { if (this.dismissible) this.close(); } }), this.panel);
+    const layerClass = `sheet-layer${className ? ' ' + className + '-layer' : ''}`;
+    const backdropClass = `sheet-backdrop${className ? ' ' + className + '-backdrop' : ''}`;
+    this.root = h('div', { class: layerClass, hidden: true },
+      h('div', { class: backdropClass, onclick: () => { if (this.dismissible) this.close(); } }), this.panel);
     document.body.append(this.root);
     this.root.addEventListener('keydown', event => { if (event.key === 'Escape' && this.dismissible) this.close(); });
     this.#swipeToClose();

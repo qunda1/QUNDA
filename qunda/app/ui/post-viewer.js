@@ -126,7 +126,13 @@ export class PostViewer {
       const pinching = !!this.pinchStart;
       this.pointers.delete(event.pointerId);
       if (this.pointers.size < 2) this.pinchStart = null;
-      if (pinching || this.imageScale > 1) {
+      if (this.pointers.size === 0 && this.imageScale <= 1.05) {
+        this.imageScale = 1;
+        this.imageTranslateX = 0;
+        this.imageTranslateY = 0;
+        this.#paintImageTransform();
+      }
+      if (pinching || this.imageScale > 1.05) {
         startX = null;
         this.swiped = true;
         return;
