@@ -107,22 +107,25 @@ function liveChrome({ host = false } = {}) {
   const giftBtn = h('button', { class: 'icon-btn gift', type: 'button', 'data-act': 'gift', 'data-no-swipe': true, 'aria-label': t('gift'), title: t('gift'), html: icon.gift });
   const likeBtn = h('button', { class: 'icon-btn like', type: 'button', 'data-act': 'like', 'aria-label': 'Like', html: icon.heart });
   const bar = host
-    ? h('div', { class: 'live-bar live-bar-host', 'data-no-swipe': true }, form, likeBtn)
+    ? h('div', { class: 'live-bar live-bar-host', 'data-no-swipe': true }, form, giftBtn, likeBtn)
     : h('div', { class: 'live-bar' }, form, stageBtn, giftBtn, likeBtn,
       h('button', { class: 'icon-btn', type: 'button', 'data-act': 'share', 'aria-label': t('share'), html: icon.share }));
   const hostActions = host ? h('nav', { class: 'live-host-actions', 'data-no-swipe': true, 'aria-label': t('liveControls') },
     hostAction('voice', t('effects'), '✦'),
     h('div', { class: 'live-host-guests-action' }, hostAction('multi-guest', t('multiGuest'), icon.guests), seatCount, guestsBadge),
     requestsContainer,
-    hostAction('comments-toggle', t('comments2'), '▤', { 'aria-pressed': 'false' }),
-    hostAction('gift', t('gift'), icon.gift),
     hostAction('share', t('share'), icon.share),
     hostAction('settings', t('moreOptions'), '···')) : null;
+  const hostFooterStack = host
+    ? h('div', { class: 'live-footer-stack', 'data-no-swipe': true }, comments, bar, hostActions)
+    : null;
   const hostNotices = null;
   const top = h('div', { class: 'live-top' },
     h('div', { class: 'live-host', 'data-act': 'profile' }, avatarNode, h('div', {}, name, h('small', { class: 'live-tag' }, t('live'))), host ? null : follow),
     viewers, sound, close);
-  const node = h('section', { class: 'slide live-slide' }, grid, brandMark('live'), h('div', { class: 'shade' }), resting, top, host ? null : tools, entryChoice, pinned, comments, hearts, banner, state, host ? requests : null, hostNotices, hostActions, bar);
+  const node = host
+    ? h('section', { class: 'slide live-slide' }, grid, brandMark('live'), h('div', { class: 'shade' }), resting, top, pinned, hearts, banner, state, requests, hostNotices, hostFooterStack)
+    : h('section', { class: 'slide live-slide' }, grid, brandMark('live'), h('div', { class: 'shade' }), resting, top, tools, entryChoice, pinned, comments, hearts, banner, state, bar);
   node._refs = { avatarNode, name, follow, viewers: viewers.querySelector('b'), viewersWrap: viewers, sound, cover, background, stage, stageBackdrop, guests, grid, hostLabel, requests, pinned, comments, hearts, banner, state, resting, input, form, tools, micBtn, voiceBtn, camBtn, stageBtn, stageLabel, entryChoice, choiceCount: entryChoice?.querySelector('.live-entry-choice-count'), giftBtn, likeBtn, guestsBadge, requestsBadge, seatCount };
   // Re-arrange the grid whenever a guest tile appears or leaves (tiles come from both room status and video tracks).
   new MutationObserver(() => layoutGrid(node)).observe(guests, { childList: true });
