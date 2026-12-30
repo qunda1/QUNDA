@@ -151,15 +151,14 @@ export class HostControls {
     this.#renderMultiGuest();
     this.multiGuestSheet.open();
     try {
-      if (!this.session.membersAvailable || !this.session.settingsAvailable) return;
       const settings = this.session.settings;
       const layout = Number(settings.layout);
       if (settings.showGuestSlots && settings.layoutStyle === 'featured' && layout > 1) return;
-      await run(this.session, 'settings', {
+      await this.session.control('settings', {
         showGuestSlots: true,
-        layout: layout > 1 ? layout : 8,
-        layoutStyle: 'featured',
-      });
+        layout: layout > 1 ? layout : 4,
+        layoutStyle: settings.layoutStyle || 'featured',
+      }, { quiet: true });
       if (this.multiGuestSheet.isOpen) this.#renderMultiGuest();
     } catch (error) {
       console.warn('[live] multi-guest backend settings update skipped/failed gracefully', error);
@@ -249,46 +248,57 @@ export class HostControls {
   // ---- Guests -----------------------------------------------------------------------------------------------
   #renderGuests() {
     const s = this.session, settings = s.settings;
-    if (!s.membersAvailable) {
-      this.guestSheet.body.replaceChildren(section(t('guests'), note(t('liveUnavailable'))));
-      return;
-    }
     const people = this.#people();
     const stage = people.filter(person => person.state === 'speaker');
     const requests = people.filter(person => person.state === 'pending' && !person.invited && !person.blocked);
     const invited = people.filter(person => person.invited && person.state !== 'speaker');
-    const seats = Math.max(1, Math.min(MAX_SEATS, (settings.layout || 9) - 1));
+    const seats = Math.max(1, Math.min(MAX_SEATS, (Number(settings.layout) || 4) - 1));
     const seatLabel = h('b', {}, `${stage.length}/${seats}`);
+    const media = s.media || { mic: true, camera: s.mode === 'video' };
+    const hostControlsBar = h('div', { class: 'lc-host-media-bar' },
+      actionBtn(media.mic ? t('muteMyMic') || 'Mute mic' : t('unmuteMyMic') || 'Unmute mic', async () => {
+        try { await s.toggleMic(); this.#renderGuests(); }
+        catch (error) { toast(error?.message || t('liveUnavailable')); }
+      }, `pill-btn${media.mic ? '' : ' danger'}`),
+      s.mode === 'video' ? actionBtn(media.camera ? t('cameraOffAction') || 'Camera off' : t('cameraOnAction') || 'Camera on', async () => {
+        try { await s.toggleCamera(); this.#renderGuests(); }
+        catch (error) { toast(error?.message || t('liveUnavailable')); }
+      }, `pill-btn${media.camera ? '' : ' danger'}`) : null);
     const setSeats = next => {
       const value = Math.max(1, Math.min(MAX_SEATS, next));
       if (value < stage.length) { toast(t('removeGuestFirst')); return; }
-      run(s, 'settings', { layout: value + 1 });
+      run(s, 'settings', { layout: value + 1, showGuestSlots: true });
     };
     const inviteSection = section(t('inviteViewers'), ...this.#inviteList(people));
-    // Seats 1–8: guests on stage, open seats (tap to invite) and closed seats (tap to open up to that seat).
-    const seatGrid = h('div', { class: 'lc-seats', role: 'list' }, ...Array.from({ length: MAX_SEATS }, (_, i) => {
+    // Host + Guest 1..N slots: guests on stage, open seats (tap to invite) and closed seats (tap to open up to that seat).
+    const hostTile = h('button', { class: 'lc-seat taken is-host', type: 'button', role: 'listitem' },
+      h('span', { class: 'lc-seat-n' }, t('host') || 'Host'),
+      avatar({ name: s.live.host?.name || auth.name, avatar: s.live.host?.avatar }, 36),
+      h('small', {}, displayName(s.live.host?.name || auth.name)));
+    const seatGrid = h('div', { class: 'lc-seats', role: 'list' }, hostTile, ...Array.from({ length: Math.max(3, Math.min(MAX_SEATS, seats)) }, (_, i) => {
       const n = i + 1;
       const person = stage[i];
       if (person) {
         const seat = h('button', { class: 'lc-seat taken', type: 'button', role: 'listitem' },
-          h('span', { class: 'lc-seat-n' }, String(n)), avatar(person, 36), h('small', {}, displayName(person.name)),
+          h('span', { class: 'lc-seat-n' }, `G${n}`), avatar(person, 36), h('small', {}, displayName(person.name)),
           person.hostMuted ? h('span', { class: 'lc-seat-mic', html: icon.muted }) : null);
         seat.addEventListener('click', () => this.openPerson(person));
         return seat;
       }
       if (n > seats) {
         const seat = h('button', { class: 'lc-seat locked', type: 'button', role: 'listitem', 'aria-label': `${t('openSeat')} ${n}` },
-          h('span', { class: 'lc-seat-n' }, String(n)), h('span', { class: 'lc-seat-icon' }, '🔒'), h('small', {}, t('closedSeat')));
+          h('span', { class: 'lc-seat-n' }, `G${n}`), h('span', { class: 'lc-seat-icon' }, '🔒'), h('small', {}, t('closedSeat')));
         seat.addEventListener('click', () => setSeats(n));
         return seat;
       }
       const seat = h('button', { class: 'lc-seat empty', type: 'button', role: 'listitem' },
-        h('span', { class: 'lc-seat-n' }, String(n)), h('span', { class: 'lc-seat-icon' }, '+'), h('small', {}, t('emptySeat')));
+        h('span', { class: 'lc-seat-n' }, `G${n}`), h('span', { class: 'lc-seat-icon' }, '+'), h('small', {}, `Guest ${n}`));
       seat.addEventListener('click', () => inviteSection.scrollIntoView({ behavior: 'smooth', block: 'start' }));
       return seat;
     }));
 
     this.guestSheet.body.replaceChildren(
+      hostControlsBar,
       section(t('seats'),
         h('div', { class: 'lc-stepper' },
           h('button', { class: 'icon-btn', type: 'button', 'aria-label': '−', disabled: seats <= 1 || seats <= stage.length, onclick: () => setSeats(seats - 1) }, '−'),
@@ -386,59 +396,77 @@ export class HostControls {
 
   #renderMultiGuest() {
     const s = this.session, settings = s.settings;
-    const settingsAvailable = s.settingsAvailable;
     const cards = [
       ['featured', 2, t('layoutSideBySide') || 'Side by side'],
-      ['fullscreen', 4, t('layoutFluidGrid') || 'Grid'],
+      ['fullscreen', 4, t('layoutFluidGrid') || 'Fluid Grid'],
       ['featured', 4, t('layoutSpotlight') || 'Spotlight'],
     ];
     let selectedIndex = this.selectedGuestLayout ?? cards.findIndex(([style, count]) =>
       style === (settings.layoutStyle === 'featured' ? 'featured' : 'fullscreen') && Number(count) === Number(settings.layout));
     if (selectedIndex < 0) selectedIndex = 0;
+    let pendingAutoAccept = settings.autoAcceptRequests === true;
+    let pendingAudience = ['everyone', 'followers', 'friends', 'gifters'].includes(settings.whoCanJoin) ? settings.whoCanJoin : 'followers';
     const grid = h('div', { class: 'gl-layout-cards' }, ...cards.map(([style, count, label], index) => h('button', {
       class: `gl-layout-card${index === selectedIndex ? ' is-selected' : ''}`, type: 'button',
-      'aria-pressed': String(index === selectedIndex), disabled: !settingsAvailable, onclick: async () => {
-        this.multiGuestWait.start('layout', t('switchingLiveMode'));
-        try {
-          if (!await run(s, 'settings', { layout: count, layoutStyle: style, showGuestSlots: true })) return;
-          selectedIndex = index;
-          this.selectedGuestLayout = index;
-          grid.querySelectorAll('.gl-layout-card').forEach((item, itemIndex) => {
-            item.classList.toggle('is-selected', itemIndex === index);
-            item.setAttribute('aria-pressed', String(itemIndex === index));
-          });
-        } finally { this.multiGuestWait.stop('layout'); }
+      'aria-pressed': String(index === selectedIndex), onclick: async () => {
+        selectedIndex = index;
+        this.selectedGuestLayout = index;
+        grid.querySelectorAll('.gl-layout-card').forEach((item, itemIndex) => {
+          item.classList.toggle('is-selected', itemIndex === index);
+          item.setAttribute('aria-pressed', String(itemIndex === index));
+        });
+        await run(s, 'settings', { layout: count, layoutStyle: style, showGuestSlots: true });
       },
     }, h('span', { 'aria-hidden': 'true' }, '▦'), h('b', {}, label))));
-    const autoAccept = toggleRow(t('autoAcceptRequests'), settings.autoAcceptRequests === true, (value, input) => {
-      return run(s, 'settings', { autoAcceptRequests: value, whoCanJoin: value ? 'everyone' : 'followers', allowRequests: true })
-        .then(ok => { if (!ok) input.checked = !value; });
+    const autoAccept = toggleRow(t('autoAcceptRequests'), pendingAutoAccept, (value) => {
+      pendingAutoAccept = value;
+      pendingAudience = value ? 'everyone' : 'followers';
+      void run(s, 'settings', { autoAcceptRequests: value, whoCanJoin: pendingAudience, allowRequests: true });
     });
     const audience = [['everyone', t('everyone')], ['followers', t('followers')]];
-    const guestAudienceChoice = ['everyone', 'followers', 'friends', 'gifters'].includes(settings.whoCanJoin) ? settings.whoCanJoin : 'followers';
-    autoAccept.querySelector('input').disabled = !settingsAvailable;
     const radios = h('div', { class: 'gl-audience-options', role: 'radiogroup', 'aria-label': t('admission') },
       ...audience.map(([choice, label]) => {
-        const input = h('input', { type: 'radio', name: 'multiGuestAudience', value: choice, checked: choice === guestAudienceChoice, disabled: !settingsAvailable });
+        const input = h('input', { type: 'radio', name: 'multiGuestAudience', value: choice, checked: choice === pendingAudience });
         input.addEventListener('change', () => {
           if (!input.checked) return;
-          void run(s, 'settings', { whoCanJoin: choice, autoAcceptRequests: choice === 'everyone', allowRequests: true })
-            .then(ok => { if (!ok) this.#renderMultiGuest(); });
+          pendingAudience = choice;
+          pendingAutoAccept = choice === 'everyone';
+          void run(s, 'settings', { whoCanJoin: choice, autoAcceptRequests: pendingAutoAccept, allowRequests: true });
         });
         return h('label', { class: 'gl-audience-option' }, input, h('span', {}, label));
       }));
+    const applyBtn = h('button', {
+      class: 'pill-btn hot wide lc-multiguest-apply', type: 'button',
+      onclick: async () => {
+        const [layoutStyle, layout] = cards[selectedIndex] || cards[0];
+        applyBtn.disabled = true;
+        this.multiGuestWait.start('apply', t('switchingLiveMode'));
+        try {
+          await s.control('settings', {
+            layout,
+            layoutStyle,
+            showGuestSlots: true,
+            autoAcceptRequests: pendingAutoAccept,
+            whoCanJoin: pendingAudience,
+            allowRequests: true,
+          });
+          this.multiGuestSheet.close();
+          this.openGuests();
+        } catch (error) {
+          toast(error?.message || t('liveUnavailable'));
+        } finally {
+          applyBtn.disabled = false;
+          this.multiGuestWait.stop('apply');
+        }
+      },
+    }, 'Start Multi-guest / Apply');
     this.multiGuestSheet.body.replaceChildren(
       h('header', { class: 'lc-sheet-header' },
         h('button', { class: 'lc-sheet-back', type: 'button', 'aria-label': t('back'), onclick: () => this.multiGuestSheet.close() }, '‹'),
         h('strong', {}, t('multiGuestSettings'))),
       section(t('guestLayout'), grid),
-      section(t('admission'), autoAccept, radios, note(t('guestAdmissionSupportNote'))));
-    if (!s.membersAvailable) {
-      this.multiGuestSheet.body.append(section(t('guests'), note(t('liveUnavailable'))));
-    }
-    if (!settingsAvailable) {
-      this.multiGuestSheet.body.append(section(t('multiGuestSettings'), note(t('liveUnavailable'))));
-    }
+      section(t('admission'), autoAccept, radios, note(t('guestAdmissionSupportNote'))),
+      applyBtn);
   }
 
   // ---- Moderation -------------------------------------------------------------------------------------------

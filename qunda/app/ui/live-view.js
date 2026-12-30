@@ -320,6 +320,24 @@ function applyRoom(slide, session, status) {
     tile._member = member;
     orderedTiles.push(tile);
   }
+  if (settings.showGuestSlots && host) {
+    const emptySlots = Math.max(0, Math.min(3, guestSeats - speakers.length));
+    for (let i = 0; i < emptySlots; i++) {
+      const slotNumber = speakers.length + i + 1;
+      const slotId = `slot-${slotNumber}`;
+      let slot = r.guests.querySelector(`[data-slot="${slotId}"]`);
+      if (!slot) {
+        slot = h('button', {
+          class: 'live-guest live-guest-slot', type: 'button',
+          'data-act': 'guests', 'data-slot': slotId,
+          'aria-label': `Guest ${slotNumber}`,
+        },
+          h('span', { class: 'live-slot-plus', 'aria-hidden': 'true' }, '+'),
+          h('span', { class: 'live-guest-name' }, `Guest ${slotNumber}`));
+      }
+      orderedTiles.push(slot);
+    }
+  }
   for (const tile of [...r.guests.children]) {
     if (!orderedTiles.includes(tile)) tile.remove();
   }

@@ -558,12 +558,52 @@ export class LiveSession extends Emitter {
 
   /** Host moderation / guest action through the server, then everyone concerned refreshes. */
   async control(action, extra = {}, { quiet = false } = {}) {
-    if (!this.settingsAvailable && action === 'settings') throw new Error(t('liveUnavailable'));
-    if (!this.membersAvailable && ['approve', 'reject', 'invite', 'cancel-invite', 'decline-invite', 'mute', 'allow-mic', 'remove', 'kick'].includes(action)) {
+    const isHostSettings = this.host && action === 'settings';
+    const isStaleSessionError = error => error?.status === 404 || /no longer available|not found|ended/i.test(String(error?.message || ''));
+    if (!this.settingsAvailable && action === 'settings' && !this.host) throw new Error(t('liveUnavailable'));
+    if (!this.membersAvailable && !this.host && ['approve', 'reject', 'invite', 'cancel-invite', 'decline-invite', 'mute', 'allow-mic', 'remove', 'kick'].includes(action)) {
       throw new Error(t('liveUnavailable'));
     }
-    const result = await api(config.api.liveRoom, { method: 'POST', body: { room: this.live.room, action, ...extra } });
-    if (result?.settings && this.status) this.status = { ...this.status, settings: result.settings };
+    if (isHostSettings) {
+      const merged = { ...(this.status?.settings || {}), ...extra };
+      this._localSettings = { ...(this._localSettings || {}), ...extra };
+      this.status = { ...(this.status || {}), settingsAvailable: true, membersAvailable: this.status?.membersAvailable !== false, settings: merged };
+      this.emit('room', this.status);
+    }
+    const postControl = () => api(config.api.liveRoom, { method: 'POST', body: { room: this.live.room, action, ...extra } });
+    let result;
+    try {
+      result = await postControl();
+    } catch (error) {
+      if (isHostSettings) {
+        if (isStaleSessionError(error)) {
+          await new Promise(resolve => setTimeout(resolve, 450));
+          try {
+            result = await postControl();
+          } catch (retryError) {
+            console.warn('[live] host settings fallback kept locally after retry', retryError);
+            this._localSettingsFallback = true;
+            this.#nudge('');
+            return { settings: this.status?.settings || { ...extra }, localFallback: true };
+          }
+        } else {
+          console.warn('[live] host settings fallback kept locally', error);
+          this._localSettingsFallback = true;
+          this.#nudge('');
+          return { settings: this.status?.settings || { ...extra }, localFallback: true };
+        }
+      } else {
+        throw error;
+      }
+    }
+    if (isHostSettings) {
+      this._localSettingsFallback = false;
+      this._localSettings = null;
+    }
+    if (result?.settings) {
+      this.status = { ...(this.status || {}), settingsAvailable: true, settings: result.settings };
+      if (this.host) this.emit('room', this.status);
+    }
     const target = typeof extra.target === 'string' ? extra.target : '';
     if (this.host && target) {
       this.#signal(HOST_SIGNALS[action] || 'room', { to: target });
@@ -656,9 +696,24 @@ export class LiveSession extends Emitter {
     this.published = true;
     // Starting settings chosen in the Go LIVE sheet (guests, comments); everything else keeps its defaults.
     const initial = { layout: 9, admission: 'approval', order: [], ...(this.live.initialSettings || {}) };
+    if (!this.status?.settings) {
+      this.status = { ...(this.status || {}), settingsAvailable: true, settings: { ...initial } };
+      this.emit('room', this.status);
+    }
     api(config.api.liveRoom, { method: 'POST', body: { room: this.live.room, action: 'settings', ...initial } })
-      .then(result => { if (result?.settings) this.status = { ...(this.status || {}), settings: result.settings }; this.refresh(); })
-      .catch(() => {});
+      .then(result => {
+        if (result?.settings) {
+          this._localSettingsFallback = false;
+          this._localSettings = null;
+          this.status = { ...(this.status || {}), settingsAvailable: true, settings: result.settings };
+          this.emit('room', this.status);
+        }
+        this.refresh();
+      })
+      .catch(() => {
+        this._localSettingsFallback = true;
+        this._localSettings = { ...(this._localSettings || {}), ...initial };
+      });
     api('/api/qunda-notifications?action=live-started', { method: 'POST', body: { room: this.live.room } }).catch(() => {});
   }
 
@@ -1138,6 +1193,10 @@ export class LiveSession extends Emitter {
         return;
       }
       const before = this.status;
+      if (this.host && this._localSettingsFallback && this._localSettings) {
+        status.settings = { ...(status.settings || {}), ...this._localSettings };
+        status.settingsAvailable = true;
+      }
       this.status = status;
       if (this.host) {
         const previouslyPending = new Set(roomMembers(before).filter(member => member.state === 'pending').map(member => member.userId));
