@@ -4,7 +4,7 @@
 // Everything else (calls, conversation rooms) and sites without those settings go through the Supabase
 // livekit-token Edge Function as before.
 import { authenticate, SUPABASE, isMissingColumn } from './_lib/supa.js';
-import { livekitUrl, livekitUsable, accessToken, closeRoom, CAMERA, MIC } from './_lib/livekit.js';
+import { livekitUrl, livekitUsable, accessToken, closeRoom, livekit, CAMERA, MIC } from './_lib/livekit.js';
 
 function getSupabaseConfig(req) {
   const apiKey = (
@@ -24,12 +24,22 @@ const CALL_ROOM = /^mw-conversation-(audio|video)-([a-f0-9]{8}-[a-f0-9]{4}-[a-f0
 async function getLiveRecord(ctx, room) {
   try {
     const [record] = await ctx.rest(`mw_video_live_sessions?room_name=eq.${encodeURIComponent(room)}&order=started_at.desc&select=host_id,scope,is_live&limit=1`);
-    return record || null;
+    if (record) return record;
   } catch (error) {
-    if (!isMissingColumn(error, 'is_live')) throw error;
-    const [record] = await ctx.rest(`mw_video_live_sessions?room_name=eq.${encodeURIComponent(room)}&order=started_at.desc&select=host_id,scope,status&limit=1`);
-    return record ? { ...record, is_live: record.status === 'live' } : null;
+    if (!isMissingColumn(error, 'is_live')) {
+      try {
+        const [record] = await ctx.rest(`mw_video_live_sessions?room_name=eq.${encodeURIComponent(room)}&order=started_at.desc&select=host_id,scope,status&limit=1`);
+        if (record) return { ...record, is_live: record.status === 'live' };
+      } catch {}
+    }
   }
+  try {
+    const lkRoom = await livekit('GetRoom', room, {}, null, ctx.env);
+    if (lkRoom) {
+      return { host_id: lkRoom.metadata || '', scope: 'public', is_live: true };
+    }
+  } catch {}
+  return null;
 }
 
 async function removedFromLive(url, apiKey, authorization, body) {

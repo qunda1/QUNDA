@@ -83,19 +83,28 @@ async function loadRoom(ctx, body) {
   try {
     [record] = await ctx.rest(`mw_video_live_sessions?room_name=eq.${encodeURIComponent(roomName)}&order=started_at.desc&select=id,host_id,title,scope,is_live&limit=1`) || [];
   } catch (error) {
-    if (!isMissingColumn(error, 'is_live')) throw error;
-    [record] = await ctx.rest(`mw_video_live_sessions?room_name=eq.${encodeURIComponent(roomName)}&order=started_at.desc&select=id,host_id,title,scope,status&limit=1`) || [];
-    if (record) record.is_live = String(record.status || '').toLowerCase() === 'live';
+    try {
+      [record] = await ctx.rest(`mw_video_live_sessions?room_name=eq.${encodeURIComponent(roomName)}&order=started_at.desc&select=id,host_id,title,scope,status&limit=1`) || [];
+      if (record) record.is_live = String(record.status || '').toLowerCase() === 'live';
+    } catch {}
+  }
+  if (!record) {
+    try {
+      const lkRoom = await livekit('GetRoom', roomName, {}, null, ctx.env);
+      if (lkRoom) {
+        record = { id: roomName, host_id: lkRoom.metadata || '', title: 'LIVE Room', scope: 'public', is_live: true };
+      }
+    } catch {}
   }
   if (!record) throw new ApiError(404, 'This Live session is no longer available.');
-  const host = record.host_id === ctx.user.id;
+  const host = record.host_id ? record.host_id === ctx.user.id : false;
   if (host) {
     record.is_live = true;
-  } else {
+  } else if (record.host_id) {
     if (record.scope === 'followers') {
-      const follows = await ctx.rest(`mw_follows?follower_id=eq.${ctx.user.id}&following_id=eq.${record.host_id}&select=follower_id&limit=1`);
+      const follows = await ctx.rest(`mw_follows?follower_id=eq.${ctx.user.id}&following_id=eq.${record.host_id}&select=follower_id&limit=1`).catch(() => []);
       if (!follows?.length) throw new ApiError(403, 'This session is for followers only.');
-    } else if (!['public', 'everyone'].includes(record.scope)) {
+    } else if (record.scope && !['public', 'everyone'].includes(record.scope)) {
       throw new ApiError(403, 'This Live session is not available.');
     }
   }
