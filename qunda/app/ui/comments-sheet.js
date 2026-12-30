@@ -27,7 +27,7 @@ export class CommentsSheet {
     this.input = h('input', { class: 'field', type: 'text', maxlength: '1000', placeholder: t('addComment'), enterkeyhint: 'send', 'aria-label': t('addComment') });
     this.input.addEventListener('focus', (e) => {
       e.preventDefault();
-      requestAnimationFrame(() => this.#updateKeyboardInset());
+      requestAnimationFrame(() => { if (typeof this.updateKeyboardInset === 'function') this.updateKeyboardInset(); });
     });
     this.form = h('form', { class: 'comment-form', onsubmit: event => this.#submit(event) }, this.input, h('button', { class: 'pill-btn', type: 'submit' }, t('send')));
     this.sheet.body.append(this.list, this.form);
@@ -46,15 +46,15 @@ export class CommentsSheet {
     this.offAuth = bus.on('auth', () => this.#render(this.items));
     source.load().then(value => { if (value === undefined) source.refresh().then(items => !items && this.#render([])); });
 
-    this.viewportListener = () => this.#updateKeyboardInset();
+    this.viewportListener = () => { if (typeof this.updateKeyboardInset === 'function') this.updateKeyboardInset(); };
     window.visualViewport?.addEventListener('resize', this.viewportListener);
     window.visualViewport?.addEventListener('scroll', this.viewportListener);
 
     this.sheet.open();
-    this.#updateKeyboardInset();
+    if (typeof this.updateKeyboardInset === 'function') this.updateKeyboardInset();
   }
 
-  #updateKeyboardInset() {
+  updateKeyboardInset() {
     const vv = window.visualViewport;
     if (!vv) return;
     const kbHeight = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);

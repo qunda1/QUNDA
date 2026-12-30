@@ -59,13 +59,10 @@ export class AuthSheet {
     });
     for (const input of [email, password, confirmPassword]) {
       input.addEventListener('focus', () => {
-        this.#updateKeyboardInset();
+        if (typeof this.updateKeyboardInset === 'function') this.updateKeyboardInset();
         setTimeout(() => input.scrollIntoView?.({ block: 'center', behavior: 'smooth' }), 150);
       });
     }
-      id: 'auth-confirm-password', class: 'field', type: 'password', autocomplete: 'off',
-      placeholder: t('confirmPasswordPlaceholder'), 'aria-label': t('confirmPassword'),
-    });
     const emailWrap = h('div', { class: 'auth-field-wrap' },
       h('label', { class: 'auth-label', for: email.id, 'data-i18n': 'email' }, t('email')), email);
     const passwordWrap = h('div', { class: 'auth-field-wrap' },
@@ -386,7 +383,7 @@ export class AuthSheet {
     }
     this.sheet.body.append(form, languageButton);
   }
-  #updateKeyboardInset() {
+  updateKeyboardInset() {
     const vv = window.visualViewport;
     if (!vv) return;
     const kbHeight = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
@@ -420,9 +417,9 @@ export class AuthSheet {
     this.emailInput.disabled = false;
     this.emailInput.readOnly = false;
     this.sheet.open();
-    this.viewportListener = () => this.#updateKeyboardInset();
+    this.viewportListener = () => { if (typeof this.updateKeyboardInset === 'function') this.updateKeyboardInset(); };
     window.visualViewport?.addEventListener('resize', this.viewportListener);
     window.visualViewport?.addEventListener('scroll', this.viewportListener);
-    this.#updateKeyboardInset();
+    if (typeof this.updateKeyboardInset === 'function') this.updateKeyboardInset();
   }
 }

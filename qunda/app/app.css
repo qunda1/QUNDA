@@ -3655,8 +3655,9 @@ html[data-low-end] .call-btn, html[data-low-end] .call-controls, html[data-low-e
 .auth-lang { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
 .auth-lang .field { flex: 1; min-height: 40px; }
 .sheet.auth-sheet {
-  max-height: calc(100dvh - var(--kb-height, 0px) - 12px) !important;
-  padding: 0 20px calc(var(--kb-height, 0px) + env(safe-area-inset-bottom) + 18px) !important;
+  overflow-y: auto !important;
+  max-height: calc(100dvh - var(--kb-height, 0px) - 16px) !important;
+  padding: 0 20px calc(var(--kb-height, 0px) + env(safe-area-inset-bottom) + 16px) !important;
   border: none; border-top: 1px solid rgba(255,255,255,.14); border-radius: 28px 28px 0 0; background: linear-gradient(180deg, rgba(20,22,42,.98), rgba(10,12,24,.99)); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 -10px 40px rgba(0,0,0,.6);
 }
 .auth-sheet .sheet-grip { height: 20px; flex: none; }
