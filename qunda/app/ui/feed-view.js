@@ -662,7 +662,7 @@ export class FeedView {
     const liveCardTitle = h('p', { class: 'flc-title' });
     const liveCardViewersCount = h('b', { class: 'flc-viewers-count' }, '0');
     const liveCardWatchBtn = h('button', { class: 'pill-btn hot flc-watch-btn', type: 'button', 'data-act': 'open-live' }, t('liveWatch') || 'Watch LIVE');
-    const liveCard = h('article', { class: 'feed-live-card', hidden: true },
+    const liveCard = h('article', { class: 'feed-live-card', 'data-act': 'open-live', hidden: true },
       h('div', { class: 'flc-backdrop', 'aria-hidden': 'true' }),
       h('div', { class: 'flc-content' },
         h('div', { class: 'flc-header' },
@@ -846,6 +846,7 @@ export class FeedView {
       if (r.groupInvite) r.groupInvite.hidden = true;
       if (r.liveCard) {
         r.liveCard.hidden = false;
+        r.liveCard.setAttribute('data-room', post.room || '');
         paintAvatar(r.liveCardAvatarNode, post.host, 72);
         r.liveCardHostName.textContent = displayName(post.host?.name);
         r.liveCardTitle.textContent = post.title || t('live');

@@ -86,7 +86,7 @@ let debounce = 0;
 /** Starts realtime updates of the Live list (idempotent). */
 export async function watchLives() {
   clearInterval(poll);
-  poll = setInterval(() => document.visibilityState === 'visible' && lives.refresh(), 30_000);
+  poll = setInterval(() => document.visibilityState === 'visible' && lives.refresh(), 5_000);
   if (channel) return;
   try {
     const sb = await supabase();

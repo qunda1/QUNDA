@@ -940,8 +940,10 @@ idle(() => {
   startSignedIn();
   // LIVE badge: show when someone is live (cached list first, quiet refresh).
   import('./data/live.js').then(({ lives, watchLives }) => {
+    let knownLiveRooms = new Set();
     lives.subscribe(list => {
-      const count = Array.isArray(list) ? list.length : 0;
+      const activeList = Array.isArray(list) ? list : [];
+      const count = activeList.length;
       const button = $('liveEntry');
       const badge = $('liveEntryBadge');
       button?.classList.toggle('has-live', count > 0);
@@ -952,6 +954,16 @@ idle(() => {
       }
       button?.setAttribute('aria-label', count ? `${t('live')} · ${count} ${t('liveRoomsNow')}` : t('live'));
       button?.setAttribute('title', count ? `${count} ${t('liveRoomsNow')}` : t('live'));
+
+      const freshLives = activeList.filter(live => !knownLiveRooms.has(live.room));
+      if (knownLiveRooms.size > 0 && freshLives.length > 0) {
+        const latest = freshLives[0];
+        const hostName = latest.host?.name || 'QUNDA Host';
+        toast(`🔴 ${hostName} ${t('liveNow') || 'is NOW LIVE!'} Tap to join.`, {
+          onclick: () => showLive(latest.room),
+        });
+      }
+      knownLiveRooms = new Set(activeList.map(l => l.room));
     });
     watchLives().catch(error => console.warn('[live] realtime directory updates unavailable', error));
     lives.load().catch(error => console.warn('[live] directory list unavailable', error));
