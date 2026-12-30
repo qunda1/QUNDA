@@ -756,6 +756,126 @@ html[data-view="home"].feed-clean-active .bottombar {
   color: #e2d8fe;
 }
 .host-stage { position: fixed; inset: 0; z-index: 40; }
+
+/* ---- TikTok LIVE horizontal layout strip & phone preview thumbnails ---- */
+.gl-layout-section-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.gl-layout-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+
+.gl-layout-heading-row b {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #eee8ff;
+}
+
+.gl-show-all-btn {
+  background: transparent;
+  border: none;
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+
+.gl-show-all-btn:hover,
+.gl-show-all-btn:active {
+  background: rgba(147, 105, 229, 0.16);
+}
+
+.gl-layout-cards-strip {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 4px 2px 10px;
+  touch-action: pan-x;
+  -webkit-overflow-scrolling: touch;
+}
+
+.gl-layout-cards-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.gl-layout-cards-strip.is-expanded {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  overflow-x: visible !important;
+  flex-wrap: wrap !important;
+}
+
+@media (max-width: 420px) {
+  .gl-layout-cards-strip.is-expanded {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+.gl-layout-card {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 6px;
+  border-radius: 14px;
+  background: rgba(16, 14, 38, 0.72);
+  border: 1.5px solid rgba(196, 181, 253, 0.18);
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+  user-select: none;
+}
+
+.gl-layout-card:active {
+  transform: scale(0.96);
+}
+
+.gl-layout-card.is-selected {
+  border-color: #8b5cf6 !important;
+  background: rgba(139, 92, 246, 0.22) !important;
+  box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.4);
+}
+
+.gl-card-preview {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.gl-card-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 1px 5px;
+  border-radius: 99px;
+  background: rgba(0, 0, 0, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.gl-card-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(247, 243, 255, 0.92);
+  white-space: nowrap;
+  text-align: center;
+}
 .live-state:has(> button) { background: none; padding: 0; }
 .live-cell-name { display: flex; align-items: center; gap: 6px; }
 .host-stage .live-cell-name::before { content: attr(data-role); padding: 4px 8px; border: 1px solid rgba(198,177,255,.25); border-radius: 99px; background: rgba(15,13,44,.68); color: #eee8ff; font-size: 10px; font-weight: 800; }

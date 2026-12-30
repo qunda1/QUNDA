@@ -135,6 +135,84 @@ export function selectLiveLayout(option, { preLiveSettings, activeLiveRoom, sess
   return patch;
 }
 
+export function renderLayoutPhoneSvg(key) {
+  const frame = (inner) => `<svg viewBox="0 0 52 78" width="52" height="78" style="display:block;border-radius:8px;overflow:hidden;background:#0d0b24" aria-hidden="true" focusable="false"><rect x="1" y="1" width="50" height="76" rx="6" fill="#141133" stroke="rgba(196,181,253,0.32)" stroke-width="1.5"/><rect x="20" y="3" width="12" height="2" rx="1" fill="rgba(255,255,255,0.4)"/>${inner}</svg>`;
+  const hostColor = '#7c3aed';
+  const guestColor = '#2563eb';
+  const slotColor = 'rgba(255,255,255,0.18)';
+
+  switch (key) {
+    case 'full_screen':
+      return frame(`<rect x="3" y="7" width="46" height="64" rx="4" fill="${hostColor}" opacity="0.9"/><text x="26" y="42" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">H</text>`);
+
+    case 'fluid_panel':
+      return frame(`
+        <rect x="3" y="7" width="46" height="38" rx="4" fill="${hostColor}" opacity="0.9"/><text x="26" y="29" text-anchor="middle" fill="#fff" font-size="8" font-weight="bold">H</text>
+        <rect x="3" y="47" width="22" height="24" rx="3" fill="${guestColor}" opacity="0.8"/>
+        <rect x="27" y="47" width="22" height="24" rx="3" fill="${slotColor}"/>
+      `);
+
+    case 'fluid_grid':
+      return frame(`
+        <rect x="3" y="7" width="22" height="31" rx="3" fill="${hostColor}" opacity="0.9"/><text x="14" y="25" text-anchor="middle" fill="#fff" font-size="8" font-weight="bold">H</text>
+        <rect x="27" y="7" width="22" height="31" rx="3" fill="${guestColor}" opacity="0.8"/>
+        <rect x="3" y="40" width="22" height="31" rx="3" fill="${slotColor}"/>
+        <rect x="27" y="40" width="22" height="31" rx="3" fill="${slotColor}"/>
+      `);
+
+    case 'fixed_grid':
+      return frame(`
+        <rect x="3" y="7" width="14" height="20" rx="2" fill="${hostColor}" opacity="0.9"/><text x="10" y="20" text-anchor="middle" fill="#fff" font-size="7" font-weight="bold">H</text>
+        <rect x="19" y="7" width="14" height="20" rx="2" fill="${guestColor}" opacity="0.8"/>
+        <rect x="35" y="7" width="14" height="20" rx="2" fill="${slotColor}"/>
+        <rect x="3" y="29" width="14" height="20" rx="2" fill="${slotColor}"/>
+        <rect x="19" y="29" width="14" height="20" rx="2" fill="${slotColor}"/>
+        <rect x="35" y="29" width="14" height="20" rx="2" fill="${slotColor}"/>
+        <rect x="3" y="51" width="14" height="20" rx="2" fill="${slotColor}"/>
+        <rect x="19" y="51" width="14" height="20" rx="2" fill="${slotColor}"/>
+        <rect x="35" y="51" width="14" height="20" rx="2" fill="${slotColor}"/>
+      `);
+
+    case 'side_by_side':
+      return frame(`
+        <rect x="3" y="7" width="22" height="64" rx="3" fill="${hostColor}" opacity="0.9"/><text x="14" y="42" text-anchor="middle" fill="#fff" font-size="8" font-weight="bold">H</text>
+        <rect x="27" y="7" width="22" height="64" rx="3" fill="${guestColor}" opacity="0.8"/>
+      `);
+
+    case 'spotlight':
+      return frame(`
+        <rect x="3" y="7" width="46" height="42" rx="4" fill="${hostColor}" opacity="0.9"/><text x="26" y="31" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">H</text>
+        <rect x="3" y="51" width="14" height="20" rx="2" fill="${guestColor}" opacity="0.8"/>
+        <rect x="19" y="51" width="14" height="20" rx="2" fill="${slotColor}"/>
+        <rect x="35" y="51" width="14" height="20" rx="2" fill="${slotColor}"/>
+      `);
+
+    case 'roundtable_1':
+      return frame(`
+        <rect x="3" y="7" width="46" height="32" rx="4" fill="${hostColor}" opacity="0.9"/><text x="26" y="26" text-anchor="middle" fill="#fff" font-size="8" font-weight="bold">H</text>
+        <rect x="3" y="41" width="22" height="14" rx="2" fill="${guestColor}" opacity="0.8"/>
+        <rect x="27" y="41" width="22" height="14" rx="2" fill="${slotColor}"/>
+        <rect x="3" y="57" width="22" height="14" rx="2" fill="${slotColor}"/>
+        <rect x="27" y="57" width="22" height="14" rx="2" fill="${slotColor}"/>
+      `);
+
+    case 'roundtable_2':
+      return frame(`
+        <rect x="3" y="7" width="46" height="30" rx="4" fill="${hostColor}" opacity="0.9"/><text x="26" y="25" text-anchor="middle" fill="#fff" font-size="8" font-weight="bold">H</text>
+        <rect x="3" y="39" width="14" height="15" rx="2" fill="${guestColor}" opacity="0.8"/>
+        <rect x="19" y="39" width="14" height="15" rx="2" fill="${slotColor}"/>
+        <rect x="35" y="39" width="14" height="15" rx="2" fill="${slotColor}"/>
+        <rect x="3" y="56" width="10" height="15" rx="2" fill="${slotColor}"/>
+        <rect x="15" y="56" width="10" height="15" rx="2" fill="${slotColor}"/>
+        <rect x="27" y="56" width="10" height="15" rx="2" fill="${slotColor}"/>
+        <rect x="39" y="56" width="10" height="15" rx="2" fill="${slotColor}"/>
+      `);
+
+    default:
+      return frame(`<rect x="3" y="7" width="46" height="64" rx="4" fill="${hostColor}" opacity="0.9"/>`);
+  }
+}
+
 /** Host-side panels. One instance per broadcast; destroy() when the LIVE ends. */
 export class HostControls {
   constructor(session, { openProfile, onEndLive, onToggleBeautify, preLiveSettings, activeLiveRoom } = {}) {
@@ -393,12 +471,27 @@ export class HostControls {
         item.layoutStyle === (settings.layoutStyle === 'featured' ? 'featured' : 'fullscreen') && Number(item.layout) === Number(settings.layout));
     }
     if (selectedIndex < 0) selectedIndex = this.selectedGuestLayout ?? 0;
-    const grid = h('div', { class: 'gl-layout-cards lc-layout-cards-grid show-all' }, ...LIVE_LAYOUT_OPTIONS.map((item, index) => h('button', {
+
+    let expanded = false;
+    const cardsContainer = h('div', { class: 'gl-layout-cards-strip' });
+
+    const toggleBtn = h('button', {
+      class: 'gl-show-all-btn', type: 'button',
+      onclick: () => {
+        expanded = !expanded;
+        cardsContainer.classList.toggle('is-expanded', expanded);
+        toggleBtn.textContent = expanded ? 'Show less' : (t('showAll') || 'Show all');
+        toggleBtn.setAttribute('aria-expanded', String(expanded));
+      }
+    }, t('showAll') || 'Show all');
+
+    const renderCard = (item, index) => h('button', {
       class: `gl-layout-card${index === selectedIndex ? ' is-selected' : ''}`, type: 'button',
-      'aria-pressed': String(index === selectedIndex), onclick: () => {
+      'aria-pressed': String(index === selectedIndex),
+      onclick: () => {
         selectedIndex = index;
         this.selectedGuestLayout = index;
-        grid.querySelectorAll('.gl-layout-card').forEach((el, elIndex) => {
+        cardsContainer.querySelectorAll('.gl-layout-card').forEach((el, elIndex) => {
           el.classList.toggle('is-selected', elIndex === index);
           el.setAttribute('aria-pressed', String(elIndex === index));
         });
@@ -409,8 +502,27 @@ export class HostControls {
         });
         onPick?.(item, index);
       },
-    }, h('span', { 'aria-hidden': 'true' }, item.icon), h('b', {}, t(item.labelKey) || item.fallback))));
-    return { grid, getSelected: () => LIVE_LAYOUT_OPTIONS[selectedIndex] || LIVE_LAYOUT_OPTIONS[0] };
+    },
+      h('div', { class: 'gl-card-preview', html: renderLayoutPhoneSvg(item.key) }),
+      h('span', { class: 'gl-card-badge' }, item.slots === 0 ? 'Solo' : `${item.slots} >`),
+      h('b', { class: 'gl-card-title' }, t(item.labelKey) || item.fallback)
+    );
+
+    cardsContainer.replaceChildren(...LIVE_LAYOUT_OPTIONS.map((item, index) => renderCard(item, index)));
+
+    const headingRow = h('div', { class: 'gl-layout-heading-row' },
+      h('b', {}, t('guestLayout') || 'Guest Layout'),
+      toggleBtn
+    );
+
+    const layoutSection = h('div', { class: 'gl-layout-section-wrap' }, headingRow, cardsContainer);
+
+    return {
+      grid: layoutSection,
+      getSelected: () => LIVE_LAYOUT_OPTIONS[selectedIndex] || LIVE_LAYOUT_OPTIONS[0],
+      toggleAll: () => toggleBtn.click(),
+      isExpanded: () => expanded,
+    };
   }
 
   #renderSettings({ keepInputs = false } = {}) {
