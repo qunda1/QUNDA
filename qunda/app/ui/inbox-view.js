@@ -328,7 +328,7 @@ class ChatSheet {
     const callMenu = h('div', { class: 'chat-header-menu', role: 'menu', hidden: true },
       h('button', { class: 'chat-header-menu-item', type: 'button', role: 'menuitem', html: phoneIcon, onclick: () => { closeCallMenu(); if (this.peer) calls.start(this.peer.id, 'audio'); } }, t('audioCall')),
       h('button', { class: 'chat-header-menu-item', type: 'button', role: 'menuitem', html: icon.camera, onclick: () => { closeCallMenu(); if (this.peer) calls.start(this.peer.id, 'video'); } }, t('videoCall')),
-      h('button', { class: 'chat-header-menu-item', type: 'button', role: 'menuitem', html: icon.play, onclick: () => { closeCallMenu(); this.watchParty.openPanel(); } }, t('watchTogether')),
+      h('button', { class: 'chat-header-menu-item', type: 'button', role: 'menuitem', html: icon.play, onclick: () => { closeCallMenu(); this.watchParty.openPanel(this.peer?.name); } }, t('watchTogether')),
       h('button', { class: 'chat-header-menu-item', type: 'button', role: 'menuitem', html: '🗑️', onclick: () => { closeCallMenu(); this.#clearChat(); } }, t('clearChat') || 'Delete all / Clear chat'));
     callMenu.id = 'dmConversationActions';
     callMenuButton = iconBtn(t('conversationActions'), phoneIcon, () => {
@@ -365,9 +365,8 @@ class ChatSheet {
       if (!person?.id) throw new Error('Cannot open a conversation without a person ID.');
       this.composer.cancelRecording();
       if (this.messageDeleteSheet.isOpen) this.messageDeleteSheet.close();
-      this.watchParty.join('dm', person.id).catch(error => console.error('[chat] Watch Together setup failed', error));
-      this.#clearRevealed();
       this.peer = { ...person, ...(profiles.peek(person.id) || {}), ...person };
+      this.watchParty.join('dm', person.id, this.peer.name).catch(error => console.error('[chat] Watch Together setup failed', error));
       this.name.textContent = this.peer.name || 'QUNDA';
       this.face.replaceChildren(presenceAvatar(this.peer, 38));
       this.#paintState();

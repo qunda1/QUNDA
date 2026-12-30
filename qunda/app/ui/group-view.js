@@ -181,7 +181,7 @@ export class GroupChatSheet {
       h('header', { class: 'chat-head' },
         h('button', { class: 'icon-btn chat-call', type: 'button', 'aria-label': t('back'), html: backIcon, onclick: () => this.sheet.close() }),
         this.face, h('div', { class: 'chat-who' }, this.name, this.subtitle),
-        h('button', { class: 'icon-btn chat-call', type: 'button', 'aria-label': t('watchTogether'), title: t('watchTogether'), html: icon.play, onclick: () => this.watchParty.openPanel() }),
+        h('button', { class: 'icon-btn chat-call', type: 'button', 'aria-label': t('watchTogether'), title: t('watchTogether'), html: icon.play, onclick: () => this.watchParty.openPanel(this.group?.name) }),
         h('button', { class: 'icon-btn chat-call', type: 'button', 'aria-label': t('groupManage'), html: gearIcon, onclick: () => this.manager.open(this.group) })),
       this.list, this.composer.form);
     this.manager = new GroupManager({
@@ -208,7 +208,8 @@ export class GroupChatSheet {
     if (!group?.id) return;
     this.messageActions.close();
     this.composer.cancelRecording();
-    this.watchParty.join('group', group.id).catch(error => console.error('[group-chat] Watch Together setup failed', error));
+    this.group = group;
+    this.watchParty.join('group', group.id, group.name).catch(error => console.error('[group-chat] Watch Together setup failed', error));
     this.#clearRevealed();
     this.group = group;
     this.messages.clear();

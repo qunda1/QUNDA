@@ -238,8 +238,24 @@ export class WatchParty {
       role: 'status',
       'aria-live': 'polite',
     });
+    this.chatName = '';
+    this.headerTitle = h('strong', { class: 'watch-party-header-title' }, t('watchTogether'));
+    this.backButton = h('button', {
+      class: 'watch-party-back-btn',
+      type: 'button',
+      'aria-label': t('back'),
+      title: t('back'),
+      onclick: () => this.sheet.close(),
+    }, '‹');
+    this.topHeader = h('header', { class: 'watch-party-header' },
+      this.backButton,
+      h('div', { class: 'watch-party-header-info' }, this.headerTitle, this.status),
+      this.takeControl,
+      this.endButton,
+      this.closeButton
+    );
     this.root = h('section', { class: 'watch-party', 'aria-label': t('watchTogether') },
-      h('div', { class: 'watch-party-top' }, this.status, this.takeControl, this.endButton, this.closeButton),
+      this.topHeader,
       this.form,
       this.launchGrid,
       this.customLaunch,
@@ -256,13 +272,26 @@ export class WatchParty {
     bus.on('auth', () => this.leave().catch(error => this._report(error)));
   }
 
+  setChatName(name = '') {
+    if (name) this.chatName = String(name).trim();
+    if (this.headerTitle) {
+      this.headerTitle.textContent = this.chatName ? `${t('watchTogether')} · ${this.chatName}` : t('watchTogether');
+    }
+  }
+
+  openPanel(chatName = '') {
+    if (chatName) this.setChatName(chatName);
+    this.sheet.open();
+  }
+
   async _updateTitle() {
     if (!this.party || !this.connected) return;
     const title = this.titleInput.value.trim().slice(0, 120) || new URL(this.party.url).hostname;
     await this._publish('title', { title });
   }
 
-  async join(type, id) {
+  async join(type, id, chatName = '') {
+    if (chatName) this.setChatName(chatName);
     if (!auth.signedIn() || !['dm', 'group'].includes(type) || !UUID.test(String(id || ''))) {
       await this.leave();
       return;
