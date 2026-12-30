@@ -1,4 +1,12 @@
-// QUNDA feed API: one request returns a ready-to-render page of the vertical feed.
+// MilkyWay feed API: one request returns a ready-to-render page of the vertical feed.
+// The old client made 6+ sequential reads per page (posts → profiles → privacy → audiences → follows → signals → echoes
+// → saves). Here they run server-side in parallel, so a phone on a slow network waits for a single round trip.
+// Everything still runs as the caller (their JWT), so row-level security stays the final judge.
+//
+//   GET /api/milkyway-feed?action=page&scope=foryou|following|friends|community&before=<ISO time>&limit=12&media=video
+//   → { posts: [{ id, author, caption, media, createdAt, likes, comments, liked, saved }], next: <ISO time> | null }
+//   POST /api/milkyway-feed?action=save { post, on }   (signed in) → { saved }
+//   GET  /api/milkyway-feed?action=saved               (signed in) → { saved: [{ postId, savedAt }] }
 import { route, isUuid, eq, inList, ApiError, isMissingSchema, requireUuid } from './_lib/supa.js';
 import { savedAmong, setSaved, savedList } from './_lib/saves.js';
 import { mediaProxyUrl, publicMediaKey, publicMediaUrl } from './_lib/r2.js';
@@ -26,6 +34,8 @@ const portfolioMediaUrl = (request, value) => {
 const mediaItems = (request, value) => Array.isArray(value)
   ? value.filter(item => typeof item === 'string').map(item => portfolioMediaUrl(request, item)).filter(Boolean).slice(0, 8)
   : [];
+// Posts store media_type as 'video' / 'image', a MIME type ('video/mp4', 'image/jpeg') or nothing at all (older posts),
+// so the file extension decides when the type is missing or unknown.
 const VIDEO_FILE = /\.(mp4|m4v|mov|webm|ogv|3gp)(\?|#|$)/i;
 const mediaKind = (url, type) => {
   const value = String(type || '').toLowerCase();
@@ -47,10 +57,12 @@ async function page({ ctx, query }) {
   const limit = clamp(query.limit, 4, 30, 12);
   const scope = ['following', 'friends', 'community'].includes(query.scope) ? query.scope : 'foryou';
   if (scope !== 'foryou' && !me) return { posts: [], next: null };
+  // Keep the global feed to its requested batch; scoped feeds over-fetch for privacy filtering.
   const scanLimit = scope === 'foryou' ? limit : limit * 2;
   const filters = [`select=${POST_FIELDS}`, `order=created_at.desc`, `limit=${scanLimit}`];
   filters.push(`or=(scheduled_at.is.null,scheduled_at.lte.${encodeURIComponent(new Date().toISOString())})`);
   if (validTime(query.before)) filters.push(`created_at=lt.${encodeURIComponent(new Date(query.before).toISOString())}`);
+  // Default: every post (text posts render as cards). media=video → videos only, media=visual → photos + videos.
   if (query.media === 'video') filters.push('media_type=ilike.video*');
   else if (query.media === 'visual') filters.push('media_url=not.is.null');
 
@@ -59,6 +71,7 @@ async function page({ ctx, query }) {
     followed = await follows(ctx, `follower_id=${eq(me)}`);
     let authors = [...followed];
     if (scope === 'community') {
+      // Community is the combined network of accounts the viewer follows and their followers.
       const followers = await follows(ctx, `following_id=${eq(me)}`, 'follower_id');
       authors.push(...followers);
     } else if (scope === 'friends') {
@@ -116,6 +129,7 @@ async function page({ ctx, query }) {
     savedAmong(ctx, ids),
   ]);
 
+  // Private accounts: owners and their followers only.
   const privateAuthors = authorIds.filter(id => id !== me && privacy?.[id]?.private);
   let allowedPrivate = new Set();
   if (privateAuthors.length && me) {
@@ -165,6 +179,7 @@ async function page({ ctx, query }) {
       saved: saved.has(String(row.id)),
     };
   });
+  // Cursor: right after the last post returned; when filtering hid most rows, after the last row scanned.
   let next = null;
   if (allowed.length > limit) next = visible[visible.length - 1].created_at;
   else if (rows.length >= scanLimit) next = rows[rows.length - 1].created_at;
@@ -245,9 +260,11 @@ async function sharedPost({ ctx, query }) {
 export default route({
   page: { auth: false, run: page },
   share: { auth: false, run: sharedPost },
+  // POST { post, on } saves / unsaves one post for the signed-in user.
   save: async ({ ctx, body, method }) => {
     if (method !== 'POST') throw new ApiError(405, 'Method not allowed.');
     return setSaved(ctx, body.post, body.on !== false);
   },
+  // GET → { saved: [{ postId, savedAt }] }, newest first.
   saved: async ({ ctx }) => ({ saved: await savedList(ctx) }),
 });

@@ -2,6 +2,13 @@ import { route, ApiError, requireUuid, isUuid, isMissingColumn, isMissingSchema 
 import { loadLiveSettings as loadSettings, loadLiveSettingsState } from './_lib/live-policy.js';
 import { livekit, livekitConfigured, retryRoomCleanups, closeRoom, CAMERA, MIC } from './_lib/livekit.js';
 
+// Co-host Live rooms (TikTok-style guests). The client polls `status`; request/approve/mute/remove change who may
+// publish. Publish rights are changed in LiveKit itself with the server secret, so a guest cannot grant themselves
+// camera/mic access by editing database rows. Needs LIVEKIT_URL, LIVEKIT_API_KEY and LIVEKIT_API_SECRET.
+//
+//   GET  /api/milkyway-live-room?action=lives  → { sessions: [...] } Lives whose room is really running on LiveKit
+//   POST /api/milkyway-live-room { room, action: 'status' | 'request' | 'approve' | ... }
+
 const ROOM = /^mw-(audio|video)-live-[\w-]+$/i;
 const ADMISSIONS = ['approval', 'open', 'broadcast'];
 const COMMENT_MODES = ['everyone', 'followers', 'off'];
@@ -17,6 +24,7 @@ const cleanBackground = value => {
 };
 
 const sourcesFor = (audioRoom, micAllowed) => audioRoom ? (micAllowed ? [MIC] : []) : (micAllowed ? [CAMERA, MIC] : [CAMERA]);
+// An empty source list means "every source" to LiveKit, so a guest left with no allowed source cannot publish at all.
 const setPublish = async (room, identity, allowed, audioRoom, environment, micAllowed = true) => {
   const sources = allowed ? sourcesFor(audioRoom, micAllowed) : [];
   try {
@@ -42,6 +50,7 @@ async function revokePublish(room, identity, audioRoom, environment) {
   }
 }
 
+// Short cache so every viewer polling does not hit LiveKit each time.
 const presence = new Map();
 async function connectedIds(room, environment) {
   const cached = presence.get(room);
@@ -102,6 +111,7 @@ async function loadRoom(ctx, body) {
   return { roomName, record, host, audio: roomName.startsWith('mw-audio-') };
 }
 
+
 const requireHost = room => { if (!room.host) throw new ApiError(403, 'Only the host can do this.'); };
 const enc = encodeURIComponent;
 const memberPath = (roomName, userId) => `mw_live_room_members?room_name=eq.${enc(roomName)}&user_id=eq.${userId}`;
@@ -141,6 +151,7 @@ const membersUnavailable = error => {
     && /could not find the table|schema cache|does not exist|permission denied|insufficient privilege|row-level security|42501|pgrst205/.test(message);
 };
 
+// What a viewer may know about the room. Filter words and pending invites of other people stay with the host.
 function publicSettings(settings, userId) {
   const { filterWords, invites, ...rest } = settings;
   return { ...rest, filterWordCount: filterWords.length, invited: !!freshInvites(invites)[userId] };
@@ -168,6 +179,8 @@ async function status(ctx, room, { enter = false } = {}) {
     await upsertMember(ctx, room.roomName, ctx.user.id, { name: me.name, avatar: me.avatar, state: 'viewer' }).catch(() => {});
     own = { room_name: room.roomName, user_id: ctx.user.id, name: me.name, avatar: me.avatar, state: 'viewer', host_muted: false };
   } else if (memberResult.available && !room.host && enter && own.state !== 'viewer') {
+    // Every visit starts as a subscriber: a seat or request left from an earlier visit is cleared, and the guest asks
+    // again with "Request to join". LiveKit rights are revoked too in case an old connection is still around.
     await upsertMember(ctx, room.roomName, ctx.user.id, { state: 'viewer', host_muted: false });
     if (own.state === 'speaker') await revokePublish(room.roomName, ctx.user.id, room.audio, ctx.env);
     own = { ...own, state: 'viewer', host_muted: false };
@@ -191,6 +204,7 @@ async function status(ctx, room, { enter = false } = {}) {
     settingsAvailable: settingsResult.available,
     self,
     membersAvailable: memberResult.available,
+    // Viewers only need the people on stage; the host gets everyone for audience management.
     members: room.host ? members : members.filter(member => member.state === 'speaker'),
     messages: (messages || []).reverse().map(row => ({ id: row.id, userId: row.user_id, name: row.name, avatar: row.avatar, kind: row.kind, body: row.deleted ? '' : row.body, deleted: !!row.deleted, createdAt: row.created_at })),
     connected: room.host ? connected : [],
@@ -198,6 +212,11 @@ async function status(ctx, room, { enter = false } = {}) {
     isLive: room.record.is_live,
     title: room.record.title || '',
   };
+}
+
+function cleanWords(value) {
+  const list = Array.isArray(value) ? value : typeof value === 'string' ? value.split(/[,\n]/) : [];
+  return [...new Set(list.map(word => String(word).trim().toLowerCase().slice(0, 30)).filter(word => word.length >= 2))].slice(0, 50);
 }
 
 async function handle({ ctx, body, method }) {
@@ -212,6 +231,9 @@ async function handle({ ctx, body, method }) {
   if (action === 'started') return { ok: true };
   if (!room.record.is_live && action !== 'end') throw new ApiError(404, 'This Live session has ended.');
 
+  // ---- Audience actions -----------------------------------------------------------------------------------
+  // Stage states: viewer (silent subscriber) → pending (asked to join) → speaker (may publish).
+  // Only server-controlled host approval or open-seat allocation can write 'speaker'.
   const ownRow = async () => (await ctx.rest(`${memberPath(room.roomName, ctx.user.id)}&select=state,host_muted&limit=1`) || [])[0] || null;
 
   if (action === 'request' || action === 'accept-invite') {
@@ -258,11 +280,14 @@ async function handle({ ctx, body, method }) {
     if (room.host) throw new ApiError(400, 'The host cannot leave the stage.');
     const existing = await ownRow();
     if (existing && existing.state !== 'viewer') await upsertMember(ctx, room.roomName, ctx.user.id, { state: 'viewer', host_muted: false });
+    // Always revoke: a guest leaving must stop publishing even if the database was already updated.
     if (action === 'leave-stage' || existing?.state === 'speaker') await revokePublish(room.roomName, ctx.user.id, room.audio, ctx.env);
     return { state: 'viewer' };
   }
 
   if (action === 'resync') {
+    // An approved guest whose connection does not carry publish rights yet (approved while reconnecting) asks for them
+    // again. Granted only when the host's approval is on record.
     if (room.host) return { state: 'speaker' };
     const existing = await ownRow();
     if (existing?.state !== 'speaker') return { state: existing?.state || 'viewer' };
@@ -303,6 +328,7 @@ async function handle({ ctx, body, method }) {
     return { like: await ctx.rpc('mw_live_room_like_status', { p_id: id, p_room_name: room.roomName, p_sender: sender }) };
   }
 
+  // ---- Host controls --------------------------------------------------------------------------------------
   requireHost(room);
   const settings = await loadSettings(ctx, room.roomName);
   const update = async changes => {
@@ -345,6 +371,7 @@ async function handle({ ctx, body, method }) {
     if (!member) throw new ApiError(404, 'That person is not in this Live.');
     if (member.state === 'speaker') return { ok: true, state: 'speaker' };
     if (member.state !== 'pending') throw new ApiError(409, 'This person cancelled their request.');
+    // Upgrade the guest's live LiveKit connection to publisher. LiveKit answers "not found" when they already left.
     const granted = await setPublish(room.roomName, userId, true, room.audio, ctx.env);
     if (!granted) {
       await ctx.rest(memberPath(room.roomName, userId), { method: 'PATCH', body: { state: 'viewer', host_muted: false, updated_at: new Date().toISOString() } }).catch(() => {});
@@ -374,6 +401,8 @@ async function handle({ ctx, body, method }) {
   }
 
   if (action === 'mute' || action === 'allow-mic') {
+    // A host mute takes the microphone right away from the guest in LiveKit (their mic track is stopped by the
+    // server), so it holds even against a modified client. "Allow mic" gives the right back; the guest unmutes.
     const userId = target();
     const muted = action === 'mute';
     const [member] = await ctx.rest(`${memberPath(room.roomName, userId)}&select=state,host_muted&limit=1`) || [];
@@ -411,6 +440,7 @@ async function handle({ ctx, body, method }) {
   }
 
   if (action === 'kick') {
+    // Remove from the LIVE: off stage, disconnected now, and refused if they try to come back.
     const userId = target();
     if (userId === me) throw new ApiError(400, 'You cannot remove yourself.');
     const { [userId]: _gone, ...invites } = freshInvites(settings.invites);
@@ -504,6 +534,8 @@ async function handle({ ctx, body, method }) {
   throw new ApiError(400, 'Unsupported room action.');
 }
 
+// Lives directory: sessions marked live whose LiveKit room is really running (a host whose app closed without
+// ending leaves a row behind; those are hidden instead of showing a room nobody can connect to).
 const LIVE_SELECT = 'id,room_name,host_id,title,scope,is_live,started_at';
 const LIVE_STATUS_SELECT = 'id,room_name,host_id,title,scope,status,started_at';
 const STARTING_MS = 90_000;

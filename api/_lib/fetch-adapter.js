@@ -1,38 +1,23 @@
 // Runs the Express-style api/<name>.js handlers (req, res) from a Fetch Request and returns a Fetch Response.
 // Used by the Cloudflare Pages Function (functions/api/_middleware.js) that serves /api/<name>.
-import account from '../milkyway-account.js';
-import call from '../milkyway-call.js';
-import discovery from '../milkyway-discovery.js';
-import feed from '../milkyway-feed.js';
-import gallery from '../milkyway-gallery.js';
-import groups from '../milkyway-groups.js';
-import health from '../milkyway-health.js';
-import liveRoom from '../milkyway-live-room.js';
-import livekitToken from '../milkyway-livekit-token.js';
-import mediaAuthorize from '../milkyway-media-authorize.js';
-import media from '../milkyway-media.js';
-import message from '../milkyway-message.js';
-import notifications from '../milkyway-notifications.js';
-import social from '../milkyway-social.js';
-import wallet from '../milkyway-wallet.js';
+import account from '../qunda-account.js';
+import call from '../qunda-call.js';
+import discovery from '../qunda-discovery.js';
+import feed from '../qunda-feed.js';
+import gallery from '../qunda-gallery.js';
+import groups from '../qunda-groups.js';
+import health from '../qunda-health.js';
+import liveRoom from '../qunda-live-room.js';
+import livekitToken from '../qunda-livekit-token.js';
+import mediaAuthorize from '../qunda-media-authorize.js';
+import media from '../qunda-media.js';
+import message from '../qunda-message.js';
+import notifications from '../qunda-notifications.js';
+import social from '../qunda-social.js';
+import wallet from '../qunda-wallet.js';
 import { logError, requestId as getRequestId } from './observability.js';
 
 export const handlers = {
-  'milkyway-account': account,
-  'milkyway-call': call,
-  'milkyway-discovery': discovery,
-  'milkyway-feed': feed,
-  'milkyway-gallery': gallery,
-  'milkyway-groups': groups,
-  'milkyway-health': health,
-  'milkyway-live-room': liveRoom,
-  'milkyway-livekit-token': livekitToken,
-  'milkyway-media-authorize': mediaAuthorize,
-  'milkyway-media': media,
-  'milkyway-message': message,
-  'milkyway-notifications': notifications,
-  'milkyway-social': social,
-  'milkyway-wallet': wallet,
   'qunda-account': account,
   'qunda-call': call,
   'qunda-discovery': discovery,
@@ -48,6 +33,21 @@ export const handlers = {
   'qunda-notifications': notifications,
   'qunda-social': social,
   'qunda-wallet': wallet,
+  'milkyway-account': account,
+  'milkyway-call': call,
+  'milkyway-discovery': discovery,
+  'milkyway-feed': feed,
+  'milkyway-gallery': gallery,
+  'milkyway-groups': groups,
+  'milkyway-health': health,
+  'milkyway-live-room': liveRoom,
+  'milkyway-livekit-token': livekitToken,
+  'milkyway-media-authorize': mediaAuthorize,
+  'milkyway-media': media,
+  'milkyway-message': message,
+  'milkyway-notifications': notifications,
+  'milkyway-social': social,
+  'milkyway-wallet': wallet,
 };
 
 const JSON_LIMIT = 16 * 1024;
