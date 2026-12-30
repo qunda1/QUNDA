@@ -713,12 +713,10 @@ html[data-view="home"].feed-clean-active .bottombar {
 .live-view,
 .live-pager,
 .slide.live-slide {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  width: 100vw;
-  height: 100vh;
-  height: 100dvh;
-  max-height: 100dvh;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
 }
 
@@ -849,10 +847,10 @@ body.live-keyboard-open .bottom-nav {
 .live-host-cell { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
 .live-cell-name { display: none; }
 .live-slide[data-tiles="1"] .live-grid,
-.live-slide[data-layout="fullscreen"][data-tiles="1"] .live-grid { position: absolute; inset: 0; width: 100vw; height: 100dvh; }
-.live-slide[data-tiles="1"] .live-host-cell { position: absolute; inset: 0; width: 100vw; height: 100dvh; border-radius: 0; border: none; }
+.live-slide[data-layout="fullscreen"][data-tiles="1"] .live-grid { position: absolute; inset: 0; width: 100%; height: 100%; }
+.live-slide[data-tiles="1"] .live-host-cell { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; border: none; }
 .live-slide[data-tiles="1"] .live-stage { position: absolute; inset: 0; width: 100%; height: 100%; }
-.live-slide[data-tiles="1"] .live-stage .live-track { position: absolute; z-index: 1; inset: 0; width: 100vw; height: 100dvh; object-fit: cover; object-position: center; }
+.live-slide[data-tiles="1"] .live-stage .live-track { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .live-slide:not(.audio-live) .live-grid:not([data-tiles="1"]) {
   inset: auto 4px auto 4px; top: var(--grid-top); }
 .live-slide:not(.audio-live) .live-grid:not([data-tiles="1"]) .live-guests { display: contents; }
