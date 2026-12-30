@@ -118,7 +118,7 @@ function liveChrome({ host = false } = {}) {
     hostAction('share', t('share') || 'Share', icon.share),
     hostAction('settings', t('moreOptions') || '...', '···')) : null;
   const hostFooterStack = host
-    ? h('div', { class: 'live-overlay-root live-footer-stack', 'data-no-swipe': true }, comments, hostActions, bar)
+    ? h('div', { class: 'live-overlay-root live-footer-stack', 'data-no-swipe': true }, comments, bar, hostActions)
     : null;
   const viewerFooterStack = host
     ? null

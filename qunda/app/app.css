@@ -883,39 +883,88 @@ html[data-view="home"].feed-clean-active .bottombar {
 .host-stage .live-minimize { display: grid; width: 34px; height: 34px; place-items: center; padding: 0; border: 1px solid rgba(255,255,255,.2); border-radius: 50%; background: rgba(12,13,35,.68); color: #fff; font-size: 20px; line-height: 1; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 .host-stage .live-close { display: grid; width: 36px; height: 36px; place-items: center; padding: 0; border: 1px solid rgba(255,255,255,.2); border-radius: 50%; background: rgba(12,13,35,.68); backdrop-filter: blur(12px); }
 .host-stage .live-close svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+html[data-view="live"] .bottombar {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+html[data-view="live"] .view,
+html[data-view="live"] .live-view,
+.live-view {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  bottom: 0 !important;
+  background: transparent !important;
+}
+
 .live-footer-stack {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: var(--nav-h, 0px);
-  z-index: 45;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 12px 10px max(8px, env(safe-area-inset-bottom));
-  background: linear-gradient(to top, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.18) 65%, transparent 100%);
-  pointer-events: none;
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  top: auto !important;
+  z-index: 45 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+  padding: 12px 10px max(10px, env(safe-area-inset-bottom)) !important;
+  background: linear-gradient(to top, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.18) 60%, transparent 100%) !important;
+  pointer-events: none !important;
 }
-.live-footer-stack > * { pointer-events: auto; }
-.live-footer-stack .live-comments {
-  position: static;
-  inset: auto;
-  max-height: 110px;
-  overflow-y: auto;
-  padding-right: 48px;
-  -webkit-mask-image: linear-gradient(transparent, #000 18%);
-  mask-image: linear-gradient(transparent, #000 18%);
+.live-footer-stack > * { pointer-events: auto !important; }
+
+.live-footer-stack .live-comments,
+.live-slide .live-comments {
+  position: static !important;
+  inset: auto !important;
+  top: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  right: auto !important;
+  max-height: 140px !important;
+  width: min(100%, 320px) !important;
+  margin: 0 0 4px 0 !important;
+  padding-right: 16px !important;
+  overflow-y: auto !important;
+  pointer-events: auto !important;
+  -webkit-mask-image: linear-gradient(transparent, #000 24%) !important;
+  mask-image: linear-gradient(transparent, #000 24%) !important;
 }
-.live-footer-stack .live-bar-host {
-  position: static;
-  inset: auto;
-  padding: 0;
-  gap: 8px;
-  display: flex;
-  align-items: center;
+.live-footer-stack .live-bar-host,
+.live-footer-stack .live-bar {
+  position: static !important;
+  inset: auto !important;
+  padding: 0 !important;
+  gap: 8px !important;
+  display: flex !important;
+  align-items: center !important;
 }
 .live-controls-bar,
-.live-host-actions { position: static; inset: auto; z-index: 45; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; padding: 4px 2px; border: 1px solid rgba(255,255,255,.14); border-radius: 16px; background: rgba(12,12,20,.38); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); overflow: visible; }
+.live-host-actions {
+  position: static !important;
+  inset: auto !important;
+  z-index: 45 !important;
+  display: grid !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+  padding: 6px 4px !important;
+  border: 1px solid rgba(255,255,255,.16) !important;
+  border-radius: 18px !important;
+  background: rgba(12,12,24,.45) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+}
+
+.sheet.lc-multiguest-sheet,
+.sheet.lc-live-settings-sheet {
+  max-height: min(85dvh, 640px) !important;
+  margin-bottom: 0 !important;
+  bottom: 0 !important;
+  padding-bottom: max(12px, env(safe-area-inset-bottom)) !important;
+}
 .live-host-action { position: relative; display: grid; justify-items: center; align-content: center; gap: 2px; min-width: 0; min-height: 44px; padding: 3px 1px; border-radius: 11px; color: rgba(247,243,255,.94); touch-action: manipulation; overflow: hidden; }
 .live-host-action:active { background: rgba(169,137,255,.16); transform: scale(.96); }
 .live-host-action > span { display: grid; width: 20px; height: 20px; place-items: center; font-size: 16px; line-height: 1; }
