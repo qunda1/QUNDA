@@ -729,14 +729,56 @@ export class FeedView {
         h('div', { class: 'flc-actions' }, liveCardWatchBtn)
       )
     );
+    const rewardBadge = h('div', { class: 'post-reward-stats', hidden: true });
     const slide = h('section', { class: 'slide', 'aria-roledescription': 'slide' },
       media, brandMark(), h('div', { class: 'shade', 'aria-hidden': 'true' }),
       h('aside', { class: 'rail' }, h('div', { class: 'rail-author', 'data-act': 'profile' }, avatarNode, follow), like, comment, save, download, gift, share),
-      h('div', { class: 'meta' }, name, caption, adBar), suggest, groupInvite, liveCard,
+      h('div', { class: 'meta' }, name, caption, rewardBadge, adBar), suggest, groupInvite, liveCard,
       videoControls);
     const railNode = slide.querySelector('.rail');
     const metaNode = slide.querySelector('.meta');
-    slide._refs = { media, rail: railNode, meta: metaNode, video, img, text, paused, missing, videoState, slideshowBadge, avatarNode, follow, like, comment, save, download, gift, share, name, caption, videoControls, mute, seek, currentTime, durationTime, adBar, suggest, groupInvite, liveCard, liveCardAvatarNode, liveCardHostName, liveCardTitle, liveCardViewersCount, liveCardWatchBtn, updateSeek };
+    slide._refs = { media, rail: railNode, meta: metaNode, video, img, text, paused, missing, videoState, slideshowBadge, avatarNode, follow, like, comment, save, download, gift, share, name, caption, videoControls, mute, seek, currentTime, durationTime, adBar, suggest, groupInvite, liveCard, liveCardAvatarNode, liveCardHostName, liveCardTitle, liveCardViewersCount, liveCardWatchBtn, rewardBadge, updateSeek };
+    let lastVideoTime = 0;
+    let watchedSeconds = 0;
+    let seekingDetected = false;
+    let qualifiedRecorded = false;
+    video.addEventListener('seeking', () => { seekingDetected = true; });
+    video.addEventListener('timeupdate', () => {
+      const post = slide._post;
+      if (!post || mediaKind(post) !== 'video' || qualifiedRecorded || !auth.userId) return;
+      if (String(post.author_id || post.author?.id) === String(auth.userId)) return;
+      const cur = video.currentTime;
+      const dur = video.duration;
+      if (!Number.isFinite(dur) || dur <= 0) return;
+      if (seekingDetected) {
+        seekingDetected = false;
+        lastVideoTime = cur;
+        return;
+      }
+      const delta = cur - lastVideoTime;
+      if (delta > 0 && delta < 1.8) {
+        watchedSeconds += delta;
+      }
+      lastVideoTime = cur;
+      const ratio = watchedSeconds / dur;
+      if (ratio >= 0.95 && !qualifiedRecorded) {
+        qualifiedRecorded = true;
+        supabase().then(sb => sb.rpc('record_qualified_view', {
+          p_post_id: String(post.id),
+          p_viewer_id: auth.userId,
+        })).then(({ data, error }) => {
+          if (!error && data?.success) {
+            if (data.qualified_views_count != null) post.qualified_views_count = data.qualified_views_count;
+            if (data.coins_awarded != null) post.coins_awarded_for_views = (post.coins_awarded_for_views || 0) + data.coins_awarded;
+            const isOwn = Boolean(auth.userId && String(post.author?.id || post.author_id) === String(auth.userId));
+            if (isOwn && slide._refs?.rewardBadge) {
+              slide._refs.rewardBadge.textContent = `Qualified views: ${post.qualified_views_count}/500 · 95%+ · 🪙 ${post.coins_awarded_for_views || 0}`;
+              slide._refs.rewardBadge.hidden = false;
+            }
+          }
+        }).catch(err => console.warn('[rewards] record failed', err));
+      }
+    });
     const imagePointers = new Map();
     let imagePinch = null, imageScale = 1, imageX = 0, imageY = 0, suppressImageClickUntil = 0;
     const paintImageZoom = () => {
@@ -974,6 +1016,15 @@ export class FeedView {
     r.caption.classList.remove('open');
     this.#paintCounts(slide, post);
     this.#paintFollow(slide, post);
+    const isOwn = Boolean(auth.userId && String(post.author?.id || post.author_id) === String(auth.userId));
+    if (isOwn && r.rewardBadge) {
+      const vCount = post.qualified_views_count || 0;
+      const cAwarded = post.coins_awarded_for_views || 0;
+      r.rewardBadge.textContent = `Qualified views: ${vCount}/500 · 95%+ · 🪙 ${cAwarded}`;
+      r.rewardBadge.hidden = false;
+    } else if (r.rewardBadge) {
+      r.rewardBadge.hidden = true;
+    }
     if (post.kind === 'ad') {
       r.name.textContent = displayText(post.ad.business) || displayText(post.ad.title);
       r.caption.textContent = [post.ad.title && post.ad.business ? displayText(post.ad.title) : '', displayText(post.ad.description)].filter(Boolean).join(' — ');
