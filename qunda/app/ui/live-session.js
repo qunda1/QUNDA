@@ -569,37 +569,52 @@ export class LiveSession extends Emitter {
       this._localSettings = { ...(this._localSettings || {}), ...extra };
       this.status = { ...(this.status || {}), settingsAvailable: true, membersAvailable: this.status?.membersAvailable !== false, settings: merged };
       this.emit('room', this.status);
+      try {
+        const metadata = JSON.stringify({
+          guestLayout: merged.guestLayout || (merged.layoutStyle === 'featured' ? 'fluid_panel' : 'fluid_grid'),
+          multiGuestEnabled: Boolean(merged.multiGuestEnabled ?? merged.showGuestSlots),
+          autoAcceptRequests: merged.autoAcceptRequests === true,
+          whoCanJoin: merged.whoCanJoin || 'followers',
+          layout: merged.layout,
+          layoutStyle: merged.layoutStyle,
+          showGuestSlots: Boolean(merged.showGuestSlots),
+        });
+        this.room?.localParticipant?.setMetadata?.(metadata)?.catch?.(() => {});
+      } catch {}
+      this.#nudge('');
     }
     const postControl = () => api(config.api.liveRoom, { method: 'POST', body: { room: this.live.room, action, ...extra } });
     let result;
-    try {
-      result = await postControl();
-    } catch (error) {
-      if (isHostSettings) {
-        if (isStaleSessionError(error)) {
-          await new Promise(resolve => setTimeout(resolve, 450));
-          try {
-            result = await postControl();
-          } catch (retryError) {
-            console.warn('[live] host settings fallback kept locally after retry', retryError);
-            this._localSettingsFallback = true;
-            this.#nudge('');
-            return { settings: this.status?.settings || { ...extra }, localFallback: true };
-          }
-        } else {
-          console.warn('[live] host settings fallback kept locally', error);
-          this._localSettingsFallback = true;
-          this.#nudge('');
-          return { settings: this.status?.settings || { ...extra }, localFallback: true };
-        }
-      } else {
-        throw error;
-      }
-    }
     if (isHostSettings) {
-      this._localSettingsFallback = false;
-      this._localSettings = null;
+      postControl()
+        .then(serverResult => {
+          if (serverResult?.settings) {
+            this._localSettingsFallback = false;
+            this._localSettings = null;
+            this.status = { ...(this.status || {}), settingsAvailable: true, settings: { ...(this.status?.settings || {}), ...serverResult.settings } };
+            this.emit('room', this.status);
+          }
+        })
+        .catch(async error => {
+          if (isStaleSessionError(error)) {
+            await new Promise(resolve => setTimeout(resolve, 450));
+            try {
+              const retryResult = await postControl();
+              if (retryResult?.settings) {
+                this._localSettingsFallback = false;
+                this._localSettings = null;
+                this.status = { ...(this.status || {}), settingsAvailable: true, settings: { ...(this.status?.settings || {}), ...retryResult.settings } };
+                this.emit('room', this.status);
+              }
+              return;
+            } catch {}
+          }
+          console.warn('[live] background settings sync skipped; local state kept', error);
+          this._localSettingsFallback = true;
+        });
+      return { settings: this.status?.settings || { ...extra }, localFallback: true };
     }
+    result = await postControl();
     if (result?.settings) {
       this.status = { ...(this.status || {}), settingsAvailable: true, settings: result.settings };
       if (this.host) this.emit('room', this.status);

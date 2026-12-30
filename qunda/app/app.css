@@ -652,12 +652,12 @@ html[data-view="home"].feed-clean-active .bottombar {
 .host-stage .live-minimize { display: grid; width: 34px; height: 34px; place-items: center; padding: 0; border: 1px solid rgba(255,255,255,.2); border-radius: 50%; background: rgba(12,13,35,.68); color: #fff; font-size: 20px; line-height: 1; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 .host-stage .live-close { display: grid; width: 36px; height: 36px; place-items: center; padding: 0; border: 1px solid rgba(255,255,255,.2); border-radius: 50%; background: rgba(12,13,35,.68); backdrop-filter: blur(12px); }
 .host-stage .live-close svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.live-host-actions { position: absolute; z-index: 5; right: 8px; bottom: calc(62px + var(--live-lift)); left: 8px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; padding: 4px 3px; border: 1px solid rgba(202,184,255,.18); border-radius: 18px; background: rgba(9,10,31,.78); box-shadow: 0 8px 30px rgba(0,0,0,.28); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
-.live-host-action { position: relative; display: grid; justify-items: center; align-content: center; gap: 2px; min-width: 0; min-height: 44px; padding: 3px 0; border-radius: 11px; color: rgba(247,243,255,.92); touch-action: manipulation; }
+.live-host-actions { position: absolute; z-index: 5; right: 8px; bottom: calc(62px + var(--live-lift)); left: 8px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; padding: 4px 2px; border: 1px solid rgba(202,184,255,.18); border-radius: 18px; background: rgba(9,10,31,.82); box-shadow: 0 8px 30px rgba(0,0,0,.3); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); overflow: hidden; }
+.live-host-action { position: relative; display: grid; justify-items: center; align-content: center; gap: 2px; min-width: 0; min-height: 44px; padding: 3px 2px; border-radius: 11px; color: rgba(247,243,255,.94); touch-action: manipulation; overflow: hidden; }
 .live-host-action:active { background: rgba(169,137,255,.16); transform: scale(.96); }
 .live-host-action > span { display: grid; width: 20px; height: 20px; place-items: center; font-size: 16px; line-height: 1; }
 .live-host-action svg { width: 17px; height: 17px; fill: currentColor; }
-.live-host-action small { max-width: 100%; overflow: hidden; color: rgba(231,224,255,.75); font-size: 7.5px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.live-host-action small { max-width: 100%; overflow: hidden; color: rgba(239,235,255,.88); font-size: 9px; font-weight: 700; line-height: 1.1; letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap; }
 .live-host-action[aria-pressed="true"] { color: #d7bcff; background: rgba(147,105,229,.23); }
 .live-host-guests-action, .live-host-requests-action { position: relative; min-width: 0; }
 .live-host-guests-action > .live-seat-count, .live-host-guests-action > .live-badge-count,

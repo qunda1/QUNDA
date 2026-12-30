@@ -1440,6 +1440,10 @@ export class LiveView {
       url: `${location.origin}${location.pathname.replace(/[^/]*$/, '')}`,
     });
     const guestSheet = new Sheet({ title: t('multiGuestSettings'), className: 'lc-sheet gl-multi-sheet' });
+    const toGuestLayoutKey = (style, count) => {
+      if (Number(count) <= 1) return 'full_screen';
+      return style === 'featured' ? 'fluid_panel' : 'fluid_grid';
+    };
     const guestLayoutCards = [
       ['fullscreen', 2, t('layoutFullScreen')], ['featured', 3, t('layoutFluidPanel')],
       ['fullscreen', 5, t('layoutFluidGrid')], ['fullscreen', 9, t('layoutFixedGrid')],
@@ -1450,12 +1454,25 @@ export class LiveView {
     let acceptRequests = false;
     let guestAudienceChoice = 'followers';
     let whoCanJoin = 'followers';
+    const preLiveSettings = {
+      guestLayout: toGuestLayoutKey(layoutStyle, layout),
+      autoAcceptRequests: acceptRequests,
+      whoCanJoin,
+      multiGuestEnabled: layout > 1,
+    };
+    const syncPreLiveSettings = () => {
+      preLiveSettings.guestLayout = toGuestLayoutKey(layoutStyle, layout);
+      preLiveSettings.autoAcceptRequests = acceptRequests;
+      preLiveSettings.whoCanJoin = whoCanJoin;
+      preLiveSettings.multiGuestEnabled = layout > 1;
+    };
     const layoutCards = h('div', { class: 'gl-layout-cards' }, ...guestLayoutCards.map(([style, count, label], index) => h('button', {
       class: `gl-layout-card${index === selectedLayout ? ' is-selected' : ''}`, type: 'button', 'aria-pressed': String(index === selectedLayout),
       onclick: () => {
         selectedLayout = index;
         layoutStyle = style;
         layout = count;
+        syncPreLiveSettings();
         layoutCards.querySelectorAll('.gl-layout-card').forEach((item, itemIndex) => {
           item.classList.toggle('is-selected', itemIndex === index);
           item.setAttribute('aria-pressed', String(itemIndex === index));
@@ -1472,6 +1489,7 @@ export class LiveView {
           acceptRequests = choice === 'everyone';
           admission = acceptRequests ? 'open' : 'approval';
           autoAccept.querySelector('input').checked = acceptRequests;
+          syncPreLiveSettings();
         } }),
         h('span', {}, label))));
     const autoAccept = h('label', { class: 'lc-toggle' }, h('span', {}, t('autoAcceptRequests')),
@@ -1481,6 +1499,7 @@ export class LiveView {
         whoCanJoin = acceptRequests ? 'everyone' : 'followers';
         guestAudienceChoice = whoCanJoin;
         audienceChoices.querySelectorAll('input').forEach(input => { input.checked = input.value === guestAudienceChoice; });
+        syncPreLiveSettings();
       } }));
     guestSheet.body.append(h('section', { class: 'lc-section' },
       h('p', { class: 'lc-note' }, t('guestAdmissionSupportNote')),
@@ -1521,10 +1540,23 @@ export class LiveView {
       const liveTitle = [title.value.trim() || fallbackTitle, goalInput.value.trim() ? `${t('liveGoal')}: ${goalInput.value.trim()}` : ''].filter(Boolean).join(' · ').slice(0, 80);
       const currentSheet = sheet;
       this.#stopGoLivePreview();
-      Promise.resolve(this.#broadcast(liveTitle, this.goMode === 'audio' ? 'audio' : 'video', {
-        scope, admission, autoAcceptRequests: acceptRequests, whoCanJoin,
-        comments, layout, layoutStyle, allowRequests: true, showGuestSlots: true,
-      }, null, currentSheet)).catch(error => {
+      syncPreLiveSettings();
+      const showGuestSlots = preLiveSettings.multiGuestEnabled && preLiveSettings.guestLayout !== 'full_screen';
+      const initialSettings = {
+        scope,
+        admission,
+        autoAcceptRequests: preLiveSettings.autoAcceptRequests,
+        whoCanJoin: preLiveSettings.whoCanJoin,
+        guestLayout: preLiveSettings.guestLayout,
+        multiGuestEnabled: preLiveSettings.multiGuestEnabled,
+        comments,
+        layout,
+        layoutStyle,
+        allowRequests: true,
+        showGuestSlots: showGuestSlots || layout > 1,
+        preLiveSettings: { ...preLiveSettings },
+      };
+      Promise.resolve(this.#broadcast(liveTitle, this.goMode === 'audio' ? 'audio' : 'video', initialSettings, null, currentSheet)).catch(error => {
         console.error('[live] Go LIVE launch failed:', error);
         this.broadcastStarting = false;
         startBtn.disabled = false;
@@ -1594,6 +1626,26 @@ export class LiveView {
     const picker = voicePicker(session);
     const controls = new HostControls(session, { openProfile: person => this.hooks.openProfile(person) });
     const unbind = connectUi(stage, session);
+    if (!existingLive && initialSettings && Object.keys(initialSettings).length) {
+      const seededSettings = {
+        layout: 9,
+        admission: 'approval',
+        allowRequests: true,
+        ...initialSettings,
+      };
+      const hasMultiGuest = Boolean(seededSettings.multiGuestEnabled || seededSettings.showGuestSlots || (seededSettings.guestLayout && seededSettings.guestLayout !== 'full_screen'));
+      seededSettings.showGuestSlots = hasMultiGuest;
+      session.status = {
+        ...(session.status || {}),
+        settingsAvailable: true,
+        membersAvailable: true,
+        settings: seededSettings,
+        members: session.status?.members || [],
+      };
+      session._localSettings = { ...seededSettings };
+      session._localSettingsFallback = true;
+      applyRoom(stage, session, session.status);
+    }
     let finished = false;
     let minimized = false;
     let hostIdleTimer = 0;
@@ -1817,13 +1869,18 @@ export class LiveView {
       startHostLifecycle();
       await session.join();
       if (!existingLive) {
-        const { admission, autoAcceptRequests, whoCanJoin, comments, layout, layoutStyle, allowRequests, showGuestSlots } = initialSettings;
-        try {
-          await session.control('settings', { admission, autoAcceptRequests, whoCanJoin, comments, layout, layoutStyle, allowRequests, showGuestSlots });
-        } catch (error) {
-          console.warn('[live] Could not apply preflight settings', error);
-          toast(t('liveSettingFailed'));
-        }
+        const {
+          admission, autoAcceptRequests, whoCanJoin, comments,
+          layout, layoutStyle, allowRequests, showGuestSlots,
+          guestLayout, multiGuestEnabled,
+        } = initialSettings;
+        session.control('settings', {
+          admission, autoAcceptRequests, whoCanJoin, comments,
+          layout, layoutStyle, allowRequests, showGuestSlots,
+          guestLayout, multiGuestEnabled,
+        }, { quiet: true }).catch(error => {
+          console.warn('[live] Background preflight settings sync skipped', error);
+        });
       }
       wait.stop('broadcast');
     } catch (error) {
