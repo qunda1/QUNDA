@@ -329,6 +329,116 @@ html[data-view="home"].feed-clean-active .bottombar {
   text-align: center;
   pointer-events: none;
 }
+
+/* ---- Orbit Feed LIVE card styling ---- */
+.feed-live-card {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 36px 20px 80px;
+  background: radial-gradient(120% 90% at 50% 10%, #2d1a78 0%, #0c0926 60%, #050615 100%);
+  text-align: center;
+  overflow: hidden;
+}
+.feed-live-card[hidden] { display: none !important; }
+
+.flc-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: url("../galaxy-starfield.svg") center / 480px 560px repeat;
+  opacity: 0.6;
+}
+
+.flc-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: min(100%, 340px);
+  padding: 24px 20px;
+  border-radius: 24px;
+  background: rgba(18, 16, 42, 0.72);
+  border: 1px solid rgba(196, 181, 253, 0.22);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+}
+
+.flc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.live-badge.pulsing {
+  background: #ff2b5e;
+  animation: liveBadgePulse 1.5s infinite ease-in-out;
+}
+
+@keyframes liveBadgePulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 43, 94, 0.6); }
+  50% { transform: scale(1.04); box-shadow: 0 0 12px 4px rgba(255, 43, 94, 0.4); }
+}
+
+.flc-viewers {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(0, 0, 0, 0.4);
+  padding: 3px 8px;
+  border-radius: 99px;
+}
+
+.flc-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.flc-avatar-wrap {
+  position: relative;
+  padding: 4px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff2b5e, #8b5cf6);
+}
+
+.flc-host-name {
+  margin: 4px 0 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.flc-title {
+  margin: 0;
+  font-size: 13px;
+  color: rgba(239, 235, 255, 0.82);
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.flc-watch-btn {
+  width: 100%;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 800;
+  border-radius: 99px;
+  box-shadow: 0 4px 16px rgba(255, 43, 94, 0.35);
+}
+}
 .feed-offline-notice span { pointer-events: none; }
 .feed-offline-notice .pill-btn {
   pointer-events: auto;

@@ -10,6 +10,7 @@ import { device } from '../core/device.js';
 import { setImage, poster, mediaKind, publicMediaUrl, TRANSPARENT_VIDEO_POSTER } from '../core/media.js';
 import { t } from '../core/i18n.js';
 import { feed, actions, deletedPosts, watchPosts } from '../data/feed.js';
+import { lives } from '../data/live.js';
 import { profiles } from '../data/profiles.js';
 import { VerticalPager } from './pager.js';
 import { playback } from './playback.js';
@@ -44,6 +45,9 @@ const displayText = value => {
   if (/^(?:null|undefined)$/i.test(cleaned)) return '';
   return cleaned.replace(/\b(?:null|undefined)\b/gi, '').replace(/\s{2,}/g, ' ').trim();
 };
+const displayName = name => typeof name === 'string' && name.trim() && !/^(null|undefined)$/i.test(name.trim())
+  ? name
+  : 'QUNDA';
 
 export class FeedView {
   constructor(root, { requireLogin, openComments, openGifts, openProfile, openFollowers, openPost, beginProfileTransition, beginFollowersTransition }) {
@@ -237,6 +241,11 @@ export class FeedView {
       this.promoStarted = false;
       if (hasFeedPosts(this.source?.source?.value)) this.#loadPromoted();
     });
+    lives.subscribe(() => {
+      if (this.lastValue?.source === this.source) {
+        this.#apply(this.lastValue.value, this.lastValue.source);
+      }
+    });
   }
 
   /** Switches feed scope. Cached posts paint immediately. */
@@ -428,6 +437,25 @@ export class FeedView {
       items = [...kept, ...incoming.filter(post => !known.has(post.id))];
     }
     if (this.scope === 'foryou' && this.promoModule) items = this.promoModule.weave(items, this.promo);
+    const activeLiveList = Array.isArray(lives.value) ? lives.value : [];
+    if (activeLiveList.length && this.scope !== 'community') {
+      const liveCards = activeLiveList.map(item => ({
+        id: `live-card-${item.room}`,
+        kind: 'live-card',
+        live: item,
+        room: item.room,
+        host: item.host,
+        title: item.title,
+        viewerCount: item.viewerCount,
+      }));
+      const liveCardIds = new Set(liveCards.map(c => c.id));
+      const cleanItems = items.filter(post => !liveCardIds.has(post?.id));
+      if (cleanItems.length > 0) {
+        items = [cleanItems[0], ...liveCards, ...cleanItems.slice(1)];
+      } else {
+        items = [...liveCards];
+      }
+    }
     this.pager.setItems(items);
     this.#updateOfflineNotice();
     if (items.length) {
@@ -629,12 +657,32 @@ export class FeedView {
       h('button', { class: 'ad-cta', type: 'button', 'data-act': 'ad-cta' }, ''));
     const suggest = h('div', { class: 'suggest-card', hidden: true });
     const groupInvite = h('div', { class: 'group-invite-overlay', hidden: true });
+    const liveCardAvatarNode = h('span', { class: 'avatar flc-avatar', style: '--s:72px' });
+    const liveCardHostName = h('h2', { class: 'flc-host-name' });
+    const liveCardTitle = h('p', { class: 'flc-title' });
+    const liveCardViewersCount = h('b', { class: 'flc-viewers-count' }, '0');
+    const liveCardWatchBtn = h('button', { class: 'pill-btn hot flc-watch-btn', type: 'button', 'data-act': 'open-live' }, t('liveWatch') || 'Watch LIVE');
+    const liveCard = h('article', { class: 'feed-live-card', hidden: true },
+      h('div', { class: 'flc-backdrop', 'aria-hidden': 'true' }),
+      h('div', { class: 'flc-content' },
+        h('div', { class: 'flc-header' },
+          h('span', { class: 'live-badge pulsing' }, t('liveNow') || 'LIVE NOW'),
+          h('span', { class: 'flc-viewers' }, h('span', { html: icon.eye }), liveCardViewersCount)
+        ),
+        h('div', { class: 'flc-body' },
+          h('div', { class: 'flc-avatar-wrap' }, liveCardAvatarNode),
+          liveCardHostName,
+          liveCardTitle
+        ),
+        h('div', { class: 'flc-actions' }, liveCardWatchBtn)
+      )
+    );
     const slide = h('section', { class: 'slide', 'aria-roledescription': 'slide' },
       media, brandMark(), h('div', { class: 'shade', 'aria-hidden': 'true' }),
       h('aside', { class: 'rail' }, h('div', { class: 'rail-author', 'data-act': 'profile' }, avatarNode, follow), like, comment, save, download, gift, share),
-      h('div', { class: 'meta' }, name, caption, adBar), suggest, groupInvite,
+      h('div', { class: 'meta' }, name, caption, adBar), suggest, groupInvite, liveCard,
       videoControls);
-    slide._refs = { video, img, text, paused, missing, videoState, slideshowBadge, avatarNode, follow, like, comment, save, download, gift, share, name, caption, videoControls, mute, seek, currentTime, durationTime, adBar, suggest, groupInvite, updateSeek };
+    slide._refs = { video, img, text, paused, missing, videoState, slideshowBadge, avatarNode, follow, like, comment, save, download, gift, share, name, caption, videoControls, mute, seek, currentTime, durationTime, adBar, suggest, groupInvite, liveCard, liveCardAvatarNode, liveCardHostName, liveCardTitle, liveCardViewersCount, liveCardWatchBtn, updateSeek };
     const imagePointers = new Map();
     let imagePinch = null, imageScale = 1, imageX = 0, imageY = 0, suppressImageClickUntil = 0;
     const paintImageZoom = () => {
@@ -785,6 +833,25 @@ export class FeedView {
   #bind(slide, post, index = this.pager.index) {
     slide._post = post;
     const r = slide._refs;
+    if (post?.kind === 'live-card') {
+      slide.dataset.kind = 'live-card';
+      r.media.hidden = true;
+      r.meta.hidden = true;
+      r.videoControls.hidden = true;
+      r.adBar.hidden = true;
+      r.suggest.hidden = true;
+      r.groupInvite.hidden = true;
+      r.liveCard.hidden = false;
+      paintAvatar(r.liveCardAvatarNode, post.host, 72);
+      r.liveCardHostName.textContent = displayName(post.host?.name);
+      r.liveCardTitle.textContent = post.title || t('live');
+      r.liveCardViewersCount.textContent = count(post.viewerCount || 1);
+      r.liveCardWatchBtn.setAttribute('data-room', post.room || '');
+      return;
+    }
+    r.liveCard.hidden = true;
+    r.media.hidden = false;
+    r.meta.hidden = false;
     const type = mediaKind(post);
     slide.dataset.type = type;
     if (post.kind) slide.dataset.kind = post.kind; else delete slide.dataset.kind;
@@ -949,6 +1016,12 @@ export class FeedView {
           if (mediaKind(post) === 'video') this.#tap(slide);
           else this.hooks.openPost?.(post);
         }
+        return;
+      }
+      if (act === 'open-live') {
+        event.stopPropagation();
+        const room = target.dataset.room || target.closest('[data-room]')?.dataset.room || post?.room || post?.live?.room;
+        if (room) this.hooks.openLive?.(room);
         return;
       }
       if (post.kind) {

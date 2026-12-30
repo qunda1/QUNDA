@@ -372,6 +372,7 @@ function openLiveDirectory() {
 const feedView = new FeedView($('feedView'), {
   requireLogin,
   openProfile,
+  openLive: room => showLive(room),
   beginProfileTransition: (person, transition) => profileView()
     .then(view => view.openInteractive(person, transition)),
   beginFollowersTransition: (person, transition) => followersView()
@@ -669,7 +670,14 @@ document.addEventListener('click', event => {
   if (target.id === 'friendsMenuToggle') return;
   closeFriendsMenu();
   if (target.dataset.scope) { if (shell.dataset.view !== 'home') showHome(); setScope(target.dataset.scope); return; }
-  if (target.id === 'liveEntry') { showLive(); return; }
+  if (target.id === 'liveEntry') {
+    import('./data/live.js').then(({ lives }) => {
+      const activeList = Array.isArray(lives.value) ? lives.value : [];
+      const firstRoom = activeList.length > 0 ? activeList[0].room : null;
+      showLive(firstRoom);
+    }).catch(() => showLive());
+    return;
+  }
   if (target.id === 'profileSearch') { profileSearch().then(view => view.open()); return; }
   const nav = target.dataset.nav;
   if (nav === 'home') { if (shell.dataset.view === 'home') feedView.reload(); else showHome(); }
