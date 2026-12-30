@@ -1526,8 +1526,7 @@ export class LiveView {
       titleRow,
       goalInput,
       startBtn,
-      modesRow,
-      bottomDock
+      modesRow
     );
 
     const topSection = h('div', { class: 'tiktok-gl-top-section' }, header, banner);
@@ -1536,7 +1535,7 @@ export class LiveView {
       previewBackdrop, this.goPreviewVideo, this.goPreviewError
     );
 
-    sheet.body.append(previewWrap, topSection, form);
+    sheet.body.append(previewWrap, topSection, form, bottomDock);
     return sheet;
   }
 
