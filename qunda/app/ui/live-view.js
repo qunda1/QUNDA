@@ -746,6 +746,27 @@ function voicePicker(session) {
   };
 }
 
+export function syncKeyboardHeight(target = document.body) {
+  if (!window.visualViewport) {
+    target.style?.setProperty('--kb-height', '0px');
+    target.classList?.remove('keyboard-open');
+    document.body.classList.remove('live-keyboard-open');
+    return 0;
+  }
+  const vvHeight = window.visualViewport.height;
+  const winHeight = window.innerHeight;
+  const rawDiff = winHeight - vvHeight;
+  const kbHeight = Math.max(0, Math.round(rawDiff));
+  const isOpen = kbHeight > 40;
+  const kbValue = isOpen ? `${kbHeight}px` : '0px';
+
+  target.style?.setProperty('--kb-height', kbValue);
+  document.documentElement.style.setProperty('--kb-height', kbValue);
+  target.classList?.toggle('keyboard-open', isOpen);
+  document.body.classList.toggle('live-keyboard-open', isOpen);
+  return kbHeight;
+}
+
 export class LiveView {
   constructor(root, { requireLogin, openGifts, openProfile, onClose, openRoom, listenLive, takeAmbientSession, openServiceStudio }) {
     this.root = root;
@@ -1081,6 +1102,33 @@ export class LiveView {
       else if (act === 'profile') this.hooks.openProfile(live.host);
       else if (act === 'follow') { if (this.hooks.requireLogin()) actions.follow(live.host.id, true).then(() => { slide._refs.follow.hidden = true; }).catch(error => toast(error.message)); }
     });
+    if (window.visualViewport) {
+      const onViewportChange = () => {
+        const slide = this.activeSlide || this.surface.querySelector('.slide') || document.body;
+        syncKeyboardHeight(slide);
+      };
+      window.visualViewport.addEventListener('resize', onViewportChange);
+      window.visualViewport.addEventListener('scroll', onViewportChange);
+    }
+    this.surface.addEventListener('focusin', event => {
+      if (event.target.matches('input, textarea')) {
+        const slide = event.target.closest('.slide') || this.activeSlide || document.body;
+        if (slide) slide.scrollTop = 0;
+        if (this.surface) this.surface.scrollTop = 0;
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+        window.scrollTo(0, 0);
+        syncKeyboardHeight(slide);
+      }
+    });
+    this.surface.addEventListener('focusout', event => {
+      if (event.target.matches('input, textarea')) {
+        setTimeout(() => {
+          const slide = this.activeSlide || document.body;
+          syncKeyboardHeight(slide);
+        }, 120);
+      }
+    });
     this.surface.addEventListener('submit', event => {
       event.preventDefault();
       const input = event.target.querySelector('input');
@@ -1088,6 +1136,8 @@ export class LiveView {
       if (!this.hooks.requireLogin()) return;
       this.session.comment(input.value);
       input.value = '';
+      input.blur();
+      syncKeyboardHeight(this.activeSlide || document.body);
     });
   }
 

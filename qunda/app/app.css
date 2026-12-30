@@ -721,6 +721,78 @@ html[data-view="home"].feed-clean-active .bottombar {
   max-height: 100dvh;
   overflow: hidden;
 }
+
+/* ---- LIVE stage & controls fixed overlay positioning ---- */
+.live-stage,
+.live-grid,
+.live-host-cell {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  transform: none !important;
+  overflow: hidden !important;
+}
+
+.live-controls-bar,
+.live-host-actions {
+  position: static;
+  inset: auto;
+  z-index: 45;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 3px;
+  padding: 4px 2px;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 16px;
+  background: rgba(12,12,20,.38);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  overflow: visible;
+  transform: none !important;
+}
+
+/* Keyboard open styling: lift footer stack comment box, hide controls bar and bottom nav */
+:root {
+  --kb-height: 0px;
+}
+
+.keyboard-open .live-footer-stack,
+body.live-keyboard-open .live-footer-stack {
+  bottom: calc(var(--kb-height, 0px) + 6px) !important;
+  padding-bottom: max(6px, env(safe-area-inset-bottom)) !important;
+  transition: bottom 0.15s cubic-bezier(0, 0, 0.2, 1);
+}
+
+.keyboard-open .live-bar-host,
+body.live-keyboard-open .live-bar-host,
+.keyboard-open .live-bar,
+body.live-keyboard-open .live-bar {
+  background: rgba(10, 10, 16, 0.92) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  border-radius: 99px;
+  padding: 4px 8px;
+}
+
+.keyboard-open .live-comments,
+body.live-keyboard-open .live-comments {
+  max-height: 70px !important;
+}
+
+.keyboard-open .live-controls-bar,
+.keyboard-open .live-host-actions,
+body.live-keyboard-open .live-controls-bar,
+body.live-keyboard-open .live-host-actions,
+body.live-keyboard-open .bottombar,
+body.live-keyboard-open .bottom-nav {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
 .host-stage .live-hearts { right: 14px; bottom: calc(215px + env(safe-area-inset-bottom)); }
 .lc-host-media-bar { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0; }
 .lc-host-media-bar .pill-btn { flex: 1 1 0; min-width: 72px; }
