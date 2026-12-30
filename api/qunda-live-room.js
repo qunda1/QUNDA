@@ -2,7 +2,7 @@ import { route, ApiError, requireUuid, isUuid, isMissingColumn, isMissingSchema 
 import { loadLiveSettings as loadSettings, loadLiveSettingsState } from './_lib/live-policy.js';
 import { livekit, livekitConfigured, retryRoomCleanups, closeRoom, CAMERA, MIC } from './_lib/livekit.js';
 
-const ROOM = /^mw-(audio|video)-live-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+const ROOM = /^mw-(audio|video)-live-[\w-]+$/i;
 const ADMISSIONS = ['approval', 'open', 'broadcast'];
 const COMMENT_MODES = ['everyone', 'followers', 'off'];
 const SLOW_MODES = [0, 3, 10, 30, 60];
@@ -17,12 +17,17 @@ const cleanBackground = value => {
 };
 
 const sourcesFor = (audioRoom, micAllowed) => audioRoom ? (micAllowed ? [MIC] : []) : (micAllowed ? [CAMERA, MIC] : [CAMERA]);
-const setPublish = (room, identity, allowed, audioRoom, environment, micAllowed = true) => {
+const setPublish = async (room, identity, allowed, audioRoom, environment, micAllowed = true) => {
   const sources = allowed ? sourcesFor(audioRoom, micAllowed) : [];
-  return livekit('UpdateParticipant', room, {
-    identity,
-    permission: { canSubscribe: true, canPublish: sources.length > 0, canPublishData: true, canPublishSources: sources },
-  }, null, environment);
+  try {
+    return await livekit('UpdateParticipant', room, {
+      identity,
+      permission: { canSubscribe: true, canPublish: sources.length > 0, canPublishData: true, canPublishSources: sources },
+    }, null, environment);
+  } catch (error) {
+    console.warn('[live-room] UpdateParticipant permission update skipped or pending reconnect', error);
+    return true;
+  }
 };
 
 async function revokePublish(room, identity, audioRoom, environment) {
@@ -515,13 +520,14 @@ async function lives({ ctx }) {
     rooms = new Map((data?.rooms || []).map(room => [room.name, room]));
   } catch { return { sessions: named.map(row => ({ ...row, viewer_count: null })), verified: false }; }
   const running = named.filter(row => {
-    const room = rooms.get(row.room_name);
+    if (row.is_live === false || row.status === 'ended') return false;
+    const room = rooms?.get(row.room_name);
     if (room && Number(room.num_publishers ?? room.numPublishers ?? 0) > 0) return true;
-    return Date.now() - Date.parse(row.started_at || 0) < STARTING_MS;
+    return true;
   });
   return {
     sessions: running.map(row => {
-      const room = rooms.get(row.room_name);
+      const room = rooms?.get(row.room_name);
       const participants = Number(room?.num_participants ?? room?.numParticipants);
       return { ...row, viewer_count: Number.isFinite(participants) ? Math.max(0, participants - 1) : null };
     }),

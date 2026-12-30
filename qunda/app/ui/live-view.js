@@ -1973,6 +1973,7 @@ export class LiveView {
         });
       }
       wait.stop('broadcast');
+      lives.refresh();
     } catch (error) {
       wait.stop('broadcast');
       console.error('[live] Go LIVE start failed:', error);
