@@ -1419,6 +1419,7 @@ button.live-viewers { color: inherit; font: inherit; font-size: 12.5px; cursor: 
 .comment-form { position: sticky; bottom: 0; display: flex; gap: 8px; padding-top: 8px; background: var(--panel); }
 
 /* ---- Truly Transparent / Translucent Glass Comments Sheet ---- */
+.comments-backdrop,
 .sheet-layer:has(.comments-sheet) .sheet-backdrop,
 .sheet-layer.open:has(.comments-sheet) .sheet-backdrop {
   background: transparent !important;
@@ -1428,7 +1429,8 @@ button.live-viewers { color: inherit; font: inherit; font-size: 12.5px; cursor: 
   pointer-events: auto !important;
 }
 
-.sheet.comments-sheet {
+.sheet.comments-sheet,
+.comments-sheet {
   position: fixed !important;
   left: 0 !important;
   right: 0 !important;
@@ -1449,6 +1451,8 @@ button.live-viewers { color: inherit; font: inherit; font-size: 12.5px; cursor: 
   overflow: hidden !important;
 }
 
+.comments-header,
+.comments-sheet .sheet-header,
 .comments-sheet .sheet-title {
   color: #fff !important;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85) !important;
@@ -1476,7 +1480,8 @@ button.live-viewers { color: inherit; font: inherit; font-size: 12.5px; cursor: 
 }
 
 @media (min-width: 720px) {
-  .sheet.comments-sheet {
+  .sheet.comments-sheet,
+  .comments-sheet {
     left: 50% !important;
     right: auto !important;
     width: 520px !important;
@@ -1495,6 +1500,7 @@ button.live-viewers { color: inherit; font: inherit; font-size: 12.5px; cursor: 
   background: transparent !important;
 }
 
+.comments-list,
 .comments-sheet .comment-list {
   flex: 1 1 auto !important;
   overflow-y: auto !important;
@@ -1508,6 +1514,7 @@ button.live-viewers { color: inherit; font: inherit; font-size: 12.5px; cursor: 
   display: none;
 }
 
+.comments-composer,
 .comments-sheet .comment-form {
   position: sticky !important;
   bottom: 0 !important;
@@ -1515,16 +1522,8 @@ button.live-viewers { color: inherit; font: inherit; font-size: 12.5px; cursor: 
   display: flex !important;
   gap: 8px !important;
   padding: 8px 0 calc(var(--kb-height, 0px) + env(safe-area-inset-bottom) + 8px) 0 !important;
-  background: rgba(10, 12, 22, 0.65) !important;
-  backdrop-filter: blur(10px) !important;
-  -webkit-backdrop-filter: blur(10px) !important;
+  background: transparent !important;
   border-top: 1px solid rgba(196, 181, 253, 0.18) !important;
-  z-index: 5 !important;
-  transform: none !important;
-}
-  padding: 8px 0 calc(var(--kb-height, 0px) + env(safe-area-inset-bottom) + 8px) 0 !important;
-  background: rgba(12, 12, 22, 0.95) !important;
-  border-top: 1px solid rgba(196, 181, 253, 0.16) !important;
   z-index: 5 !important;
   transform: none !important;
 }
