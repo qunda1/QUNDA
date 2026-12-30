@@ -87,6 +87,10 @@ function liveChrome({ host = false } = {}) {
     h('button', { class: 'icon-btn live-video-only', type: 'button', 'data-act': 'flip', 'aria-label': t('flipCamera'), title: t('flipCamera'), html: icon.flip }),
     voiceBtn, micBtn, camBtn,
     host ? null : h('button', { class: 'icon-btn leave', type: 'button', 'data-act': 'leave-stage', 'aria-label': t('leaveStage'), title: t('leaveStage'), html: icon.leave }));
+  const hostAction = (act, label, symbol, attributes = {}) => h('button', {
+    class: 'live-host-action', type: 'button', 'data-act': act, 'aria-label': label, ...attributes,
+  }, h('span', { 'aria-hidden': 'true', ...(symbol.startsWith('<svg') ? { html: symbol } : {}) }, symbol.startsWith('<svg') ? '' : symbol),
+  h('small', {}, label));
   const guestsBadge = h('span', { class: 'live-badge-count', hidden: true });
   const requestsBadge = h('span', { class: 'live-badge-count', hidden: true });
   const requestsContainer = h('div', { class: 'live-host-requests-action' }, hostAction('guests', t('requests'), icon.guests), requestsBadge);
@@ -105,10 +109,6 @@ function liveChrome({ host = false } = {}) {
   const bar = h('div', { class: 'live-bar' }, ...(host ? [tools, form] : [form]),
     ...(host ? [] : [stageBtn, giftBtn, likeBtn,
       h('button', { class: 'icon-btn', type: 'button', 'data-act': 'share', 'aria-label': t('share'), html: icon.share })]));
-  const hostAction = (act, label, symbol, attributes = {}) => h('button', {
-    class: 'live-host-action', type: 'button', 'data-act': act, 'aria-label': label, ...attributes,
-  }, h('span', { 'aria-hidden': 'true', ...(symbol.startsWith('<svg') ? { html: symbol } : {}) }, symbol.startsWith('<svg') ? '' : symbol),
-  h('small', {}, label));
   const hostActions = host ? h('nav', { class: 'live-host-actions', 'data-no-swipe': true, 'aria-label': t('liveControls') },
     hostAction('voice', t('effects'), '✦'),
     h('div', { class: 'live-host-guests-action' }, hostAction('multi-guest', t('multiGuest'), icon.guests), seatCount, guestsBadge),
@@ -1068,6 +1068,7 @@ export class LiveView {
   // ---- Broadcasting ----------------------------------------------------------------------------------------
   openGoLive() {
     if (!this.hooks.requireLogin()) return;
+    this.broadcastStarting = false;
     this.goSheet ||= this.#buildGoLiveSheet();
     this.goSheet.open();
     void this.#startGoLivePreview('camera');
@@ -1493,19 +1494,32 @@ export class LiveView {
 
     const bottomDock = h('div', { class: 'tiktok-gl-bottom-dock' }, liveDockTab, cameraDockTab, createDockTab);
 
+    const startBroadcast = () => {
+      if (this.broadcastStarting) return;
+      this.broadcastStarting = true;
+      startBtn.disabled = true;
+      startBtn.textContent = 'Starting...';
+      const fallbackTitle = myProfile?.display_name || myProfile?.name || auth.name || t('live') || 'LIVE';
+      const liveTitle = [title.value.trim() || fallbackTitle, goalInput.value.trim() ? `${t('liveGoal')}: ${goalInput.value.trim()}` : ''].filter(Boolean).join(' · ').slice(0, 80);
+      const currentSheet = sheet;
+      this.#stopGoLivePreview();
+      Promise.resolve(this.#broadcast(liveTitle, this.goMode === 'audio' ? 'audio' : 'video', {
+        scope, admission, autoAcceptRequests: acceptRequests, whoCanJoin,
+        comments, layout, layoutStyle, allowRequests: true, showGuestSlots: true,
+      }, null, currentSheet)).catch(error => {
+        console.error('[live] Go LIVE launch failed:', error);
+        this.broadcastStarting = false;
+        startBtn.disabled = false;
+        startBtn.textContent = t('goLive');
+        toast(error?.message || t('liveUnavailable'));
+      });
+    };
+
     const form = h('form', {
       class: 'tiktok-gl-form',
       onsubmit: event => {
         event.preventDefault();
-        this.broadcastStarting = true;
-        const currentSheet = sheet;
-        currentSheet.close();
-        currentSheet.root?.remove();
-        const liveTitle = [title.value.trim(), goalInput.value.trim() ? `${t('liveGoal')}: ${goalInput.value.trim()}` : ''].filter(Boolean).join(' · ').slice(0, 80);
-        void this.#broadcast(liveTitle, this.goMode === 'audio' ? 'audio' : 'video', {
-          scope, admission, autoAcceptRequests: acceptRequests, whoCanJoin,
-          comments, layout, layoutStyle, allowRequests: true, showGuestSlots: true,
-        }, null, currentSheet);
+        startBroadcast();
       }
     },
       gridContainer,
@@ -1526,18 +1540,25 @@ export class LiveView {
   }
 
   async #broadcast(title, mode, initialSettings = {}, existingLive = null, existingSheet = null) {
-    existingSheet?.close();
-    existingSheet?.root?.remove();
-    this.goSheet?.close();
-    this.goSheet?.root?.remove();
-    this.root.hidden = false;
+    const randomId = () => (typeof crypto?.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`);
     const stage = liveChrome({ host: true });
     stage.classList.add('host-stage');
-    let room = existingLive?.room || `mw-${mode}-live-${crypto.randomUUID()}`;
-    const live = existingLive || { room, title: title || t('live'), mode, initialSettings, host: { id: auth.userId, name: auth.name, avatar: profiles.peek(auth.userId)?.avatar || '' } };
+    let room = existingLive?.room || `mw-${mode}-live-${randomId()}`;
+    const safeTitle = String(title || '').trim() || auth.name || t('live') || 'LIVE';
+    const live = existingLive || { room, title: safeTitle, mode, initialSettings, host: { id: auth.userId, name: auth.name, avatar: profiles.peek(auth.userId)?.avatar || '' } };
     paintLive(stage, live);
     this.root.replaceChildren(stage);
     this.root.hidden = false;
+    existingSheet?.close();
+    existingSheet?.root?.remove();
+    if (this.goSheet && this.goSheet !== existingSheet) {
+      this.goSheet.close();
+      this.goSheet.root?.remove();
+    }
+    this.goSheet = null;
+    this.broadcastStarting = false;
     const minimizeButton = h('button', {
       class: 'icon-btn live-minimize', type: 'button', 'data-act': 'minimize',
       'aria-label': t('minimizeLive'), title: t('minimizeLive'),
