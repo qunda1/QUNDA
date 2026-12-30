@@ -1418,11 +1418,14 @@ button.live-viewers { color: inherit; font: inherit; font-size: 12.5px; cursor: 
 .comment.pending { opacity: .6; }
 .comment-form { position: sticky; bottom: 0; display: flex; gap: 8px; padding-top: 8px; background: var(--panel); }
 
-/* ---- Transparent / Half-Sheet Comments Modal ---- */
-.sheet-layer:has(.comments-sheet) .sheet-backdrop {
-  background: rgba(0, 0, 0, 0.22) !important;
+/* ---- Truly Transparent / Translucent Glass Comments Sheet ---- */
+.sheet-layer:has(.comments-sheet) .sheet-backdrop,
+.sheet-layer.open:has(.comments-sheet) .sheet-backdrop {
+  background: transparent !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+  opacity: 0 !important;
+  pointer-events: auto !important;
 }
 
 .sheet.comments-sheet {
@@ -1435,15 +1438,41 @@ button.live-viewers { color: inherit; font: inherit; font-size: 12.5px; cursor: 
   z-index: 90 !important;
   display: flex !important;
   flex-direction: column !important;
-  background: rgba(12, 12, 22, 0.72) !important;
-  backdrop-filter: blur(10px) !important;
-  -webkit-backdrop-filter: blur(10px) !important;
+  background: rgba(14, 16, 28, 0.42) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
   border-top-left-radius: 18px !important;
   border-top-right-radius: 18px !important;
-  border-top: 1px solid rgba(196, 181, 253, 0.25) !important;
-  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.45) !important;
+  border-top: 1px solid rgba(196, 181, 253, 0.3) !important;
+  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.3) !important;
   padding: 0 14px 0 !important;
   overflow: hidden !important;
+}
+
+.comments-sheet .sheet-title {
+  color: #fff !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85) !important;
+  background: transparent !important;
+}
+
+.comments-sheet .sheet-grip {
+  background: transparent !important;
+}
+
+.comments-sheet .comment b {
+  color: #e5dcff !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85) !important;
+  font-weight: 700 !important;
+}
+
+.comments-sheet .comment p {
+  color: #ffffff !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85) !important;
+}
+
+.comments-sheet .comment small {
+  color: rgba(235, 230, 255, 0.85) !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85) !important;
 }
 
 @media (min-width: 720px) {
@@ -1463,6 +1492,7 @@ button.live-viewers { color: inherit; font: inherit; font-size: 12.5px; cursor: 
   padding: 0 !important;
   margin: 0 !important;
   min-height: 0 !important;
+  background: transparent !important;
 }
 
 .comments-sheet .comment-list {
@@ -1471,6 +1501,7 @@ button.live-viewers { color: inherit; font: inherit; font-size: 12.5px; cursor: 
   min-height: 0 !important;
   padding: 6px 0 10px !important;
   scrollbar-width: none;
+  background: transparent !important;
 }
 
 .comments-sheet .comment-list::-webkit-scrollbar {
@@ -1483,6 +1514,14 @@ button.live-viewers { color: inherit; font: inherit; font-size: 12.5px; cursor: 
   flex-shrink: 0 !important;
   display: flex !important;
   gap: 8px !important;
+  padding: 8px 0 calc(var(--kb-height, 0px) + env(safe-area-inset-bottom) + 8px) 0 !important;
+  background: rgba(10, 12, 22, 0.65) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  border-top: 1px solid rgba(196, 181, 253, 0.18) !important;
+  z-index: 5 !important;
+  transform: none !important;
+}
   padding: 8px 0 calc(var(--kb-height, 0px) + env(safe-area-inset-bottom) + 8px) 0 !important;
   background: rgba(12, 12, 22, 0.95) !important;
   border-top: 1px solid rgba(196, 181, 253, 0.16) !important;
