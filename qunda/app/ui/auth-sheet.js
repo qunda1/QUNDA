@@ -40,7 +40,7 @@ function fieldError(input) {
 
 export class AuthSheet {
   constructor() {
-    this.sheet = new Sheet({ title: t('signIn'), className: 'auth-sheet', onClose: () => this.#stop() });
+    this.sheet = new Sheet({ title: t('signIn'), className: 'auth-sheet', onClose: () => this.stop() });
     this.viewportListener = null;
     const email = h('input', {
       id: 'auth-email', class: 'field', type: 'email', autocomplete: 'email username', autofillHint: 'email', inputmode: 'email', autocapitalize: 'none',
@@ -395,7 +395,7 @@ export class AuthSheet {
     document.documentElement.style.setProperty('--kb-height', kbValue);
   }
 
-  #stop() {
+  stop() {
     if (this.viewportListener) {
       window.visualViewport?.removeEventListener('resize', this.viewportListener);
       window.visualViewport?.removeEventListener('scroll', this.viewportListener);

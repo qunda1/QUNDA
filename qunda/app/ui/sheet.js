@@ -39,7 +39,7 @@ export class Sheet {
       document.dispatchEvent(new Event('mw:sheetchange'));
     }, 220);
     this.returnFocus?.focus?.({ preventScroll: true });
-    this.onClose?.();
+    if (typeof this.onClose === 'function') this.onClose();
   }
   #swipeToClose() {
     let startY = null;

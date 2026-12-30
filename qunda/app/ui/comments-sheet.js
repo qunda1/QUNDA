@@ -10,7 +10,7 @@ import { h, ago, toast } from './dom.js';
 export class CommentsSheet {
   constructor({ requireLogin }) {
     this.requireLogin = requireLogin;
-    this.sheet = new Sheet({ title: t('comments'), className: 'comments-sheet', onClose: () => this.#stop() });
+    this.sheet = new Sheet({ title: t('comments'), className: 'comments-sheet', onClose: () => this.stop() });
     const backdrop = this.sheet.root.querySelector('.sheet-backdrop');
     if (backdrop) {
       backdrop.style.setProperty('background', 'transparent', 'important');
@@ -37,7 +37,7 @@ export class CommentsSheet {
 
   open(post) {
     this.post = post;
-    this.#stop();
+    this.stop();
     this.editingId = null;
     this.list.replaceChildren(h('p', { class: 'muted center' }, t('loading')));
     this.sheet.title = `${t('comments')} · ${post.comments || 0}`;
@@ -63,7 +63,7 @@ export class CommentsSheet {
     document.documentElement.style.setProperty('--kb-height', kbValue);
   }
 
-  #stop() {
+  stop() {
     this.off?.();
     this.off = null;
     this.offAuth?.();
