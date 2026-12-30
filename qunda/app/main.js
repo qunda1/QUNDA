@@ -432,6 +432,7 @@ function showHome() {
   setNav('home');
   if (location.hash.startsWith('#live')) history.replaceState(null, '', location.pathname);
   feedView.focus();
+  feedView.restoreActivePost();
 }
 function showLive(room = null) {
   if (walkieView.loaded()) walkieView().then(view => view.close());

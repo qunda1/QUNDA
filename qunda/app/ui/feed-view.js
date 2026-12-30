@@ -306,6 +306,26 @@ export class FeedView {
     return Promise.resolve();
   }
   focus() { this.surface.focus({ preventScroll: true }); }
+  restoreActivePost() {
+    if (!this.pager?.items?.length) return;
+    try {
+      const raw = sessionStorage.getItem('mw_app_saved_state') || localStorage.getItem('mw_app_saved_state');
+      const saved = raw ? JSON.parse(raw) : null;
+      if (!saved) return;
+      const items = this.pager.items;
+      let targetIdx = -1;
+      if (saved.postId) targetIdx = items.findIndex(p => p && p.id === saved.postId);
+      if (targetIdx < 0 && Number.isInteger(saved.postIndex) && saved.postIndex > 0 && saved.postIndex < items.length) {
+        targetIdx = saved.postIndex;
+      }
+      if (targetIdx >= 0 && targetIdx !== this.pager.index) {
+        this.pager.goTo(targetIdx, { animate: false });
+        this.interacted = true;
+      }
+    } catch (e) {
+      console.warn('[feed] restoreActivePost skipped', e);
+    }
+  }
 
   paintDownload(slide, post) {
     const button = slide?._refs?.download;

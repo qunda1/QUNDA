@@ -23,8 +23,10 @@ class Playback {
         }
         if (entry.intersectionRatio >= THRESHOLD) {
           this.visible.add(video);
+          this.activeVideo = video;
           this.#play(video);
         } else if (document.visibilityState === 'visible') {
+          if (this.activeVideo === video) this.activeVideo = null;
           this.visible.delete(video);
           if (!video.paused) video.pause();
           if (!entry.isIntersecting || entry.intersectionRatio === 0) {
