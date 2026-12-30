@@ -970,4 +970,52 @@ idle(() => {
   });
   startUpdateCheck();
   initPushNotifications();
+  restoreAppState();
 }, 2500);
+
+function saveAppState() {
+  try {
+    const exploreView = $('exploreView');
+    const state = {
+      view: shell.dataset.view || 'home',
+      scope: feedView.scope || scope || 'foryou',
+      postId: feedView.pager?.current?.id || null,
+      postIndex: feedView.pager?.index || 0,
+      exploreScroll: exploreView ? exploreView.scrollTop : 0,
+      timestamp: Date.now(),
+    };
+    const json = JSON.stringify(state);
+    sessionStorage.setItem('mw_app_saved_state', json);
+    localStorage.setItem('mw_app_saved_state', json);
+    history.replaceState(state, '', location.href);
+  } catch (e) {
+    console.warn('[state] saveAppState skipped:', e);
+  }
+}
+
+function restoreAppState() {
+  try {
+    const raw = sessionStorage.getItem('mw_app_saved_state') || localStorage.getItem('mw_app_saved_state');
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (!saved || typeof saved !== 'object') return;
+
+    if (saved.exploreScroll && $('exploreView')) {
+      $('exploreView').scrollTop = saved.exploreScroll;
+    }
+  } catch (e) {
+    console.warn('[state] restoreAppState skipped:', e);
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    saveAppState();
+  } else if (document.visibilityState === 'visible') {
+    restoreAppState();
+  }
+});
+window.addEventListener('pagehide', () => saveAppState());
+window.addEventListener('freeze', () => saveAppState());
+window.addEventListener('pageshow', () => restoreAppState());
+window.addEventListener('resume', () => restoreAppState());

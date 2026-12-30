@@ -111,6 +111,17 @@ export class FeedView {
         const item = this.pager.items[index];
         this.#trackView(item);
         if (item?.kind === 'ad') this.promoModule?.adImpression(item.ad);
+        try {
+          const state = {
+            view: document.getElementById('shell')?.dataset.view || 'home',
+            scope: this.scope || 'foryou',
+            postId: item?.id || null,
+            postIndex: index,
+            timestamp: Date.now(),
+          };
+          sessionStorage.setItem('mw_app_saved_state', JSON.stringify(state));
+          localStorage.setItem('mw_app_saved_state', JSON.stringify(state));
+        } catch { /* WebView safe */ }
       },
       onNearEnd: () => this.source?.more().catch(error => {
         console.warn('[feed] next page could not be loaded', error);
@@ -457,6 +468,27 @@ export class FeedView {
       }
     }
     this.pager.setItems(items);
+    if (!this.restoredState && items.length) {
+      this.restoredState = true;
+      try {
+        const raw = sessionStorage.getItem('mw_app_saved_state') || localStorage.getItem('mw_app_saved_state');
+        const saved = raw ? JSON.parse(raw) : null;
+        if (saved && (saved.scope === this.scope || !saved.scope)) {
+          if (saved.postId && items.some(p => p.id === saved.postId)) {
+            const targetIdx = items.findIndex(p => p.id === saved.postId);
+            if (targetIdx >= 0) {
+              this.pager.goTo(targetIdx, { animate: false });
+              this.interacted = true;
+            }
+          } else if (Number.isInteger(saved.postIndex) && saved.postIndex > 0 && saved.postIndex < items.length) {
+            this.pager.goTo(saved.postIndex, { animate: false });
+            this.interacted = true;
+          }
+        }
+      } catch (e) {
+        console.warn('[feed] active post restoration skipped', e);
+      }
+    }
     this.#updateOfflineNotice();
     if (items.length) {
       this.#setStatus(null);
