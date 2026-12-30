@@ -113,6 +113,7 @@ function liveChrome({ host = false } = {}) {
   const hostActions = host ? h('nav', { class: 'live-controls-bar live-host-actions', 'data-no-swipe': true, 'aria-label': t('liveControls') },
     h('div', { class: 'live-host-layouts-action' }, hostAction('multi-guest', t('layouts') || t('multiGuest') || 'Layouts', '▦')),
     requestsContainer,
+    hostAction('mic', t('mute') || 'Mute', icon.mic),
     hostAction('voice', t('effects') || 'Effects', '✦'),
     hostAction('share', t('share') || 'Share', icon.share),
     hostAction('settings', t('moreOptions') || '...', '···')) : null;
@@ -389,16 +390,25 @@ function paintStageButton(slide, session) {
 function paintMedia(slide, media) {
   const r = slide._refs;
   if (!media) return;
-  const micLabel = media.hostMuted ? t('guestMutedByHost') : media.mic ? t('muteMyMic') : t('unmuteMyMic');
-  r.micBtn.classList.toggle('off', !media.mic);
-  r.micBtn.classList.toggle('locked', !!media.hostMuted);
-  r.micBtn.innerHTML = media.mic ? icon.mic : icon.muted;
-  r.micBtn.setAttribute('aria-pressed', String(!media.mic));
-  r.micBtn.setAttribute('aria-label', micLabel); r.micBtn.title = micLabel;
-  const camLabel = media.camera ? t('cameraOffAction') : t('cameraOnAction');
-  r.camBtn.classList.toggle('off', !media.camera);
-  r.camBtn.setAttribute('aria-pressed', String(!media.camera));
-  r.camBtn.setAttribute('aria-label', camLabel); r.camBtn.title = camLabel;
+  const isMuted = !media.mic;
+  const micLabel = media.hostMuted ? t('guestMutedByHost') : isMuted ? (t('unmuteMyMic') || 'Unmute') : (t('muteMyMic') || 'Mute');
+  slide.querySelectorAll('[data-act="mic"]').forEach(btn => {
+    btn.classList.toggle('off', isMuted);
+    btn.classList.toggle('locked', !!media.hostMuted);
+    btn.setAttribute('aria-pressed', String(isMuted));
+    btn.setAttribute('aria-label', micLabel);
+    btn.title = micLabel;
+    const iconSpan = btn.querySelector('span[aria-hidden="true"]') || btn;
+    iconSpan.innerHTML = isMuted ? icon.muted : icon.mic;
+    const labelSmall = btn.querySelector('small');
+    if (labelSmall) labelSmall.textContent = isMuted ? (t('unmute') || 'Unmute') : (t('mute') || 'Mute');
+  });
+  if (r.camBtn) {
+    const camLabel = media.camera ? t('cameraOffAction') : t('cameraOnAction');
+    r.camBtn.classList.toggle('off', !media.camera);
+    r.camBtn.setAttribute('aria-pressed', String(!media.camera));
+    r.camBtn.setAttribute('aria-label', camLabel); r.camBtn.title = camLabel;
+  }
 }
 
 const REQUESTS_SHOWN = 3;
