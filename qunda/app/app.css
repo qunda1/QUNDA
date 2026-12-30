@@ -708,37 +708,107 @@ html[data-view="home"].feed-clean-active .bottombar {
 .live-bar-host > .icon-btn.gift { color: #ffc93c; border-color: rgba(255,201,60,.36); }
 .live-bar-host > .icon-btn.like { color: var(--accent); }
 
-/* ---- LIVE room root frozen container height ---- */
+/* ---- LIVE room root & overlay root (Host + Guest stage never resizes or shifts) ---- */
 .live-room-root,
 .live-view,
 .live-pager,
 .slide.live-slide {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  height: 100dvh;
-  max-height: 100dvh;
-  overflow: hidden;
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  overflow: hidden !important;
 }
 
-/* ---- LIVE soft keyboard adjustments (visualViewport + Android WebView overlay) ---- */
+.live-stage,
+.live-host-cell,
+.live-grid,
+.live-slide .live-grid,
+.keyboard-open .live-stage,
+body.live-keyboard-open .live-stage,
+.keyboard-open .live-grid,
+body.live-keyboard-open .live-grid {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  transform: none !important;
+  padding-bottom: 0 !important;
+  overflow: hidden !important;
+}
+
+.live-stage .live-track,
+.keyboard-open .live-stage .live-track,
+body.live-keyboard-open .live-stage .live-track {
+  position: absolute !important;
+  z-index: 1 !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  object-fit: cover !important;
+  object-position: center !important;
+  transform: none !important;
+}
+
+.live-overlay-root {
+  position: fixed !important;
+  inset: 0 !important;
+  pointer-events: none !important;
+  z-index: 60 !important;
+}
+
+.live-overlay-root > * {
+  pointer-events: auto;
+}
+
+.live-footer-stack {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: var(--nav-h, 0px);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 10px max(8px, env(safe-area-inset-bottom));
+  background: linear-gradient(to top, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.18) 65%, transparent 100%);
+  pointer-events: none;
+}
+
+/* ---- LIVE soft keyboard overlay adjustments ---- */
 :root {
   --kb-height: 0px;
 }
 
 .keyboard-open .live-footer-stack,
 body.live-keyboard-open .live-footer-stack {
-  bottom: calc(var(--kb-height, 0px) + 4px) !important;
+  bottom: calc(var(--kb-height, 0px) + 6px) !important;
   padding-bottom: max(6px, env(safe-area-inset-bottom)) !important;
   transition: bottom 0.15s cubic-bezier(0, 0, 0.2, 1);
+}
+
+.keyboard-open .live-bar-host,
+body.live-keyboard-open .live-bar-host,
+.keyboard-open .live-bar,
+body.live-keyboard-open .live-bar {
+  background: rgba(10, 10, 16, 0.92) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  border-radius: 99px;
+  padding: 4px 8px;
+  pointer-events: auto !important;
 }
 
 .keyboard-open .live-comments,
 body.live-keyboard-open .live-comments,
 .keyboard-open .live-chat-feed,
 body.live-keyboard-open .live-chat-feed {
-  max-height: 85px !important;
+  max-height: 70px !important;
 }
 
 .keyboard-open .live-controls-bar,
@@ -750,25 +820,6 @@ body.live-keyboard-open .bottom-nav {
   display: none !important;
   opacity: 0 !important;
   pointer-events: none !important;
-}
-
-.live-stage,
-.live-slide[data-tiles="1"] .live-stage,
-.keyboard-open .live-stage,
-body.live-keyboard-open .live-stage {
-  position: fixed !important;
-  inset: 0 !important;
-  bottom: 0 !important;
-  width: 100vw !important;
-  height: 100dvh !important;
-  padding-bottom: 0 !important;
-  overflow: hidden !important;
-}
-
-.keyboard-open .live-stage .live-track,
-body.live-keyboard-open .live-stage .live-track {
-  object-fit: cover !important;
-  object-position: center !important;
 }
 .host-stage .live-hearts { right: 14px; bottom: calc(215px + env(safe-area-inset-bottom)); }
 .lc-host-media-bar { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0; }

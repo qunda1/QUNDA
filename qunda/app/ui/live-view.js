@@ -118,15 +118,18 @@ function liveChrome({ host = false } = {}) {
     hostAction('share', t('share') || 'Share', icon.share),
     hostAction('settings', t('moreOptions') || '...', '···')) : null;
   const hostFooterStack = host
-    ? h('div', { class: 'live-footer-stack', 'data-no-swipe': true }, comments, hostActions, bar)
+    ? h('div', { class: 'live-overlay-root live-footer-stack', 'data-no-swipe': true }, comments, hostActions, bar)
     : null;
+  const viewerFooterStack = host
+    ? null
+    : h('div', { class: 'live-overlay-root live-footer-stack', 'data-no-swipe': true }, comments, bar);
   const hostNotices = null;
   const top = h('div', { class: 'live-top' },
     h('div', { class: 'live-host', 'data-act': 'profile' }, avatarNode, h('div', {}, name, h('small', { class: 'live-tag' }, t('live'))), host ? null : follow),
     viewers, sound, close);
   const node = host
     ? h('section', { class: 'slide live-slide' }, grid, brandMark('live'), h('div', { class: 'shade' }), resting, top, pinned, hearts, banner, state, requests, hostNotices, hostFooterStack)
-    : h('section', { class: 'slide live-slide' }, grid, brandMark('live'), h('div', { class: 'shade' }), resting, top, tools, entryChoice, pinned, comments, hearts, banner, state, bar);
+    : h('section', { class: 'slide live-slide' }, grid, brandMark('live'), h('div', { class: 'shade' }), resting, top, tools, entryChoice, pinned, hearts, banner, state, viewerFooterStack);
   node._refs = { avatarNode, name, follow, viewers: viewers.querySelector('b'), viewersWrap: viewers, sound, cover, background, stage, stageBackdrop, guests, grid, hostLabel, requests, pinned, comments, hearts, banner, state, resting, input, form, tools, micBtn, voiceBtn, camBtn, stageBtn, stageLabel, entryChoice, choiceCount: entryChoice?.querySelector('.live-entry-choice-count'), giftBtn, likeBtn, guestsBadge, requestsBadge, seatCount };
   // Re-arrange the grid whenever a guest tile appears or leaves (tiles come from both room status and video tracks).
   new MutationObserver(() => layoutGrid(node)).observe(guests, { childList: true });
@@ -1109,7 +1112,13 @@ export class LiveView {
     }
     this.surface.addEventListener('focusin', event => {
       if (event.target.matches('input, textarea')) {
+        event.preventDefault?.();
         const slide = event.target.closest('.slide') || this.activeSlide || document.body;
+        if (slide) slide.scrollTop = 0;
+        if (this.surface) this.surface.scrollTop = 0;
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+        window.scrollTo(0, 0);
         syncKeyboardHeight(slide);
       }
     });
@@ -1121,6 +1130,14 @@ export class LiveView {
         }, 120);
       }
     });
+    const preventParentScroll = () => {
+      if (document.body.classList.contains('live-keyboard-open')) {
+        window.scrollTo(0, 0);
+        if (this.surface) this.surface.scrollTop = 0;
+        if (this.activeSlide) this.activeSlide.scrollTop = 0;
+      }
+    };
+    window.addEventListener('scroll', preventParentScroll, { passive: true });
     this.surface.addEventListener('submit', event => {
       event.preventDefault();
       const input = event.target.querySelector('input');
