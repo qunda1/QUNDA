@@ -201,7 +201,7 @@ const appVersion = { buildId, updatedAt: new Date().toISOString() };
 writeFileSync(join(out, 'qunda', 'app', 'app-version.json'), `${JSON.stringify(appVersion, null, 2)}\n`);
 const workerPath = join(out, 'qunda', 'sw.js');
 const workerSource = readFileSync(workerPath, 'utf8');
-if (!workerSource.includes("const CACHE='qunda-v286-css-direct-bypass';")) {
+if (!workerSource.includes("const CACHE='qunda-v287-masiyatunda-domain';")) {
   throw new Error('The QUNDA service worker cache version must be explicitly updated when the app shell changes.');
 }
 
@@ -253,10 +253,8 @@ if (sourceApkBytes) {
   if (apkPageHtml === apkPageSource) throw new Error('Could not configure the verified APK download page.');
   writeFileSync(apkPage, apkPageHtml);
   if (release) {
-    const versionedApk = `QUNDA-${release.versionCode}.apk`;
-    writeFileSync(join(downloads, versionedApk), sourceApkBytes);
-    const versionedApkUrl = `/qunda/download/${versionedApk}`;
-    writeFileSync(join(downloads, 'version.json'), `${JSON.stringify({ ...release, url: versionedApkUrl, apk: versionedApkUrl }, null, 2)}\n`);
+    const stableApkUrl = '/qunda/download/QUNDA.apk';
+    writeFileSync(join(downloads, 'version.json'), `${JSON.stringify({ ...release, url: stableApkUrl, apk: stableApkUrl }, null, 2)}\n`);
   }
   const homePagePath = join(out, 'index.html');
   const homePage = readFileSync(homePagePath, 'utf8');
@@ -310,11 +308,6 @@ ${sourceApkBytes ? `/qunda/download/QUNDA.apk
   Content-Type: application/vnd.android.package-archive
   Content-Disposition: attachment; filename="QUNDA.apk"
   Accept-Ranges: bytes
-  Cache-Control: public, max-age=0, must-revalidate, no-transform` : ''}${release ? `
-/qunda/download/QUNDA-${release.versionCode}.apk
-  Content-Type: application/vnd.android.package-archive
-  Content-Disposition: attachment; filename="QUNDA-${release.versionCode}.apk"
-  Accept-Ranges: bytes
-  Cache-Control: public, max-age=31536000, immutable, no-transform` : ''}
+  Cache-Control: public, max-age=0, must-revalidate, no-transform` : ''}
 `);
 console.log(`${process.env.NETLIFY === 'true' ? 'Netlify' : 'Cloudflare Pages'} build written to dist/.`);
