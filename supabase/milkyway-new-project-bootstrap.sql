@@ -5,34 +5,35 @@
 -- Storage/R2 notes and the non-Supabase Netlify DB objects are documented at the end.
 
 -- Exhaustive public-schema object-name inventory. Table column definitions and policies follow below.
--- Tables (78):
---   admin_audit_logs, artist_profiles, arts_gallery, careers, chat_messages, customer_messages, customer_notifications, customer_profiles
---   customer_quotes, group_join_requests, group_members, groups, job_applications, job_requests, leaders, mw_account_private
---   mw_ad_campaigns, mw_ad_dismissals, mw_blocks, mw_comment_extras, mw_creator_pins, mw_creator_services, mw_dm_call_signals, mw_dm_calls
---   mw_dm_ephemeral_payloads, mw_dm_group_blocks, mw_dm_group_members, mw_dm_group_messages, mw_dm_group_reads, mw_dm_groups, mw_echoes, mw_fcm_devices
---   mw_follow_notifications, mw_follow_requests, mw_follows, mw_gift_catalog, mw_gift_events, mw_group_recruitment_posts, mw_live_alerts, mw_live_history_archive
---   mw_live_room_likes, mw_live_room_members, mw_live_room_messages, mw_live_room_settings, mw_message_hides, mw_messages, mw_notification_preferences, mw_post_audience
---   mw_post_extras, mw_post_files, mw_post_notifications, mw_post_views, mw_post_watermarks, mw_posts, mw_profiles, mw_push_subscriptions
---   mw_reposts, mw_room_cleanup_queue, mw_saves, mw_service_inquiries, mw_signals, mw_story_views, mw_suspension_appeals, mw_suspensions
---   mw_user_preferences, mw_video_live_sessions, mw_wallet_google_play_purchases, mw_wallet_ledger, mw_wallet_settings, mw_wallet_topup_codes, mw_wallet_topups, mw_wallet_withdrawals
---   mw_wallets, news, posts, project_updates, site_media, visitor_events
+-- Tables (82):
+--   admin_audit_logs, artist_profiles, arts_gallery, careers, chat_messages, coin_ledger, coin_wallets, customer_messages
+--   customer_notifications, customer_profiles, customer_quotes, group_join_requests, group_members, groups, job_applications, job_requests
+--   leaders, mw_account_private, mw_ad_campaigns, mw_ad_dismissals, mw_blocks, mw_comment_extras, mw_creator_pins, mw_creator_services
+--   mw_dm_call_signals, mw_dm_calls, mw_dm_ephemeral_payloads, mw_dm_group_blocks, mw_dm_group_members, mw_dm_group_messages, mw_dm_group_reads, mw_dm_groups
+--   mw_echoes, mw_fcm_devices, mw_follow_notifications, mw_follow_requests, mw_follows, mw_gift_catalog, mw_gift_events, mw_group_recruitment_posts
+--   mw_live_alerts, mw_live_history_archive, mw_live_room_likes, mw_live_room_members, mw_live_room_messages, mw_live_room_settings, mw_message_hides, mw_messages
+--   mw_notification_preferences, mw_post_audience, mw_post_extras, mw_post_files, mw_post_notifications, mw_post_views, mw_post_watermarks, mw_posts
+--   mw_profiles, mw_push_subscriptions, mw_reposts, mw_room_cleanup_queue, mw_saves, mw_service_inquiries, mw_signals, mw_story_views
+--   mw_suspension_appeals, mw_suspensions, mw_user_preferences, mw_video_live_sessions, mw_wallet_google_play_purchases, mw_wallet_ledger, mw_wallet_settings, mw_wallet_topup_codes
+--   mw_wallet_topups, mw_wallet_withdrawals, mw_wallets, news, payout_requests, play_purchases, posts, project_updates
+--   site_media, visitor_events
 -- Views (1):
 --   follows
--- Functions/RPCs (105):
---   get_public_artist_profiles, mw_accept_follow_request, mw_account_status, mw_active_ads, mw_ad_event, mw_admin_appeals, mw_admin_delete_post, mw_admin_end_live
---   mw_admin_resolve_appeal, mw_admin_restore, mw_admin_suspend, mw_admin_users, mw_claim_signup_phone, mw_cleanup_post_children, mw_create_auth_profile, mw_delete_post
---   mw_dismiss_ad, mw_dm_call_notification_read, mw_dm_contact_allowed, mw_dm_ephemeral_media_allowed, mw_dm_group_mark_read, mw_dm_is_group_admin, mw_dm_is_group_member, mw_fcm_device_register
---   mw_find_accounts_by_phone, mw_follow_push_relay, mw_get_preferences, mw_group_add_members, mw_group_create, mw_group_create_advanced, mw_group_delete, mw_group_join
---   mw_group_join_request_decide, mw_group_join_request_submit, mw_group_join_requests_for_group, mw_group_leave, mw_group_recruitment_feed, mw_group_recruitment_is_visible, mw_group_recruitment_post_for_admin, mw_group_recruitment_post_upsert
---   mw_group_remove_member, mw_group_set_role, mw_group_unblock, mw_group_update, mw_group_update_settings, mw_guard_profile_privileges, mw_guard_profile_username, mw_is_admin
---   mw_is_live_host, mw_live_announce, mw_live_notification_recipients, mw_live_room_allocate_guest_seat, mw_live_room_gift_status, mw_live_room_is_active, mw_live_room_like_status, mw_live_room_request
---   mw_live_room_send_like, mw_live_room_send_message, mw_message_complete_once, mw_message_consume_once, mw_message_delete_for_everyone, mw_message_edit, mw_message_release_once, mw_message_send_once
---   mw_notify_new_follower, mw_notify_post_followers, mw_owner_audiences, mw_post_audiences, mw_post_visible, mw_privacy_capabilities, mw_privacy_flags, mw_profile_posts_visible
---   mw_push_delivery_relay, mw_push_subscription_register, mw_repost, mw_room_cleanup_claim, mw_room_cleanup_complete, mw_room_cleanup_enqueue, mw_room_cleanup_retry, mw_set_post_audience
---   mw_set_preferences, mw_submit_appeal, mw_wallet_admin_settings, mw_wallet_admin_summary, mw_wallet_admin_topup, mw_wallet_admin_topups, mw_wallet_admin_withdrawal, mw_wallet_admin_withdrawals
---   mw_wallet_apply, mw_wallet_catalog, mw_wallet_clean_phone, mw_wallet_coins, mw_wallet_credit_google_play, mw_wallet_guard_ledger, mw_wallet_overview, mw_wallet_redeem_code
---   mw_wallet_request_topup, mw_wallet_request_withdrawal, mw_wallet_require_admin, mw_wallet_send_gift, mw_wallet_set_country, mw_wallet_uid, mw_watch_party_channel_access, q_public_group_is_admin
---   q_schema_touch_updated_at
+-- Functions/RPCs (107):
+--   get_public_artist_profiles, get_unread_messages_count, mw_accept_follow_request, mw_account_status, mw_active_ads, mw_ad_event, mw_admin_appeals, mw_admin_delete_post
+--   mw_admin_end_live, mw_admin_resolve_appeal, mw_admin_restore, mw_admin_suspend, mw_admin_users, mw_claim_signup_phone, mw_cleanup_post_children, mw_create_auth_profile
+--   mw_delete_post, mw_dismiss_ad, mw_dm_call_notification_read, mw_dm_contact_allowed, mw_dm_ephemeral_media_allowed, mw_dm_group_mark_read, mw_dm_is_group_admin, mw_dm_is_group_member
+--   mw_fcm_device_register, mw_find_accounts_by_phone, mw_follow_push_relay, mw_get_preferences, mw_group_add_members, mw_group_create, mw_group_create_advanced, mw_group_delete
+--   mw_group_join, mw_group_join_request_decide, mw_group_join_request_submit, mw_group_join_requests_for_group, mw_group_leave, mw_group_recruitment_feed, mw_group_recruitment_is_visible, mw_group_recruitment_post_for_admin
+--   mw_group_recruitment_post_upsert, mw_group_remove_member, mw_group_set_role, mw_group_unblock, mw_group_update, mw_group_update_settings, mw_guard_profile_privileges, mw_guard_profile_username
+--   mw_is_admin, mw_is_live_host, mw_live_announce, mw_live_notification_recipients, mw_live_room_allocate_guest_seat, mw_live_room_gift_status, mw_live_room_is_active, mw_live_room_like_status
+--   mw_live_room_request, mw_live_room_send_like, mw_live_room_send_message, mw_message_complete_once, mw_message_consume_once, mw_message_delete_for_everyone, mw_message_edit, mw_message_release_once
+--   mw_message_send_once, mw_notify_new_follower, mw_notify_post_followers, mw_owner_audiences, mw_post_audiences, mw_post_visible, mw_privacy_capabilities, mw_privacy_flags
+--   mw_profile_posts_visible, mw_push_delivery_relay, mw_push_subscription_register, mw_repost, mw_room_cleanup_claim, mw_room_cleanup_complete, mw_room_cleanup_enqueue, mw_room_cleanup_retry
+--   mw_set_post_audience, mw_set_preferences, mw_submit_appeal, mw_wallet_admin_settings, mw_wallet_admin_summary, mw_wallet_admin_topup, mw_wallet_admin_topups, mw_wallet_admin_withdrawal
+--   mw_wallet_admin_withdrawals, mw_wallet_apply, mw_wallet_catalog, mw_wallet_clean_phone, mw_wallet_coins, mw_wallet_credit_google_play, mw_wallet_guard_ledger, mw_wallet_overview
+--   mw_wallet_redeem_code, mw_wallet_request_topup, mw_wallet_request_withdrawal, mw_wallet_require_admin, mw_wallet_send_gift, mw_wallet_set_country, mw_wallet_uid, mw_watch_party_channel_access
+--   q_public_group_is_admin, q_schema_touch_updated_at, request_gift_payout
 -- Media: Cloudflare R2 bindings (R2_BUCKET, R2_PRIVATE_BUCKET); no Supabase Storage buckets.
 
 
@@ -739,7 +740,6 @@ drop trigger if exists mw_guard_profile_privileges on public.mw_profiles;
 create trigger mw_guard_profile_privileges
 before insert or update on public.mw_profiles
 for each row execute function public.mw_guard_profile_privileges();
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -807,7 +807,6 @@ as $$
 $$;
 revoke all on function public.mw_privacy_capabilities() from public;
 grant execute on function public.mw_privacy_capabilities() to authenticated;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -817,7 +816,6 @@ grant delete on public.mw_messages to authenticated;
 drop policy if exists mw_messages_delete_sender on public.mw_messages;
 create policy mw_messages_delete_sender on public.mw_messages
 for delete to authenticated using (sender_id = auth.uid());
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -853,7 +851,6 @@ grant execute on function public.mw_live_notification_recipients(uuid, uuid) to 
 -- ===============================================================================================================
 -- MilkyWay: owners always see their own posts; only owners can edit or delete them.
 -- Run once in the Supabase dashboard → SQL Editor (project fqruvgmwvxfqghuamdcq). Safe to run again.
-
 -- Gallery self-view fix: mw_profile_posts_visible() needs a matching mw_profiles row, so an owner whose profile row was
 -- missing, renamed or blocked by a stale check could not read their own posts. The author now always reads their own rows,
 -- and everyone else still goes through the private-account / block rules.
@@ -874,7 +871,6 @@ with check (author_id::text = auth.uid()::text);
 drop policy if exists mw_posts_delete on public.mw_posts;
 create policy mw_posts_delete on public.mw_posts for delete to authenticated
 using (author_id::text = auth.uid()::text);
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -966,7 +962,6 @@ notify pgrst, 'reload schema';
 -- MilkyWay account API (api/milkyway-account.js): preferences, private account details, suspensions and appeals,
 -- advertising, story views, post watermarks and live-history archiving.
 -- Idempotent. Every function checks auth.uid() itself; administrator checks use public.mw_is_admin().
-
 create extension if not exists pgcrypto;
 
 -- Profile columns used by the privacy settings (already present on most projects).
@@ -1411,7 +1406,6 @@ grant select, insert, update, delete on public.mw_user_preferences, public.mw_ac
 grant select on public.mw_suspensions, public.mw_suspension_appeals, public.mw_ad_dismissals to authenticated;
 grant select on public.mw_post_watermarks to anon;
 grant select, insert, delete on public.mw_post_watermarks to authenticated;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -1878,7 +1872,6 @@ grant select, insert, delete on public.mw_post_files to authenticated;
 -- Clients have SELECT-only access to their own rows; no direct insert/update/delete is granted.
 -- Amounts are numeric(18,2) because gifts start at 0.1 coin and the creator share is net of the platform cut.
 -- Requires public.mw_is_admin() from 20261012_milkyway_admin_access.sql.
-
 create table if not exists public.mw_wallet_settings (
   id smallint primary key default 1 check (id = 1),
   payment_instructions text not null default '',
@@ -2461,7 +2454,6 @@ end;
 $$;
 -- The payment details shown before sign-in are public by design.
 grant execute on function public.mw_wallet_catalog() to anon;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -2552,7 +2544,6 @@ create policy mw_live_messages_host on public.mw_live_room_messages for update t
 -- supabase/migrations/20261109_milkyway_message_delete_permissions.sql
 -- ===============================================================================================================
 -- Keep direct and group message deletion available only to the message sender.
-
 alter table public.mw_messages enable row level security;
 alter table public.mw_dm_group_messages enable row level security;
 
@@ -2565,7 +2556,6 @@ for delete to authenticated using (sender_id = auth.uid());
 drop policy if exists mw_dm_group_messages_delete on public.mw_dm_group_messages;
 create policy mw_dm_group_messages_delete on public.mw_dm_group_messages
 for delete to authenticated using (sender_id = auth.uid());
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -2648,7 +2638,6 @@ notify pgrst, 'reload schema';
 -- Saving a post inserts { post_id, user_id } as the signed-in user (upsert with "ignore duplicates"). The table had no
 -- usable INSERT policy for that, so every save was refused. This resets mw_saves to one clear set of rules:
 -- people read, add and remove only their own saves. Idempotent: safe to run more than once.
-
 create table if not exists public.mw_saves (
   post_id uuid not null,
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
@@ -2704,7 +2693,6 @@ notify pgrst, 'reload schema';
 -- ===============================================================================================================
 -- Public Orbit reads include all posts from public profiles while the existing privacy and audience policies still gate
 -- private accounts, blocked relationships, followers-only posts and only-me posts.
-
 alter table public.mw_posts enable row level security;
 grant select on public.mw_posts to anon, authenticated;
 drop policy if exists mw_posts_orbit_read on public.mw_posts;
@@ -2721,7 +2709,6 @@ begin
     alter publication supabase_realtime add table public.mw_posts;
   end if;
 end $$;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -2729,7 +2716,6 @@ notify pgrst, 'reload schema';
 -- ===============================================================================================================
 -- MilkyWay owner dashboard: the app owner (mw_is_admin()) can remove any post and end any LIVE from the in-app Admin panel.
 -- Idempotent. Included in supabase/milkyway-schema-repair.sql.
-
 create or replace function public.mw_admin_delete_post(p_post uuid)
 returns void language plpgsql security definer set search_path = public as $$
 begin
@@ -2758,7 +2744,6 @@ grant execute on function public.mw_admin_end_live(text) to authenticated;
 -- supabase/migrations/20261117_milkyway_live_settings_and_post_notifications.sql
 -- ===============================================================================================================
 -- Repair drifted LIVE settings columns and publish per-follower post notifications over Supabase Realtime.
-
 alter table public.mw_live_room_settings
   add column if not exists host_id uuid,
   add column if not exists settings jsonb not null default '{}'::jsonb,
@@ -2863,14 +2848,12 @@ begin
     alter publication supabase_realtime add table public.mw_post_notifications;
   end if;
 end $$;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261117_milkyway_live_settings_host_id.sql
 -- ===============================================================================================================
 -- Repair drifted LIVE settings schemas where host_id was missing.
-
 alter table public.mw_live_room_settings
   add column if not exists host_id uuid;
 
@@ -2894,14 +2877,12 @@ create policy mw_live_settings_host on public.mw_live_room_settings
   with check (public.mw_is_live_host(room_name) and host_id = auth.uid());
 
 grant select, insert, update, delete on public.mw_live_room_settings to authenticated;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261117_milkyway_live_upsert_keys.sql
 -- ===============================================================================================================
 -- Repair uniqueness drift for LIVE room member and settings UPSERT conflict targets.
-
 -- A room has one current row per member. Keep the most recently updated state if an older
 -- deployment allowed duplicate rows before installing the composite uniqueness key.
 delete from public.mw_live_room_members as member
@@ -2934,14 +2915,12 @@ where setting.ctid = duplicate.ctid
 
 create unique index if not exists mw_live_room_settings_room_name_uidx
   on public.mw_live_room_settings (room_name);
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261117_milkyway_post_slideshows.sql
 -- ===============================================================================================================
 -- Optional slideshow and soundtrack metadata for posts. Existing single-media posts remain unchanged.
-
 alter table public.mw_posts
   add column if not exists media_items jsonb not null default '[]'::jsonb,
   add column if not exists audio_url text,
@@ -2971,14 +2950,12 @@ alter table public.mw_posts
 
 alter table public.mw_posts
   validate constraint mw_posts_slideshow_style_check;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261118_milkyway_slideshow_transitions.sql
 -- ===============================================================================================================
 -- Add lightweight transition choices for photo slideshows.
-
 alter table public.mw_posts
   add column if not exists slideshow_style text not null default 'fade';
 
@@ -3000,14 +2977,12 @@ alter table public.mw_posts
 
 alter table public.mw_posts
   validate constraint mw_posts_slideshow_style_check;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261119_milkyway_media_previews.sql
 -- ===============================================================================================================
 -- Store small feed/profile renditions separately from full-resolution post media.
-
 alter table public.mw_posts
   add column if not exists media_preview_items jsonb not null default '[]'::jsonb;
 
@@ -3019,7 +2994,6 @@ where media_preview_items is null
 alter table public.mw_posts
   alter column media_preview_items set default '[]'::jsonb,
   alter column media_preview_items set not null;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -3141,7 +3115,6 @@ revoke all on function public.mw_wallet_credit_google_play(uuid, text, text, tex
   from public, anon, authenticated;
 grant execute on function public.mw_wallet_credit_google_play(uuid, text, text, text, numeric)
   to service_role;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -3360,14 +3333,12 @@ create trigger mw_posts_notify_followers_on_publish
   for each row
   when (new.scheduled_at is null)
   execute function public.mw_notify_post_followers();
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261123_milkyway_dm_calls_schema.sql
 -- ===============================================================================================================
 -- Repair deployments where the DM calls table was created without the columns used by the call client.
-
 alter table public.mw_dm_calls
   add column if not exists caller_id uuid references auth.users(id) on delete cascade,
   add column if not exists callee_id uuid references auth.users(id) on delete cascade,
@@ -3385,7 +3356,6 @@ alter table public.mw_dm_calls
 
 create index if not exists mw_dm_calls_incoming_idx
   on public.mw_dm_calls (callee_id, status, created_at desc);
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -3458,7 +3428,6 @@ notify pgrst, 'reload schema';
 -- supabase/migrations/20261124_milkyway_live_member_updated_at.sql
 -- ===============================================================================================================
 -- Repair deployments where LIVE room members are missing the timestamp used by the API ordering and updates.
-
 alter table public.mw_live_room_members
   add column if not exists updated_at timestamptz default now();
 
@@ -3472,7 +3441,6 @@ alter table public.mw_live_room_members
 
 create index if not exists mw_live_room_members_updated_idx
   on public.mw_live_room_members (room_name, updated_at desc);
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -3684,7 +3652,6 @@ notify pgrst, 'reload schema';
 -- supabase/migrations/20261125_milkyway_live_room_rls.sql
 -- ===============================================================================================================
 -- Ensure authenticated LIVE participants have table privileges while RLS limits each operation to active rooms.
-
 create or replace function public.mw_live_room_is_active(room text)
 returns boolean
 language sql
@@ -3760,7 +3727,6 @@ drop policy if exists mw_live_messages_delete_host on public.mw_live_room_messag
 create policy mw_live_messages_delete_host on public.mw_live_room_messages
   for delete to authenticated
   using (public.mw_live_room_is_active(room_name) and public.mw_is_live_host(room_name));
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -4227,14 +4193,12 @@ end
 $$;
 revoke all on function public.mw_live_room_gift_status(uuid, text, uuid) from public, anon;
 grant execute on function public.mw_live_room_gift_status(uuid, text, uuid) to authenticated;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261127_milkyway_creator_services_schema_cache.sql
 -- ===============================================================================================================
 -- Repair deployments where Creator Studio table creation was skipped or partially applied.
-
 create table if not exists public.mw_creator_services (
   id uuid primary key default gen_random_uuid(),
   creator_id uuid not null references auth.users(id) on delete cascade,
@@ -4273,14 +4237,12 @@ create policy mw_creator_services_owner on public.mw_creator_services for all to
 grant usage on schema public to anon, authenticated;
 grant select on public.mw_creator_services to anon, authenticated;
 grant insert, update, delete on public.mw_creator_services to authenticated;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261127_milkyway_push_delivery.sql
 -- ===============================================================================================================
 -- Native FCM devices and server-side push relay for posts and incoming calls.
-
 create extension if not exists pg_net;
 create extension if not exists supabase_vault with schema vault;
 
@@ -4441,14 +4403,12 @@ drop trigger if exists mw_dm_calls_push on public.mw_dm_calls;
 create trigger mw_dm_calls_push
   after insert on public.mw_dm_calls
   for each row execute function public.mw_push_delivery_relay();
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261127_milkyway_room_cleanup_enqueue_schema_cache.sql
 -- ===============================================================================================================
 -- Repair deployments where the authenticated room cleanup RPC was not installed or cached.
-
 create table if not exists public.mw_room_cleanup_queue (
   room_name text primary key,
   requested_by uuid not null references auth.users(id) on delete cascade,
@@ -4508,14 +4468,12 @@ end
 $$;
 revoke all on function public.mw_room_cleanup_enqueue(text) from public, anon;
 grant execute on function public.mw_room_cleanup_enqueue(text) to authenticated;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261128_milkyway_room_cleanup_enqueue_repair.sql
 -- ===============================================================================================================
 -- Reinstall the authenticated DM/live cleanup RPC and refresh PostgREST's function cache.
-
 create table if not exists public.mw_room_cleanup_queue (
   room_name text primary key,
   requested_by uuid not null references auth.users(id) on delete cascade,
@@ -4575,14 +4533,12 @@ end
 $$;
 revoke all on function public.mw_room_cleanup_enqueue(text) from public, anon;
 grant execute on function public.mw_room_cleanup_enqueue(text) to authenticated;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261129_milkyway_post_publish_permissions.sql
 -- ===============================================================================================================
 -- Allow signed-in users to publish their own posts while keeping protected accounts unable to publish.
-
 grant insert (
   author_id, author_name, caption, media_url, media_type,
   media_items, media_preview_items, audio_url, slideshow_style, scheduled_at
@@ -4604,7 +4560,6 @@ create policy mw_posts_insert_own on public.mw_posts
         )
     )
   );
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -4612,7 +4567,6 @@ notify pgrst, 'reload schema';
 -- ===============================================================================================================
 -- Persist guest requests through a narrowly scoped RPC so old/conflicting member RLS rules
 -- cannot turn a valid authenticated request into an opaque PostgREST 403.
-
 create or replace function public.mw_live_room_request(
   p_room_name text,
   p_name text,
@@ -4699,14 +4653,12 @@ $$;
 
 revoke all on function public.mw_live_room_request(text, text, text) from public, anon;
 grant execute on function public.mw_live_room_request(text, text, text) to authenticated;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261130_milkyway_live_member_request_rls.sql
 -- ===============================================================================================================
 -- Make LIVE request/approval access explicit and safe across deployments with stale member policies.
-
 alter table public.mw_live_room_members enable row level security;
 revoke all on public.mw_live_room_members from public, anon;
 grant select, insert, update, delete on public.mw_live_room_members to authenticated;
@@ -4769,7 +4721,6 @@ create policy mw_live_members_host_delete on public.mw_live_room_members
     public.mw_live_room_is_active(room_name)
     and public.mw_is_live_host(room_name)
   );
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -4777,7 +4728,6 @@ notify pgrst, 'reload schema';
 -- ===============================================================================================================
 -- Reinstall the guest-request RPC with text-normalized ID comparisons for databases
 -- where legacy member/session ID columns differ between text and uuid.
-
 create or replace function public.mw_live_room_request(
   p_room_name text,
   p_name text,
@@ -4888,14 +4838,12 @@ $$;
 
 revoke all on function public.mw_live_room_request(text, text, text) from public, anon;
 grant execute on function public.mw_live_room_request(text, text, text) to authenticated;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261202_milkyway_live_member_realtime.sql
 -- ===============================================================================================================
 -- Publish LIVE member changes so hosts receive guest requests and decisions immediately.
-
 do $$
 begin
   if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
@@ -4915,7 +4863,6 @@ $$;
 -- supabase/migrations/20261205_milkyway_live_guest_seat_allocation.sql
 -- ===============================================================================================================
 -- Allocate a guest seat atomically so concurrent joins and host approvals cannot overbook the stage.
-
 create or replace function public.mw_live_room_allocate_guest_seat(
   p_room_name text,
   p_user_id text,
@@ -5039,14 +4986,12 @@ $$;
 
 revoke all on function public.mw_live_room_allocate_guest_seat(text, text, text, text) from public, anon;
 grant execute on function public.mw_live_room_allocate_guest_seat(text, text, text, text) to authenticated;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261206_milkyway_profile_avatar_storage.sql
 -- ===============================================================================================================
 -- Profile media is served from R2 using configured media URLs.
-
 -- ===============================================================================================================
 -- supabase/migrations/20261207_milkyway_dm_group_management.sql
 -- ===============================================================================================================
@@ -5678,7 +5623,6 @@ notify pgrst, 'reload schema';
 -- supabase/migrations/20261209_milkyway_watch_party.sql
 -- ===============================================================================================================
 -- Authorize private Watch Together Realtime channels only for current DM/group participants.
-
 create or replace function public.mw_watch_party_channel_access(p_topic text, p_user uuid)
 returns boolean
 language plpgsql
@@ -5913,7 +5857,6 @@ notify pgrst, 'reload schema';
 -- supabase/migrations/20261213_milkyway_dm_livekit_rooms.sql
 -- ===============================================================================================================
 -- Authorize cleanup for deterministic, participant-pair DM LiveKit rooms.
-
 create or replace function public.mw_room_cleanup_enqueue(p_room_name text)
 returns void
 language plpgsql security definer set search_path = ''
@@ -5961,14 +5904,12 @@ end
 $$;
 revoke all on function public.mw_room_cleanup_enqueue(text) from public, anon;
 grant execute on function public.mw_room_cleanup_enqueue(text) to authenticated;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261214_milkyway_dm_message_push.sql
 -- ===============================================================================================================
 -- Send private, content-free push alerts for newly received direct messages.
-
 create or replace function public.mw_push_delivery_relay()
 returns trigger
 language plpgsql
@@ -6043,7 +5984,6 @@ drop trigger if exists mw_messages_push on public.mw_messages;
 create trigger mw_messages_push
   after insert on public.mw_messages
   for each row execute function public.mw_push_delivery_relay();
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -6289,7 +6229,6 @@ drop trigger if exists mw_follow_notifications_push on public.mw_follow_notifica
 create trigger mw_follow_notifications_push
   after insert on public.mw_follow_notifications
   for each row execute function public.mw_follow_push_relay();
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -6401,7 +6340,6 @@ drop trigger if exists mw_posts_cleanup_children on public.mw_posts;
 create trigger mw_posts_cleanup_children
 before delete on public.mw_posts
 for each row execute function public.mw_cleanup_post_children();
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -6486,7 +6424,6 @@ create policy mw_dm_calls_update on public.mw_dm_calls
 grant select, insert on public.mw_dm_calls to authenticated;
 revoke update on public.mw_dm_calls from authenticated;
 grant update (status, answer, ended_at) on public.mw_dm_calls to authenticated;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -6561,7 +6498,6 @@ grant execute on function public.mw_dm_contact_allowed(uuid, uuid) to authentica
 drop policy if exists mw_messages_send on public.mw_messages;
 create policy mw_messages_send on public.mw_messages for insert to authenticated
   with check (sender_id = auth.uid() and public.mw_dm_contact_allowed(sender_id, receiver_id));
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -6569,7 +6505,6 @@ notify pgrst, 'reload schema';
 -- ===============================================================================================================
 -- Restore the LIVE member table when an earlier migration was not applied, and
 -- keep its indexes, permissions, policies, and realtime publication aligned.
-
 create table if not exists public.mw_live_room_members (
   room_id uuid,
   room_name text not null,
@@ -6809,14 +6744,12 @@ begin
   end if;
 end;
 $$;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261222_milkyway_live_room_settings_columns.sql
 -- ===============================================================================================================
 -- Align multi-guest settings with the live session while preserving the JSON settings used by older clients.
-
 create table if not exists public.mw_live_room_settings (
   room_name text primary key,
   room_id uuid,
@@ -6990,7 +6923,6 @@ create policy mw_live_settings_host on public.mw_live_room_settings
   with check (public.mw_is_live_host(room_name) and host_id = auth.uid());
 revoke all on public.mw_live_room_settings from anon;
 grant select, insert, update, delete on public.mw_live_room_settings to authenticated;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -6998,7 +6930,6 @@ notify pgrst, 'reload schema';
 -- ===============================================================================================================
 -- Delete a direct message through an authenticated, ownership-checked RPC instead of relying on
 -- PostgREST DELETE representation behavior and legacy nullable view_once values.
-
 alter table public.mw_messages
   add column if not exists view_once boolean not null default false;
 
@@ -7060,7 +6991,6 @@ $$;
 
 revoke all on function public.mw_message_delete_for_everyone(uuid) from public, anon;
 grant execute on function public.mw_message_delete_for_everyone(uuid) to authenticated;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -7163,14 +7093,12 @@ begin
   end if;
 end
 $$;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261225_milkyway_orbit_social_schema.sql
 -- ===============================================================================================================
 -- Repair the Orbit comments, likes and saved-post tables used by the web and API clients.
-
 create extension if not exists pgcrypto;
 
 create table if not exists public.mw_echoes (
@@ -7379,7 +7307,6 @@ drop trigger if exists mw_posts_cleanup_children on public.mw_posts;
 create trigger mw_posts_cleanup_children
 before delete on public.mw_posts
 for each row execute function public.mw_cleanup_post_children();
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -7462,7 +7389,6 @@ drop trigger if exists mw_posts_cleanup_children on public.mw_posts;
 create trigger mw_posts_cleanup_children
 before delete on public.mw_posts
 for each row execute function public.mw_cleanup_post_children();
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -7546,7 +7472,6 @@ notify pgrst, 'reload schema';
 -- supabase/migrations/20261228_milkyway_signup_phone_claim.sql
 -- ===============================================================================================================
 -- Claim required signup phone numbers privately and reject duplicates atomically.
-
 create or replace function public.mw_claim_signup_phone()
 returns trigger
 language plpgsql
@@ -7681,7 +7606,6 @@ notify pgrst, 'reload schema';
 -- supabase/migrations/20261231_milkyway_group_create_list_sync.sql
 -- ===============================================================================================================
 -- Keep the advanced group RPC aligned with the tables used by the group list and chat APIs.
-
 alter table public.mw_dm_groups
   add column if not exists caption text not null default '',
   add column if not exists description text not null default '',
@@ -8291,6 +8215,167 @@ create policy mw_user_preferences_owner
 
 revoke all on function public.mw_claim_signup_phone() from public, anon, authenticated;
 notify pgrst, 'reload schema';
+
+-- ===============================================================================================================
+-- supabase/migrations/20270104_milkyway_unread_messages_count.sql
+-- ===============================================================================================================
+-- Migration: Unread messages count view & RPC with RLS
+create or replace function public.get_unread_messages_count()
+returns integer
+security definer
+set search_path = public
+as $$
+begin
+  return (
+    select count(*)::integer
+    from mw_messages
+    where receiver_id = auth.uid()
+      and read_at is null
+      and seen_at is null
+  );
+end;
+$$ language plpgsql;
+
+grant execute on function public.get_unread_messages_count() to authenticated, service_role;
+
+-- ===============================================================================================================
+-- supabase/migrations/20270105_milkyway_mw_messages_soft_delete.sql
+-- ===============================================================================================================
+-- Migration: Add soft-delete columns to mw_messages and update unread count
+alter table public.mw_messages
+  add column if not exists deleted_by_sender boolean default false,
+  add column if not exists deleted_by_receiver boolean default false,
+  add column if not exists deleted_at timestamptz;
+
+create or replace function public.get_unread_messages_count()
+returns integer
+security definer
+set search_path = public
+as $$
+begin
+  return (
+    select count(*)::integer
+    from mw_messages
+    where receiver_id = auth.uid()
+      and read_at is null
+      and seen_at is null
+      and (deleted_by_receiver is not true)
+  );
+end;
+$$ language plpgsql;
+
+grant execute on function public.get_unread_messages_count() to authenticated, service_role;
+
+-- ===============================================================================================================
+-- supabase/migrations/20270106_milkyway_wallet_engine.sql
+-- ===============================================================================================================
+-- Migration: Gift Coins, Play Purchases, Ledger & Payout Requests Engine (Idempotent, Linear TZS Rate)
+
+create table if not exists public.coin_wallets (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  coins_balance bigint not null default 0 check (coins_balance >= 0),
+  gifts_balance bigint not null default 0 check (gifts_balance >= 0),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.play_purchases (
+  purchase_token text primary key,
+  product_id text not null,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  status text not null default 'verified',
+  raw_payload jsonb,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.coin_ledger (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  kind text not null,
+  delta_coins bigint not null default 0,
+  delta_gifts bigint not null default 0,
+  ref_id text unique,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.payout_requests (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  gifts_amount bigint not null check (gifts_amount > 0),
+  amount_tzs bigint not null check (amount_tzs > 0),
+  method text not null,
+  destination text not null,
+  status text not null default 'pending',
+  created_at timestamptz not null default now()
+);
+
+-- Enable RLS
+alter table public.coin_wallets enable row level security;
+alter table public.play_purchases enable row level security;
+alter table public.coin_ledger enable row level security;
+alter table public.payout_requests enable row level security;
+
+-- RLS Policies
+create policy "Users can view own coin_wallet" on public.coin_wallets for select using (auth.uid() = user_id);
+create policy "Users can view own play_purchases" on public.play_purchases for select using (auth.uid() = user_id);
+create policy "Users can view own coin_ledger" on public.coin_ledger for select using (auth.uid() = user_id);
+create policy "Users can view own payout_requests" on public.payout_requests for select using (auth.uid() = user_id);
+create policy "Users can insert own payout_requests" on public.payout_requests for insert with check (auth.uid() = user_id);
+
+-- RPC: request_gift_payout (secure transaction deducting gifts_balance and calculating linear TZS amount)
+create or replace function public.request_gift_payout(p_gifts_amount bigint, p_method text, p_destination text)
+returns jsonb
+security definer
+set search_path = public
+as $$
+declare
+  v_user_id uuid;
+  v_current_gifts bigint;
+  v_amount_tzs bigint;
+  v_payout_id uuid;
+begin
+  v_user_id := auth.uid();
+  if v_user_id is null then
+    raise exception 'Unauthorized';
+  end if;
+
+  if p_gifts_amount <= 0 then
+    raise exception 'Invalid gifts amount';
+  end if;
+
+  -- Lock wallet row
+  select gifts_balance into v_current_gifts
+  from public.coin_wallets
+  where user_id = v_user_id
+  for update;
+
+  if v_current_gifts is null or v_current_gifts < p_gifts_amount then
+    raise exception 'Insufficient gifts balance';
+  end if;
+
+  -- Linear base rate conversion: 1,000 coins = 100 TZS (1 coin = 0.1 TZS)
+  v_amount_tzs := greatest(1, floor(p_gifts_amount * 0.1)::bigint);
+
+  -- Deduct gifts balance
+  update public.coin_wallets
+  set gifts_balance = gifts_balance - p_gifts_amount,
+      updated_at = now()
+  where user_id = v_user_id;
+
+  -- Insert payout request
+  insert into public.payout_requests (user_id, gifts_amount, amount_tzs, method, destination, status)
+  values (v_user_id, p_gifts_amount, v_amount_tzs, p_method, p_destination, 'pending')
+  returning id into v_payout_id;
+
+  -- Record ledger entry
+  insert into public.coin_ledger (user_id, kind, delta_coins, delta_gifts, ref_id)
+  values (v_user_id, 'payout', 0, -p_gifts_amount, 'payout:' || v_payout_id::text)
+  on conflict (ref_id) do nothing;
+
+  return jsonb_build_object('success', true, 'payout_id', v_payout_id, 'amount_tzs', v_amount_tzs);
+end;
+$$ language plpgsql;
+
+grant execute on function public.request_gift_payout(bigint, text, text) to authenticated, service_role;
 
 -- Application policies for the code-audited baseline objects.
 drop policy if exists mw_follows_read on public.mw_follows;

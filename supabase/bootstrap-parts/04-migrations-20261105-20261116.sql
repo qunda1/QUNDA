@@ -14,7 +14,6 @@ begin;
 -- Clients have SELECT-only access to their own rows; no direct insert/update/delete is granted.
 -- Amounts are numeric(18,2) because gifts start at 0.1 coin and the creator share is net of the platform cut.
 -- Requires public.mw_is_admin() from 20261012_milkyway_admin_access.sql.
-
 create table if not exists public.mw_wallet_settings (
   id smallint primary key default 1 check (id = 1),
   payment_instructions text not null default '',
@@ -597,7 +596,6 @@ end;
 $$;
 -- The payment details shown before sign-in are public by design.
 grant execute on function public.mw_wallet_catalog() to anon;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -688,7 +686,6 @@ create policy mw_live_messages_host on public.mw_live_room_messages for update t
 -- supabase/migrations/20261109_milkyway_message_delete_permissions.sql
 -- ===============================================================================================================
 -- Keep direct and group message deletion available only to the message sender.
-
 alter table public.mw_messages enable row level security;
 alter table public.mw_dm_group_messages enable row level security;
 
@@ -701,7 +698,6 @@ for delete to authenticated using (sender_id = auth.uid());
 drop policy if exists mw_dm_group_messages_delete on public.mw_dm_group_messages;
 create policy mw_dm_group_messages_delete on public.mw_dm_group_messages
 for delete to authenticated using (sender_id = auth.uid());
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -784,7 +780,6 @@ notify pgrst, 'reload schema';
 -- Saving a post inserts { post_id, user_id } as the signed-in user (upsert with "ignore duplicates"). The table had no
 -- usable INSERT policy for that, so every save was refused. This resets mw_saves to one clear set of rules:
 -- people read, add and remove only their own saves. Idempotent: safe to run more than once.
-
 create table if not exists public.mw_saves (
   post_id uuid not null,
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
@@ -840,7 +835,6 @@ notify pgrst, 'reload schema';
 -- ===============================================================================================================
 -- Public Orbit reads include all posts from public profiles while the existing privacy and audience policies still gate
 -- private accounts, blocked relationships, followers-only posts and only-me posts.
-
 alter table public.mw_posts enable row level security;
 grant select on public.mw_posts to anon, authenticated;
 drop policy if exists mw_posts_orbit_read on public.mw_posts;
@@ -857,7 +851,6 @@ begin
     alter publication supabase_realtime add table public.mw_posts;
   end if;
 end $$;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -865,7 +858,6 @@ notify pgrst, 'reload schema';
 -- ===============================================================================================================
 -- MilkyWay owner dashboard: the app owner (mw_is_admin()) can remove any post and end any LIVE from the in-app Admin panel.
 -- Idempotent. Included in supabase/milkyway-schema-repair.sql.
-
 create or replace function public.mw_admin_delete_post(p_post uuid)
 returns void language plpgsql security definer set search_path = public as $$
 begin

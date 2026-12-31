@@ -1,8 +1,8 @@
 {
-  "versionCode": 37,
-  "versionName": "37.0.0",
-  "url": "/qunda/download/QUNDA-37.apk",
+  "versionCode": 38,
+  "versionName": "38.0.0",
+  "url": "/qunda/download/QUNDA-38.apk",
   "required": false,
   "notes": "Capacitor QUNDA app with bundled web assets.",
-  "apk": "/qunda/download/QUNDA-37.apk"
+  "apk": "/qunda/download/QUNDA-38.apk"
 }

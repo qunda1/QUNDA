@@ -232,7 +232,6 @@ drop trigger if exists mw_guard_profile_privileges on public.mw_profiles;
 create trigger mw_guard_profile_privileges
 before insert or update on public.mw_profiles
 for each row execute function public.mw_guard_profile_privileges();
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -300,7 +299,6 @@ as $$
 $$;
 revoke all on function public.mw_privacy_capabilities() from public;
 grant execute on function public.mw_privacy_capabilities() to authenticated;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -310,7 +308,6 @@ grant delete on public.mw_messages to authenticated;
 drop policy if exists mw_messages_delete_sender on public.mw_messages;
 create policy mw_messages_delete_sender on public.mw_messages
 for delete to authenticated using (sender_id = auth.uid());
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -346,7 +343,6 @@ grant execute on function public.mw_live_notification_recipients(uuid, uuid) to 
 -- ===============================================================================================================
 -- MilkyWay: owners always see their own posts; only owners can edit or delete them.
 -- Run once in the Supabase dashboard → SQL Editor (project fqruvgmwvxfqghuamdcq). Safe to run again.
-
 -- Gallery self-view fix: mw_profile_posts_visible() needs a matching mw_profiles row, so an owner whose profile row was
 -- missing, renamed or blocked by a stale check could not read their own posts. The author now always reads their own rows,
 -- and everyone else still goes through the private-account / block rules.
@@ -367,7 +363,6 @@ with check (author_id::text = auth.uid()::text);
 drop policy if exists mw_posts_delete on public.mw_posts;
 create policy mw_posts_delete on public.mw_posts for delete to authenticated
 using (author_id::text = auth.uid()::text);
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -459,7 +454,6 @@ notify pgrst, 'reload schema';
 -- MilkyWay account API (api/milkyway-account.js): preferences, private account details, suspensions and appeals,
 -- advertising, story views, post watermarks and live-history archiving.
 -- Idempotent. Every function checks auth.uid() itself; administrator checks use public.mw_is_admin().
-
 create extension if not exists pgcrypto;
 
 -- Profile columns used by the privacy settings (already present on most projects).
@@ -904,7 +898,6 @@ grant select, insert, update, delete on public.mw_user_preferences, public.mw_ac
 grant select on public.mw_suspensions, public.mw_suspension_appeals, public.mw_ad_dismissals to authenticated;
 grant select on public.mw_post_watermarks to anon;
 grant select, insert, delete on public.mw_post_watermarks to authenticated;
-
 notify pgrst, 'reload schema';
 
 commit;

@@ -115,7 +115,6 @@ drop trigger if exists mw_posts_cleanup_children on public.mw_posts;
 create trigger mw_posts_cleanup_children
 before delete on public.mw_posts
 for each row execute function public.mw_cleanup_post_children();
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -200,7 +199,6 @@ create policy mw_dm_calls_update on public.mw_dm_calls
 grant select, insert on public.mw_dm_calls to authenticated;
 revoke update on public.mw_dm_calls from authenticated;
 grant update (status, answer, ended_at) on public.mw_dm_calls to authenticated;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -275,7 +273,6 @@ grant execute on function public.mw_dm_contact_allowed(uuid, uuid) to authentica
 drop policy if exists mw_messages_send on public.mw_messages;
 create policy mw_messages_send on public.mw_messages for insert to authenticated
   with check (sender_id = auth.uid() and public.mw_dm_contact_allowed(sender_id, receiver_id));
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -283,7 +280,6 @@ notify pgrst, 'reload schema';
 -- ===============================================================================================================
 -- Restore the LIVE member table when an earlier migration was not applied, and
 -- keep its indexes, permissions, policies, and realtime publication aligned.
-
 create table if not exists public.mw_live_room_members (
   room_id uuid,
   room_name text not null,
@@ -523,14 +519,12 @@ begin
   end if;
 end;
 $$;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261222_milkyway_live_room_settings_columns.sql
 -- ===============================================================================================================
 -- Align multi-guest settings with the live session while preserving the JSON settings used by older clients.
-
 create table if not exists public.mw_live_room_settings (
   room_name text primary key,
   room_id uuid,
@@ -704,7 +698,6 @@ create policy mw_live_settings_host on public.mw_live_room_settings
   with check (public.mw_is_live_host(room_name) and host_id = auth.uid());
 revoke all on public.mw_live_room_settings from anon;
 grant select, insert, update, delete on public.mw_live_room_settings to authenticated;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -712,7 +705,6 @@ notify pgrst, 'reload schema';
 -- ===============================================================================================================
 -- Delete a direct message through an authenticated, ownership-checked RPC instead of relying on
 -- PostgREST DELETE representation behavior and legacy nullable view_once values.
-
 alter table public.mw_messages
   add column if not exists view_once boolean not null default false;
 
@@ -774,7 +766,6 @@ $$;
 
 revoke all on function public.mw_message_delete_for_everyone(uuid) from public, anon;
 grant execute on function public.mw_message_delete_for_everyone(uuid) to authenticated;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -877,7 +868,6 @@ begin
   end if;
 end
 $$;
-
 notify pgrst, 'reload schema';
 
 commit;

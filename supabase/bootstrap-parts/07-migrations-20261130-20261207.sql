@@ -11,7 +11,6 @@ begin;
 -- ===============================================================================================================
 -- Persist guest requests through a narrowly scoped RPC so old/conflicting member RLS rules
 -- cannot turn a valid authenticated request into an opaque PostgREST 403.
-
 create or replace function public.mw_live_room_request(
   p_room_name text,
   p_name text,
@@ -98,14 +97,12 @@ $$;
 
 revoke all on function public.mw_live_room_request(text, text, text) from public, anon;
 grant execute on function public.mw_live_room_request(text, text, text) to authenticated;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261130_milkyway_live_member_request_rls.sql
 -- ===============================================================================================================
 -- Make LIVE request/approval access explicit and safe across deployments with stale member policies.
-
 alter table public.mw_live_room_members enable row level security;
 revoke all on public.mw_live_room_members from public, anon;
 grant select, insert, update, delete on public.mw_live_room_members to authenticated;
@@ -168,7 +165,6 @@ create policy mw_live_members_host_delete on public.mw_live_room_members
     public.mw_live_room_is_active(room_name)
     and public.mw_is_live_host(room_name)
   );
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -176,7 +172,6 @@ notify pgrst, 'reload schema';
 -- ===============================================================================================================
 -- Reinstall the guest-request RPC with text-normalized ID comparisons for databases
 -- where legacy member/session ID columns differ between text and uuid.
-
 create or replace function public.mw_live_room_request(
   p_room_name text,
   p_name text,
@@ -287,14 +282,12 @@ $$;
 
 revoke all on function public.mw_live_room_request(text, text, text) from public, anon;
 grant execute on function public.mw_live_room_request(text, text, text) to authenticated;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261202_milkyway_live_member_realtime.sql
 -- ===============================================================================================================
 -- Publish LIVE member changes so hosts receive guest requests and decisions immediately.
-
 do $$
 begin
   if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
@@ -314,7 +307,6 @@ $$;
 -- supabase/migrations/20261205_milkyway_live_guest_seat_allocation.sql
 -- ===============================================================================================================
 -- Allocate a guest seat atomically so concurrent joins and host approvals cannot overbook the stage.
-
 create or replace function public.mw_live_room_allocate_guest_seat(
   p_room_name text,
   p_user_id text,
@@ -438,14 +430,12 @@ $$;
 
 revoke all on function public.mw_live_room_allocate_guest_seat(text, text, text, text) from public, anon;
 grant execute on function public.mw_live_room_allocate_guest_seat(text, text, text, text) to authenticated;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261206_milkyway_profile_avatar_storage.sql
 -- ===============================================================================================================
 -- Profile media is served from R2 using configured media URLs.
-
 -- ===============================================================================================================
 -- supabase/migrations/20261207_milkyway_dm_group_management.sql
 -- ===============================================================================================================

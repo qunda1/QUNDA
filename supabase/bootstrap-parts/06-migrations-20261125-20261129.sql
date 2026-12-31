@@ -10,7 +10,6 @@ begin;
 -- supabase/migrations/20261125_milkyway_live_room_rls.sql
 -- ===============================================================================================================
 -- Ensure authenticated LIVE participants have table privileges while RLS limits each operation to active rooms.
-
 create or replace function public.mw_live_room_is_active(room text)
 returns boolean
 language sql
@@ -86,7 +85,6 @@ drop policy if exists mw_live_messages_delete_host on public.mw_live_room_messag
 create policy mw_live_messages_delete_host on public.mw_live_room_messages
   for delete to authenticated
   using (public.mw_live_room_is_active(room_name) and public.mw_is_live_host(room_name));
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -553,14 +551,12 @@ end
 $$;
 revoke all on function public.mw_live_room_gift_status(uuid, text, uuid) from public, anon;
 grant execute on function public.mw_live_room_gift_status(uuid, text, uuid) to authenticated;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261127_milkyway_creator_services_schema_cache.sql
 -- ===============================================================================================================
 -- Repair deployments where Creator Studio table creation was skipped or partially applied.
-
 create table if not exists public.mw_creator_services (
   id uuid primary key default gen_random_uuid(),
   creator_id uuid not null references auth.users(id) on delete cascade,
@@ -599,14 +595,12 @@ create policy mw_creator_services_owner on public.mw_creator_services for all to
 grant usage on schema public to anon, authenticated;
 grant select on public.mw_creator_services to anon, authenticated;
 grant insert, update, delete on public.mw_creator_services to authenticated;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261127_milkyway_push_delivery.sql
 -- ===============================================================================================================
 -- Native FCM devices and server-side push relay for posts and incoming calls.
-
 create extension if not exists pg_net;
 create extension if not exists supabase_vault with schema vault;
 
@@ -767,14 +761,12 @@ drop trigger if exists mw_dm_calls_push on public.mw_dm_calls;
 create trigger mw_dm_calls_push
   after insert on public.mw_dm_calls
   for each row execute function public.mw_push_delivery_relay();
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261127_milkyway_room_cleanup_enqueue_schema_cache.sql
 -- ===============================================================================================================
 -- Repair deployments where the authenticated room cleanup RPC was not installed or cached.
-
 create table if not exists public.mw_room_cleanup_queue (
   room_name text primary key,
   requested_by uuid not null references auth.users(id) on delete cascade,
@@ -834,14 +826,12 @@ end
 $$;
 revoke all on function public.mw_room_cleanup_enqueue(text) from public, anon;
 grant execute on function public.mw_room_cleanup_enqueue(text) to authenticated;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261128_milkyway_room_cleanup_enqueue_repair.sql
 -- ===============================================================================================================
 -- Reinstall the authenticated DM/live cleanup RPC and refresh PostgREST's function cache.
-
 create table if not exists public.mw_room_cleanup_queue (
   room_name text primary key,
   requested_by uuid not null references auth.users(id) on delete cascade,
@@ -901,14 +891,12 @@ end
 $$;
 revoke all on function public.mw_room_cleanup_enqueue(text) from public, anon;
 grant execute on function public.mw_room_cleanup_enqueue(text) to authenticated;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261129_milkyway_post_publish_permissions.sql
 -- ===============================================================================================================
 -- Allow signed-in users to publish their own posts while keeping protected accounts unable to publish.
-
 grant insert (
   author_id, author_name, caption, media_url, media_type,
   media_items, media_preview_items, audio_url, slideshow_style, scheduled_at
@@ -930,7 +918,6 @@ create policy mw_posts_insert_own on public.mw_posts
         )
     )
   );
-
 notify pgrst, 'reload schema';
 
 commit;
