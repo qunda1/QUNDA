@@ -1,8 +1,8 @@
 {
-  "versionCode": 39,
-  "versionName": "39.0.0",
-  "url": "/qunda/download/QUNDA-39.apk",
+  "versionCode": 40,
+  "versionName": "40.0.0",
+  "url": "/qunda/download/QUNDA-40.apk",
   "required": false,
-  "notes": "Capacitor QUNDA app with bundled web assets and dual .com/.net domain support.",
-  "apk": "/qunda/download/QUNDA-39.apk"
+  "notes": "Capacitor QUNDA app with bundled web assets and clean masiyatunda.net domain.",
+  "apk": "/qunda/download/QUNDA-40.apk"
 }
