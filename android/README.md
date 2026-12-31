@@ -58,7 +58,7 @@ npm.cmd run build:cloudflare
 
 The packaging step requires a version code greater than the current published version and copies the APK to `qunda\download\QUNDA.apk`, updating `qunda\download\version.json`. Cloudflare Pages publishes the direct download at `/qunda/download/QUNDA.apk`; its build rejects files over the 25 MiB per-file limit. If a future APK exceeds that limit, host it on a public R2 custom domain and configure the build variable `APK_DOWNLOAD_URL` to the HTTPS APK URL.
 
-After signing, update the fingerprint in `.well-known/assetlinks.json` if the signing certificate differs from the currently configured fingerprint. Publish the file at both `https://masiyatunda.com/.well-known/assetlinks.json` and `https://www.masiyatunda.com/.well-known/assetlinks.json`, then verify Android App Links. Before testing, remove any old QUNDA browser/PWA shortcut and install the new APK so an existing browser shortcut does not mask app-link behavior.
+After signing, update the fingerprint in `.well-known/assetlinks.json` if the signing certificate differs from the currently configured fingerprint. Publish the file at both `https://masiyatunda.net/.well-known/assetlinks.json` and `https://www.masiyatunda.net/.well-known/assetlinks.json`, then verify Android App Links. Before testing, remove any old QUNDA browser/PWA shortcut and install the new APK so an existing browser shortcut does not mask app-link behavior.
 
 ## GitHub Actions
 

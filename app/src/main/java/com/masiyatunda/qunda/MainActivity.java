@@ -142,9 +142,16 @@ public class MainActivity extends AppCompatActivity {
         return path != null && path.toLowerCase().endsWith(".apk");
     }
 
+    private boolean isBlockedHost(String host) {
+        if (host == null) return false;
+        String lower = host.toLowerCase();
+        return lower.contains("masiyatunda.com") || lower.contains("exploreonlineresult.com");
+    }
+
     private boolean isQundaLink(Uri uri) {
         if (uri == null || !"https".equalsIgnoreCase(uri.getScheme())) return false;
         String host = uri.getHost();
+        if (isBlockedHost(host)) return false;
         String path = uri.getPath();
         return host != null
             && (uri.getPort() == -1 || uri.getPort() == 443)
@@ -155,26 +162,36 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private boolean handleNavigation(WebView view, Uri uri) {
-        if (uri == null) return false;
+        if (uri == null) return true;
+        String urlStr = uri.toString();
+        String host = uri.getHost();
+        String scheme = uri.getScheme();
+
+        if (isBlockedHost(host) || urlStr.toLowerCase().contains("exploreonlineresult.com") || urlStr.toLowerCase().contains("masiyatunda.com")) {
+            return true;
+        }
+
         if (isApkUrl(uri)) {
             downloadAndInstallApk(uri);
             return true;
         }
-        String host = uri.getHost();
-        String path = uri.getPath();
-        if (host != null && (host.equalsIgnoreCase("masiyatunda.net") || host.equalsIgnoreCase("www.masiyatunda.net") || host.endsWith(".pages.dev"))
-            && path != null && path.startsWith("/qunda/")) {
-            if (host.equalsIgnoreCase("masiyatunda.net")) {
-                String secureUrl = uri.toString().replace("https://masiyatunda.net/qunda", "https://www.masiyatunda.net/qunda");
+
+        if (isQundaLink(uri)) {
+            if (host != null && host.equalsIgnoreCase("masiyatunda.net")) {
+                String secureUrl = urlStr.replace("https://masiyatunda.net/qunda", "https://www.masiyatunda.net/qunda");
                 view.loadUrl(secureUrl);
                 return true;
             }
             return false;
         }
-        String scheme = uri.getScheme();
+
         if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) {
-            return false;
+            if ("https".equalsIgnoreCase(scheme)) {
+                openExternalUri(uri);
+            }
+            return true;
         }
+
         if ("mailto".equalsIgnoreCase(scheme) || "tel".equalsIgnoreCase(scheme) || "sms".equalsIgnoreCase(scheme)) {
             openExternalUri(uri);
             return true;
