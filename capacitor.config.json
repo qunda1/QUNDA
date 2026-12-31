@@ -9,7 +9,9 @@
     "androidScheme": "https",
     "allowNavigation": [
       "www.masiyatunda.net",
-      "masiyatunda.net"
+      "masiyatunda.net",
+      "www.masiyatunda.com",
+      "masiyatunda.com"
     ]
   }
 }

@@ -10,28 +10,13 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="f4971aae-4a7c-4eb0-995a-8e2d2f9e3df6" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/build.gradle" beforeDir="false" afterPath="$PROJECT_DIR$/app/build.gradle" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/qunda/brand-rebrand.js" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/brand-rebrand.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/src/main/java/com/masiyatunda/qunda/MainActivity.java" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/com/masiyatunda/qunda/MainActivity.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/src/main/res/xml/network_security_config.xml" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/res/xml/network_security_config.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/capacitor.config.json" beforeDir="false" afterPath="$PROJECT_DIR$/capacitor.config.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/qunda/download/QUNDA.apk" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/download/QUNDA.apk" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/qunda/download/QUNDA.apk.idsig" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/download/QUNDA.apk.idsig" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/qunda/download/version.json" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/download/version.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/supabase/bootstrap-parts/01-baseline.sql" beforeDir="false" afterPath="$PROJECT_DIR$/supabase/bootstrap-parts/01-baseline.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/supabase/bootstrap-parts/02-migrations-20261001-20261105.sql" beforeDir="false" afterPath="$PROJECT_DIR$/supabase/bootstrap-parts/02-migrations-20261001-20261105.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/supabase/bootstrap-parts/03-migrations-20261105-20261105.sql" beforeDir="false" afterPath="$PROJECT_DIR$/supabase/bootstrap-parts/03-migrations-20261105-20261105.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/supabase/bootstrap-parts/04-migrations-20261105-20261116.sql" beforeDir="false" afterPath="$PROJECT_DIR$/supabase/bootstrap-parts/04-migrations-20261105-20261116.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/supabase/bootstrap-parts/05-migrations-20261117-20261124.sql" beforeDir="false" afterPath="$PROJECT_DIR$/supabase/bootstrap-parts/05-migrations-20261117-20261124.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/supabase/bootstrap-parts/06-migrations-20261125-20261129.sql" beforeDir="false" afterPath="$PROJECT_DIR$/supabase/bootstrap-parts/06-migrations-20261125-20261129.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/supabase/bootstrap-parts/07-migrations-20261130-20261207.sql" beforeDir="false" afterPath="$PROJECT_DIR$/supabase/bootstrap-parts/07-migrations-20261130-20261207.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/supabase/bootstrap-parts/08-migrations-20261208-20261217.sql" beforeDir="false" afterPath="$PROJECT_DIR$/supabase/bootstrap-parts/08-migrations-20261208-20261217.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/supabase/bootstrap-parts/09-migrations-20261218-20261224.sql" beforeDir="false" afterPath="$PROJECT_DIR$/supabase/bootstrap-parts/09-migrations-20261218-20261224.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/supabase/bootstrap-parts/10-migrations-20261225-20270101.sql" beforeDir="false" afterPath="$PROJECT_DIR$/supabase/bootstrap-parts/10-migrations-20261225-20270101.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/supabase/bootstrap-parts/11-migrations-20270102-20270103.sql" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/supabase/bootstrap-parts/99-final-policies.sql" beforeDir="false" afterPath="$PROJECT_DIR$/supabase/bootstrap-parts/99-final-policies.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/supabase/milkyway-new-project-bootstrap.sql" beforeDir="false" afterPath="$PROJECT_DIR$/supabase/milkyway-new-project-bootstrap.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/supabase/milkyway-schema-repair.sql" beforeDir="false" afterPath="$PROJECT_DIR$/supabase/milkyway-schema-repair.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/supabase/schema.sql" beforeDir="false" afterPath="$PROJECT_DIR$/supabase/schema.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tools/core-architecture.test.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tools/core-architecture.test.mjs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
