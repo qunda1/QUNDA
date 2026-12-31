@@ -1913,31 +1913,6 @@ export class LiveView {
       const input = stage._refs.input;
       if (input.value.trim()) { session.comment(input.value); input.value = ''; }
     });
-    const runCountdown = () => new Promise(resolve => {
-      const overlay = h('div', { class: 'live-countdown-overlay' },
-        h('div', { class: 'live-countdown-number' }, '3'),
-        h('div', { class: 'live-countdown-brand' },
-          h('strong', { style: 'font-size:1.2rem;letter-spacing:1px;color:#facc15;' }, 'QUNDA LIVE'),
-          h('small', { style: 'opacity:0.8' }, t('getReady') || 'Get Ready...')
-        )
-      );
-      stage.append(overlay);
-      const numEl = overlay.querySelector('.live-countdown-number');
-      let count = 3;
-      const interval = setInterval(() => {
-        count--;
-        if (count > 0) {
-          numEl.textContent = String(count);
-          numEl.style.animation = 'none';
-          void numEl.offsetWidth;
-          numEl.style.animation = 'countdownPop 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
-        } else {
-          clearInterval(interval);
-          overlay.remove();
-          resolve();
-        }
-      }, 800);
-    });
     try {
       if (!existingLive) {
         const created = await createSession({ room, title: live.title, scope: live.initialSettings.scope });
@@ -1953,7 +1928,6 @@ export class LiveView {
         }
         this.resumeHint = { room, title: live.title, mode };
         try { sessionStorage.setItem('mw_active_live_broadcast', JSON.stringify(this.resumeHint)); } catch {}
-        await runCountdown();
       }
       wait.start('broadcast', t('connectingLive'), { onCancel: () => { void finish(); } });
       startHostLifecycle();
