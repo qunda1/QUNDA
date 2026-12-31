@@ -539,7 +539,7 @@ function openNativeAppLink(value) {
   catch { return false; }
   if (!globalThis.Capacitor?.isNativePlatform?.()
     || target.protocol !== 'https:'
-    || !['masiyatunda.com', 'www.masiyatunda.com'].includes(target.hostname.toLowerCase())
+    || !['masiyatunda.net', 'www.masiyatunda.net'].includes(target.hostname.toLowerCase())
     || !/^\/qunda(?:\/|$)/.test(target.pathname)) return false;
 
   if (!nativeAppReady) {

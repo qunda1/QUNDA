@@ -129,7 +129,7 @@ public class MainActivity extends BridgeActivity {
         if ("capacitor".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme)) {
             String host = uri.getHost();
             if (host == null || host.isEmpty() || "localhost".equalsIgnoreCase(host)) return true;
-            if (host != null && (host.equalsIgnoreCase("masiyatunda.com") || host.equalsIgnoreCase("www.masiyatunda.com") || host.endsWith(".pages.dev"))) {
+            if (host != null && (host.equalsIgnoreCase("masiyatunda.net") || host.equalsIgnoreCase("www.masiyatunda.net") || host.endsWith(".pages.dev"))) {
                 String path = uri.getPath();
                 if (path != null && (path.equals("/qunda/") || path.startsWith("/qunda/"))) return true;
             }
@@ -140,8 +140,8 @@ public class MainActivity extends BridgeActivity {
     private boolean handleNavigation(WebView view, Uri uri) {
         if (isSiteUrl(uri)) {
             String host = uri.getHost();
-            if (host != null && host.equalsIgnoreCase("masiyatunda.com")) {
-                String secureUrl = uri.toString().replace("https://masiyatunda.com/qunda", "https://www.masiyatunda.com/qunda");
+            if (host != null && host.equalsIgnoreCase("masiyatunda.net")) {
+                String secureUrl = uri.toString().replace("https://masiyatunda.net/qunda", "https://www.masiyatunda.net/qunda");
                 view.loadUrl(secureUrl);
                 return true;
             }

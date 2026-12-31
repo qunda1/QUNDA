@@ -948,7 +948,7 @@ test('Hosted API routes dispatch DM video-call tokens to the configured LiveKit 
     throw new Error(`Unexpected DM token request: ${url}`);
   };
   try {
-    const response = await runApi('milkyway-call', new Request(`https://www.masiyatunda.com/api/milkyway-call?action=token`, {
+    const response = await runApi('milkyway-call', new Request(`https://www.masiyatunda.net/api/milkyway-call?action=token`, {
       method: 'POST',
       headers: { authorization: 'Bearer test-session', apikey: 'test-public-key', 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: callId, name: 'Caller' }),
@@ -980,7 +980,7 @@ test('Hosted API routes dispatch DM video-call tokens to the configured LiveKit 
     assert.deepEqual(claims.video.canPublishSources, ['camera', 'microphone']);
     assert.equal(response.headers.get('cache-control'), 'no-store');
     assert.deepEqual(JSON.parse(claims.metadata), { avatar: '', callType: 'video', mode: 'video', videoEnabled: true, isVideo: true });
-    const missingResponse = await runApi('milkyway-call', new Request('https://www.masiyatunda.com/api/milkyway-call?action=start', {
+    const missingResponse = await runApi('milkyway-call', new Request('https://www.masiyatunda.net/api/milkyway-call?action=start', {
       method: 'POST',
       headers: { authorization: 'Bearer test-session', apikey: 'test-public-key', 'Content-Type': 'application/json' },
       body: JSON.stringify({ callee: B, mode: 'audio' }),
@@ -1056,7 +1056,7 @@ test('legacy message privacy settings match the profile or saved Auth preference
     throw new Error(`Unexpected legacy preference request: ${url}`);
   };
   try {
-    const request = () => runApi('milkyway-account', new Request('https://www.masiyatunda.com/api/milkyway-account?action=preferences', {
+    const request = () => runApi('milkyway-account', new Request('https://www.masiyatunda.net/api/milkyway-account?action=preferences', {
       headers: { authorization: 'Bearer test-token' },
     }));
     let response = await request();
@@ -1083,7 +1083,7 @@ test('group creation API validates join mode and delegates creation to the secur
     ['/rest/v1/mw_dm_groups?', [{ id: groupId, name: 'Community', join_mode: 'open', created_by: A }]],
   ]);
   try {
-    const response = await runApi('milkyway-groups', new Request('https://www.masiyatunda.com/api/milkyway-groups?action=create', {
+    const response = await runApi('milkyway-groups', new Request('https://www.masiyatunda.net/api/milkyway-groups?action=create', {
       method: 'POST',
       headers: { authorization: 'Bearer test-token', 'content-type': 'application/json' },
       body: JSON.stringify({ name: 'Community', joinMode: 'open', membersCanInvite: true }),
@@ -1094,7 +1094,7 @@ test('group creation API validates join mode and delegates creation to the secur
     assert.equal(result.group.join_mode, 'open');
     assert.ok(calls.some(url => url.includes('/rpc/mw_group_create_advanced')));
 
-    const invalid = await runApi('milkyway-groups', new Request('https://www.masiyatunda.com/api/milkyway-groups?action=create', {
+    const invalid = await runApi('milkyway-groups', new Request('https://www.masiyatunda.net/api/milkyway-groups?action=create', {
       method: 'POST',
       headers: { authorization: 'Bearer test-token', 'content-type': 'application/json' },
       body: JSON.stringify({ name: 'Community', joinMode: 'automatic' }),
@@ -1115,7 +1115,7 @@ test('group creation API uses a JSON RPC result without refetching the group', a
     }],
   ]);
   try {
-    const response = await runApi('milkyway-groups', new Request('https://www.masiyatunda.com/api/milkyway-groups?action=create', {
+    const response = await runApi('milkyway-groups', new Request('https://www.masiyatunda.net/api/milkyway-groups?action=create', {
       method: 'POST',
       headers: { authorization: 'Bearer test-token', 'content-type': 'application/json' },
       body: JSON.stringify({ name: 'Community', joinMode: 'open', membersCanInvite: true }),
@@ -1167,7 +1167,7 @@ test('public-backed group management updates settings, invites members and revie
     throw new Error(`Unexpected request: ${url}`);
   };
   const request = (action, body) => runApi('milkyway-groups', new Request(
-    `https://www.masiyatunda.com/api/milkyway-groups?action=${action}`,
+    `https://www.masiyatunda.net/api/milkyway-groups?action=${action}`,
     {
       method: 'POST',
       headers: { authorization: 'Bearer test-token', 'content-type': 'application/json' },
@@ -1235,7 +1235,7 @@ test('public group creator can leave after ownership transfers to an active memb
       };
       try {
         const response = await runApi('milkyway-groups', new Request(
-          `https://www.masiyatunda.com/api/milkyway-groups?action=leave`,
+          `https://www.masiyatunda.net/api/milkyway-groups?action=leave`,
           {
             method: 'POST',
             headers: { authorization: 'Bearer test-token', 'content-type': 'application/json' },
@@ -1289,7 +1289,7 @@ test('public group creator can leave after ownership transfers to an active memb
       };
       try {
         const response = await runApi('milkyway-groups', new Request(
-          `https://www.masiyatunda.com/api/milkyway-groups?action=delete`,
+          `https://www.masiyatunda.net/api/milkyway-groups?action=delete`,
           {
             method: 'POST',
             headers: { authorization: 'Bearer test-token', 'content-type': 'application/json' },
@@ -1300,7 +1300,7 @@ test('public group creator can leave after ownership transfers to an active memb
         assert.deepEqual(writes, ['group_members', 'groups']);
         failDelete = true;
         const failed = await runApi('milkyway-groups', new Request(
-          `https://www.masiyatunda.com/api/milkyway-groups?action=delete`,
+          `https://www.masiyatunda.net/api/milkyway-groups?action=delete`,
           {
             method: 'POST',
             headers: { authorization: 'Bearer test-token', 'content-type': 'application/json' },
@@ -1371,7 +1371,7 @@ test('group list keeps Walkie-Talkie conversations available when newer group co
     throw new Error(`Unexpected request: ${url}`);
   };
   try {
-    const response = await runApi('milkyway-groups', new Request('https://www.masiyatunda.com/api/milkyway-groups?action=list', {
+    const response = await runApi('milkyway-groups', new Request('https://www.masiyatunda.net/api/milkyway-groups?action=list', {
       headers: { authorization: 'Bearer test-token' },
     }));
     assert.equal(response.status, 200);
@@ -1425,7 +1425,7 @@ test('group list merges creator and member groups from public.groups with the mw
     throw new Error(`Unexpected request: ${url}`);
   };
   try {
-    const response = await runApi('milkyway-groups', new Request('https://www.masiyatunda.com/api/milkyway-groups?action=list', {
+    const response = await runApi('milkyway-groups', new Request('https://www.masiyatunda.net/api/milkyway-groups?action=list', {
       headers: { authorization: 'Bearer test-token' },
     }));
     assert.equal(response.status, 200);
@@ -1462,7 +1462,7 @@ test('public-backed group details and empty chat load for the creator and member
   };
   try {
     const detail = await runApi('milkyway-groups', new Request(
-      `https://www.masiyatunda.com/api/milkyway-groups?action=group&id=${groupId}`,
+      `https://www.masiyatunda.net/api/milkyway-groups?action=group&id=${groupId}`,
       { headers: { authorization: 'Bearer test-token' } },
     ));
     assert.equal(detail.status, 200);
@@ -1473,7 +1473,7 @@ test('public-backed group details and empty chat load for the creator and member
     assert.equal(data.members[0].user_id, A);
 
     const messages = await runApi('milkyway-groups', new Request(
-      `https://www.masiyatunda.com/api/milkyway-groups?action=messages&group=${groupId}`,
+      `https://www.masiyatunda.net/api/milkyway-groups?action=messages&group=${groupId}`,
       { headers: { authorization: 'Bearer test-token' } },
     ));
     assert.equal(messages.status, 200);
@@ -1507,7 +1507,7 @@ test('group message history retries without the optional edited_at column', asyn
   };
   try {
     const response = await runApi('milkyway-groups', new Request(
-      `https://www.masiyatunda.com/api/milkyway-groups?action=messages&group=${groupId}`,
+      `https://www.masiyatunda.net/api/milkyway-groups?action=messages&group=${groupId}`,
       { headers: { authorization: 'Bearer test-token' } },
     ));
     assert.equal(response.status, 200);
@@ -1547,7 +1547,7 @@ test('group detail falls back when legacy membership columns are absent', async 
     throw new Error(`Unexpected legacy group detail request: ${url}`);
   };
   try {
-    const response = await runApi('milkyway-groups', new Request(`https://www.masiyatunda.com/api/milkyway-groups?action=group&id=${id}`, {
+    const response = await runApi('milkyway-groups', new Request(`https://www.masiyatunda.net/api/milkyway-groups?action=group&id=${id}`, {
       headers: { authorization: 'Bearer test-token' },
     }));
     assert.equal(response.status, 200);
@@ -1585,7 +1585,7 @@ test('one-view DM API requires a private consume RPC and deletes media before re
     return new Response(JSON.stringify({ message: 'Unexpected request' }), { status: 500 });
   };
   try {
-    const response = await runApi('milkyway-message', new Request('https://www.masiyatunda.com/api/milkyway-message?action=consume-once', {
+    const response = await runApi('milkyway-message', new Request('https://www.masiyatunda.net/api/milkyway-message?action=consume-once', {
       method: 'POST',
       headers: { authorization: 'Bearer test-token', 'content-type': 'application/json' },
       body: JSON.stringify({ id }),
@@ -1613,7 +1613,7 @@ test('direct-message Delete for everyone uses authenticated RPC ownership checks
     return new Response(JSON.stringify({ message: 'Unexpected request' }), { status: 500 });
   };
   try {
-    const response = await runApi('milkyway-message', new Request(`https://www.masiyatunda.com/api/milkyway-message?id=${id}`, {
+    const response = await runApi('milkyway-message', new Request(`https://www.masiyatunda.net/api/milkyway-message?id=${id}`, {
       method: 'DELETE',
       headers: { authorization: 'Bearer test-token' },
     }));
@@ -2042,7 +2042,7 @@ test('DM call start writes the verified session user as caller', async () => {
     throw new Error(`Unexpected DM call start request: ${url}`);
   };
   try {
-    const response = await runApi('milkyway-call', new Request('https://www.masiyatunda.com/api/milkyway-call?action=start', {
+    const response = await runApi('milkyway-call', new Request('https://www.masiyatunda.net/api/milkyway-call?action=start', {
       method: 'POST',
       headers: { authorization: 'Bearer verified-session', apikey: 'test-public-key', 'content-type': 'application/json' },
       body: JSON.stringify({ callee: B, callType: 'audio' }),
@@ -3403,7 +3403,7 @@ test('Orbit post download opens the source when Android native plugin is unavail
       getMediaDownloadStatus: async () => ({}),
     }),
   };
-  globalThis.location = { href: 'https://www.masiyatunda.com/qunda/' };
+  globalThis.location = { href: 'https://www.masiyatunda.net/qunda/' };
   globalThis.window = {};
   globalThis.document = {
     documentElement: {},
@@ -3632,10 +3632,10 @@ test('Cloudflare Pages routes the bare domain canonically and keeps the Pages fa
   assert.match(fetchAdapter, /runApi\(name, request, environment = null\)/);
   assert.match(fetchAdapter, /env: environment/);
   assert.match(supa, /makeContext\(user, token, key, request\.env\)/);
-  assert.match(supabase, /site_url = "https:\/\/www\.masiyatunda\.com"/);
+  assert.match(supabase, /site_url = "https:\/\/www\.masiyatunda\.net"/);
   assert.match(supabase, /"https:\/\/milkyway-project\.pages\.dev\/\*\*"/);
   assert.match(supabase, /"https:\/\/masiyatunda\.workers\.dev\/\*\*"/);
-  assert.equal(capacitor.server.url, 'https://www.masiyatunda.com/qunda/');
+  assert.equal(capacitor.server.url, 'https://www.masiyatunda.net/qunda/');
   assert.deepEqual(androidCapacitor.server.allowNavigation, capacitor.server.allowNavigation);
   for (const host of ['milkyway-project.pages.dev', 'masiyatunda.workers.dev']) {
     assert.ok(capacitor.server.allowNavigation.includes(host));
@@ -3646,14 +3646,14 @@ test('Cloudflare Pages routes the bare domain canonically and keeps the Pages fa
   assert.doesNotMatch(tokenFunction, /onrender\.com/);
   assert.match(appConfig, /Supabase anon key is missing/);
   assert.match(appConfig, /VITE_SUPABASE_ANON_KEY/);
-  assert.match(homepage, /rel="canonical" href="https:\/\/www\.masiyatunda\.com\/"/);
+  assert.match(homepage, /rel="canonical" href="https:\/\/www\.masiyatunda\.net\/"/);
 
   const redirect = await middleware.onRequest({
-    request: new Request('https://masiyatunda.com/qunda/?from=old-host'),
+    request: new Request('https://masiyatunda.net/qunda/?from=old-host'),
     next: () => { throw new Error('bare domain must redirect to the canonical domain'); },
   });
   assert.equal(redirect.status, 308);
-  assert.equal(redirect.headers.get('location'), 'https://www.masiyatunda.com/qunda/?from=old-host');
+  assert.equal(redirect.headers.get('location'), 'https://www.masiyatunda.net/qunda/?from=old-host');
   const fallback = await middleware.onRequest({
     request: new Request('https://milkyway-project.pages.dev/qunda/?from=app'),
     next: () => new Response('Pages fallback'),
@@ -3661,7 +3661,7 @@ test('Cloudflare Pages routes the bare domain canonically and keeps the Pages fa
   assert.equal(fallback.status, 200);
   assert.equal(await fallback.text(), 'Pages fallback');
   const response = await middleware.onRequest({
-    request: new Request('https://www.masiyatunda.com/api/milkyway-health'),
+    request: new Request('https://www.masiyatunda.net/api/milkyway-health'),
     next: () => new Response('ok'),
   });
   assert.equal(await response.text(), 'ok');
@@ -3669,7 +3669,7 @@ test('Cloudflare Pages routes the bare domain canonically and keeps the Pages fa
 
 test('Cloudflare API rejects oversized JSON bodies before parsing', async () => {
   const body = JSON.stringify({ value: 'x'.repeat(16 * 1024) });
-  const response = await runApi('milkyway-health', new Request('https://www.masiyatunda.com/api/milkyway-health', {
+  const response = await runApi('milkyway-health', new Request('https://www.masiyatunda.net/api/milkyway-health', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body,

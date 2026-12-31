@@ -8,8 +8,8 @@
   "server": {
     "androidScheme": "https",
     "allowNavigation": [
-      "www.masiyatunda.com",
-      "masiyatunda.com"
+      "www.masiyatunda.net",
+      "masiyatunda.net"
     ]
   }
 }

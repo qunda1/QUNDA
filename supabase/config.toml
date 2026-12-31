@@ -9,12 +9,12 @@ verify_jwt = true
 # Apply to the hosted project with `supabase config push`, or mirror these values in
 # Dashboard → Authentication → URL Configuration.
 [auth]
-site_url = "https://www.masiyatunda.com"
+site_url = "https://www.masiyatunda.net"
 additional_redirect_urls = [
-  "https://www.masiyatunda.com",
-  "https://www.masiyatunda.com/**",
-  "https://masiyatunda.com",
-  "https://masiyatunda.com/**",
+  "https://www.masiyatunda.net",
+  "https://www.masiyatunda.net/**",
+  "https://masiyatunda.net",
+  "https://masiyatunda.net/**",
   "https://milkyway-project.pages.dev",
   "https://milkyway-project.pages.dev/**",
   "https://masiyatunda.workers.dev",
@@ -53,5 +53,5 @@ host = "env(SUPABASE_AUTH_SMTP_HOST)"
 port = 587
 user = "env(SUPABASE_AUTH_SMTP_USER)"
 pass = "env(SUPABASE_AUTH_SMTP_PASS)"
-admin_email = "no-reply@masiyatunda.com"
+admin_email = "no-reply@masiyatunda.net"
 sender_name = "MilkyWay"

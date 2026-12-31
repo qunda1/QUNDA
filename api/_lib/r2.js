@@ -37,7 +37,7 @@ export function publicMediaKey(request, value) {
   if (!source) return '';
   if (/^\/api\/milkyway-media\b/i.test(source) || /^https?:\/\/[^/]+\/api\/milkyway-media\b/i.test(source)) {
     try {
-      const address = new URL(source, 'https://www.masiyatunda.com');
+      const address = new URL(source, 'https://www.masiyatunda.net');
       const proxyKey = address.searchParams.get('key');
       if (address.searchParams.get('action') === 'redirect' && proxyKey) return mediaKey(proxyKey);
     } catch { return ''; }

@@ -1,8 +1,8 @@
 [
   {
     "AllowedOrigins": [
-      "https://masiyatunda.com",
-      "https://www.masiyatunda.com"
+      "https://masiyatunda.net",
+      "https://www.masiyatunda.net"
     ],
     "AllowedMethods": [
       "GET",

@@ -1,5 +1,5 @@
-const CANONICAL_HOST = 'www.masiyatunda.com';
-const NON_CANONICAL_HOSTS = new Set(['masiyatunda.com']);
+const CANONICAL_HOST = 'www.masiyatunda.net';
+const NON_CANONICAL_HOSTS = new Set(['masiyatunda.net']);
 
 export function onRequest({ request, next }) {
   const url = new URL(request.url);

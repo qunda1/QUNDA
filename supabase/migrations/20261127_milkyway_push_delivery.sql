@@ -138,7 +138,7 @@ begin
   end if;
 
   perform net.http_post(
-    url := 'https://masiyatunda.com/api/fcm?action=event',
+    url := 'https://masiyatunda.net/api/fcm?action=event',
     headers := jsonb_build_object(
       'Content-Type', 'application/json',
       'x-webhook-secret', hook_secret

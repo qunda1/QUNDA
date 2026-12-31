@@ -133,7 +133,7 @@ function isPasswordRecoveryAppLink(address) {
     || hash.has('error_description');
   const isRecoveryRoute = ['/qunda/', '/qunda', '/milkyway/', '/milkyway'].includes(address.pathname);
   return address.protocol === 'https:'
-    && ['masiyatunda.com', 'www.masiyatunda.com'].includes(address.hostname.toLowerCase())
+    && ['masiyatunda.net', 'www.masiyatunda.net'].includes(address.hostname.toLowerCase())
     && isRecoveryRoute
     && isRecoveryCallback
     && hasCallbackData;
@@ -373,7 +373,7 @@ export function supabase() {
 }
 
 export function passwordRecoveryRedirectTo() {
-  return new URL('/qunda/?flow=recovery', 'https://www.masiyatunda.com').href;
+  return new URL('/qunda/?flow=recovery', 'https://www.masiyatunda.net').href;
 }
 
 export function authCallbackRedirectTo() {

@@ -128,10 +128,10 @@ public class MainActivity extends AppCompatActivity {
 
     private Uri routeForIntent(Intent intent) {
         Uri incoming = intent == null ? null : intent.getData();
-        if (!isQundaLink(incoming)) return Uri.parse("https://www.masiyatunda.com/qunda/");
+        if (!isQundaLink(incoming)) return Uri.parse("https://www.masiyatunda.net/qunda/");
         String urlStr = incoming.toString();
-        if (urlStr.contains("masiyatunda.com/qunda")) {
-            urlStr = urlStr.replace("https://masiyatunda.com/qunda", "https://www.masiyatunda.com/qunda");
+        if (urlStr.contains("masiyatunda.net/qunda")) {
+            urlStr = urlStr.replace("https://masiyatunda.net/qunda", "https://www.masiyatunda.net/qunda");
         }
         return Uri.parse(urlStr);
     }
@@ -148,7 +148,7 @@ public class MainActivity extends AppCompatActivity {
         String path = uri.getPath();
         return host != null
             && (uri.getPort() == -1 || uri.getPort() == 443)
-            && (host.equalsIgnoreCase("masiyatunda.com") || host.equalsIgnoreCase("www.masiyatunda.com") || host.endsWith(".pages.dev"))
+            && (host.equalsIgnoreCase("masiyatunda.net") || host.equalsIgnoreCase("www.masiyatunda.net") || host.endsWith(".pages.dev"))
             && path != null
             && path.startsWith("/qunda/")
             && !isApkUrl(uri);
@@ -162,10 +162,10 @@ public class MainActivity extends AppCompatActivity {
         }
         String host = uri.getHost();
         String path = uri.getPath();
-        if (host != null && (host.equalsIgnoreCase("masiyatunda.com") || host.equalsIgnoreCase("www.masiyatunda.com") || host.endsWith(".pages.dev"))
+        if (host != null && (host.equalsIgnoreCase("masiyatunda.net") || host.equalsIgnoreCase("www.masiyatunda.net") || host.endsWith(".pages.dev"))
             && path != null && path.startsWith("/qunda/")) {
-            if (host.equalsIgnoreCase("masiyatunda.com")) {
-                String secureUrl = uri.toString().replace("https://masiyatunda.com/qunda", "https://www.masiyatunda.com/qunda");
+            if (host.equalsIgnoreCase("masiyatunda.net")) {
+                String secureUrl = uri.toString().replace("https://masiyatunda.net/qunda", "https://www.masiyatunda.net/qunda");
                 view.loadUrl(secureUrl);
                 return true;
             }
