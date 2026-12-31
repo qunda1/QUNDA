@@ -7,9 +7,9 @@
 // Never cached here: non-GET requests, signed-in API calls, functions, uploads, video ranges and app downloads.
 // (Saved feed videos are played from the device by the QUNDA worker; the feed itself lives in IndexedDB.)
 (() => {
-  const PAGE_TIMEOUT = 3500;
-  const ASSET_TIMEOUT = 2500;
-  const MODULE_TIMEOUT = 8000;
+  const PAGE_TIMEOUT = 5000;
+  const ASSET_TIMEOUT = 12000;
+  const MODULE_TIMEOUT = 12000;
   const MAX_SAVED_IMAGES = 160;
   const MAX_SAVED_IMAGE_BYTES = 96 * 1024 * 1024;
   const MAX_SAVED_IMAGE_BYTES_PER_FILE = 24 * 1024 * 1024;
@@ -109,19 +109,18 @@
       const cache = await caches.open(name);
       const saved = await cache.match(key);
       const refresh = fetch(request, { cache: 'reload' }).then(response => {
-        keep(event, save(name, key, response.clone()));
+        if (response.ok) {
+          keep(event, save(name, key, response.clone()));
+        }
         return response;
       });
-      if (saved && slowNetwork()) {
-        keep(event, refresh.catch(() => {}));
-        return saved;
-      }
-      if (requireFresh && saved && self.navigator.onLine === false) {
+      if (saved && (slowNetwork() || self.navigator.onLine === false)) {
         keep(event, refresh.catch(() => {}));
         return saved;
       }
       try {
-        return await timeout(refresh, requireFresh ? MODULE_TIMEOUT : ASSET_TIMEOUT);
+        const timeoutMs = saved ? (requireFresh ? MODULE_TIMEOUT : ASSET_TIMEOUT) : 20000;
+        return await timeout(refresh, timeoutMs);
       } catch (error) {
         if (saved) {
           keep(event, refresh.catch(() => {}));
