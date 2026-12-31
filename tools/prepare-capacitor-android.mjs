@@ -75,6 +75,9 @@ ${gradle.slice(buildTypesIndex)}`;
 writeFileSync(buildFile, gradle);
 
 let manifest = readFileSync(manifestPath, 'utf8');
+if (!manifest.includes('android:networkSecurityConfig')) {
+  manifest = manifest.replace('<application', '<application android:networkSecurityConfig="@xml/network_security_config"');
+}
 if (/android:usesCleartextTraffic\s*=\s*"true"/.test(manifest)) {
   manifest = manifest.replace(/android:usesCleartextTraffic\s*=\s*"true"/, 'android:usesCleartextTraffic="false"');
 } else if (!/android:usesCleartextTraffic\s*=/.test(manifest)) {
