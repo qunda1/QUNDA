@@ -1,7 +1,14 @@
 <!doctype html>
 <html lang="en" data-view="home">
 <head>
-<base href="/qunda/">
+<script>
+  const isNativeApp = window.location.protocol === 'capacitor:' || window.location.protocol === 'file:' || window.location.hostname === 'localhost' || window.location.hostname === 'app.localhost' || !window.location.pathname.startsWith('/qunda/');
+  if (isNativeApp) {
+    document.write('<base href="./">');
+  } else {
+    document.write('<base href="/qunda/">');
+  }
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
 <title>QUNDA</title>
