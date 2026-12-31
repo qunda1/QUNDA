@@ -16,29 +16,8 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
-    signingConfigs {
-        release {
-            def ksPath = System.getenv('ANDROID_RELEASE_KEYSTORE_PATH')
-            if (ksPath && file(ksPath).exists()) {
-                storeFile file(ksPath)
-                storePassword System.getenv('ANDROID_RELEASE_STORE_PASSWORD')
-                keyAlias System.getenv('ANDROID_RELEASE_KEY_ALIAS')
-                keyPassword System.getenv('ANDROID_RELEASE_KEY_PASSWORD')
-            } else {
-                def debugKs = file("${System.properties['user.home']}/.android/debug.keystore")
-                if (debugKs.exists()) {
-                    storeFile debugKs
-                    storePassword "android"
-                    keyAlias "androiddebugkey"
-                    keyPassword "android"
-                }
-            }
-        }
-    }
-
     buildTypes {
         release {
-            signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
