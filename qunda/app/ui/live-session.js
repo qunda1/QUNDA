@@ -118,15 +118,15 @@ async function requestToken(live, host, { direct = false, stage = false } = {}) 
     }
   } else {
     const endpoints = [
-      '/api/token',
-      config.livekit.tokenEndpoint,
       '/api/qunda-livekit-token',
+      config.livekit.tokenEndpoint,
+      config.livekit.directTokenEndpoint,
     ];
     for (const endpoint of [...new Set(endpoints.filter(Boolean))]) {
       lastUrl = endpoint;
       try {
         const response = await fetch(endpoint, {
-          method: 'POST', body: JSON.stringify(body), signal: AbortSignal.timeout(12000),
+          method: 'POST', body: JSON.stringify(body), signal: AbortSignal.timeout(4000),
           headers: authHeaders,
         });
         lastStatus = response.status;
