@@ -157,7 +157,7 @@ public class MainActivity extends AppCompatActivity {
             && (uri.getPort() == -1 || uri.getPort() == 443)
             && (host.equalsIgnoreCase("masiyatunda.net") || host.equalsIgnoreCase("www.masiyatunda.net") || host.endsWith(".pages.dev"))
             && path != null
-            && path.startsWith("/qunda/")
+            && (path.equals("/qunda") || path.equals("/qunda/") || path.startsWith("/qunda/"))
             && !isApkUrl(uri);
     }
 

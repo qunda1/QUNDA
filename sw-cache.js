@@ -227,6 +227,7 @@
       const request = event.request;
       if (request.method !== 'GET' || request.headers.has('Authorization') || request.headers.has('apikey')
         || request.headers.has('x-client-info') || request.headers.has('Range')) return;
+      if (request.destination === 'style' || /\.css(?:\?|$)/i.test(request.url)) return;
       if (request.mode !== 'navigate' && ['no-store', 'reload', 'no-cache'].includes(request.cache)) return;
       const address = new URL(request.url);
       const shellImage = address.origin === self.location.origin
