@@ -13,6 +13,15 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.os.PowerManager;
+import android.net.Uri;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Toast;
+import android.content.ActivityNotFoundException;
 
 import androidx.core.app.NotificationCompat;
 
@@ -124,7 +133,7 @@ public class MainActivity extends BridgeActivity {
         if (isBlockedHost(host)) return false;
         if ("capacitor".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) {
             if (host == null || host.isEmpty() || "localhost".equalsIgnoreCase(host)) return true;
-            if (host.equalsIgnoreCase("masiyatunda.net") || host.equalsIgnoreCase("www.masiyatunda.net") || host.endsWith(".pages.dev")) {
+            if (host.equalsIgnoreCase("masiyatunda.net") || host.equalsIgnoreCase("www.masiyatunda.net")) {
                 String path = uri.getPath();
                 if (path != null && (path.equals("/qunda/") || path.startsWith("/qunda/"))) return true;
             }

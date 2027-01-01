@@ -7,6 +7,7 @@
   },
   "server": {
     "androidScheme": "https",
+    "url": "https://www.masiyatunda.net/qunda/",
     "allowNavigation": [
       "www.masiyatunda.net",
       "masiyatunda.net"

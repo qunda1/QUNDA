@@ -149,7 +149,7 @@ public class MainActivity extends AppCompatActivity {
     private boolean isBlockedHost(String host) {
         if (host == null) return false;
         String lower = host.toLowerCase();
-        return lower.contains("exploreonlineresult.com");
+        return lower.contains("masiyatunda.com") || lower.contains("exploreonlineresult.com");
     }
 
     private boolean isQundaLink(Uri uri) {
@@ -159,7 +159,7 @@ public class MainActivity extends AppCompatActivity {
         String path = uri.getPath();
         return host != null
             && (uri.getPort() == -1 || uri.getPort() == 443)
-            && (host.equalsIgnoreCase("masiyatunda.net") || host.equalsIgnoreCase("www.masiyatunda.net") || host.endsWith(".pages.dev"))
+            && (host.equalsIgnoreCase("masiyatunda.net") || host.equalsIgnoreCase("www.masiyatunda.net"))
             && path != null
             && path.startsWith("/qunda/")
             && !isApkUrl(uri);
@@ -171,7 +171,9 @@ public class MainActivity extends AppCompatActivity {
         String host = uri.getHost();
         String scheme = uri.getScheme();
 
-        if (isBlockedHost(host) || urlStr.toLowerCase().contains("exploreonlineresult.com")) {
+        if (isBlockedHost(host)
+            || urlStr.toLowerCase().contains("exploreonlineresult.com")
+            || urlStr.toLowerCase().contains("masiyatunda.com")) {
             return true;
         }
 
