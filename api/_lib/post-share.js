@@ -2,9 +2,10 @@ const html = value => String(value ?? '').replace(/[&<>"']/g, character => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 }[character]));
 
+const CANONICAL_ORIGIN = 'https://www.masiyatunda.net';
 const publicUrl = value => typeof value === 'string' && /^https:\/\//i.test(value) ? value : '';
-const postUrl = (origin, id) => new URL(`/share/${encodeURIComponent(id)}`, origin).href;
-const appUrl = (origin, id) => new URL(`/qunda/?post=${encodeURIComponent(id)}`, origin).href;
+const postUrl = (origin, id) => new URL(`/share/${encodeURIComponent(id)}`, CANONICAL_ORIGIN).href;
+const appUrl = (origin, id) => new URL(`/qunda/?post=${encodeURIComponent(id)}`, CANONICAL_ORIGIN).href;
 
 export async function postShareResponse(requestUrl, postId, userAgent = '') {
   const request = new URL(requestUrl);
