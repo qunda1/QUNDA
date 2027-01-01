@@ -139,6 +139,8 @@ mkdirSync(out, { recursive: true });
 
 const filter = source => {
   if (blocked.test(source)) return false;
+  const baseName = source.split(sep).pop().toLowerCase();
+  if (baseName.startsWith('safi-je-tengeza') || baseName.startsWith('tengeneza-background') || baseName.startsWith('usiiandike-app')) return false;
   const downloadsPath = `${sourceDownloads}${sep}`;
   const lowerSource = source.toLowerCase();
   if (lowerSource.startsWith(downloadsPath.toLowerCase())
@@ -238,29 +240,25 @@ if (!/"softwareVersion":\s*"[^"]*"/.test(apkPageSource)
   throw new Error('The QUNDA APK download page is missing version metadata fields.');
 }
 if (sourceApkBytes) {
-  // Publish the stable URL and, when release metadata exists, an immutable versioned URL.
+  // Use external HTTPS URL for QUNDA.apk (avoiding large binary in dist/ for Cloudflare Pages upload)
   const downloads = join(out, 'qunda', 'download');
-  writeFileSync(join(downloads, 'QUNDA.apk'), sourceApkBytes);
-  const outputApkSha256 = createHash('sha256').update(readFileSync(join(downloads, 'QUNDA.apk'))).digest('hex');
-  if (outputApkSha256 !== sourceApkSha256) {
-    throw new Error('Cloudflare output QUNDA APK does not match the release APK.');
-  }
+  mkdirSync(downloads, { recursive: true });
+  const stableApkUrl = configuredApkDownloadUrl || (configuredQundaReleaseBaseUrl ? new URL('QUNDA.apk', configuredQundaReleaseBaseUrl).href : 'https://qunda-releases.r2.dev/QUNDA.apk');
   const versionName = release?.versionName || 'Available';
   const apkPageHtml = apkPageSource
     .replace(/"softwareVersion":\s*"[^"]*"/, `"softwareVersion":${JSON.stringify(versionName)}`)
     .replace(/(<strong>Latest version<\/strong><span>)[^<]*/, `$1${release ? `${release.versionName} (version code ${release.versionCode})` : 'Available'}`)
-    .replace(/<p class="notice" id="apkStatus"[^>]*>[\s\S]*?<\/p>/, '<a class="download" href="/qunda/download/QUNDA.apk" download="QUNDA.apk" type="application/vnd.android.package-archive">Download QUNDA APK</a>');
+    .replace(/<p class="notice" id="apkStatus"[^>]*>[\s\S]*?<\/p>/, `<a class="download" href="${stableApkUrl}" download="QUNDA.apk" type="application/vnd.android.package-archive">Download QUNDA APK</a>`);
   if (apkPageHtml === apkPageSource) throw new Error('Could not configure the verified APK download page.');
   writeFileSync(apkPage, apkPageHtml);
   if (release) {
-    const stableApkUrl = '/qunda/download/QUNDA.apk';
     writeFileSync(join(downloads, 'version.json'), `${JSON.stringify({ ...release, url: stableApkUrl, apk: stableApkUrl }, null, 2)}\n`);
   }
   const homePagePath = join(out, 'index.html');
   const homePage = readFileSync(homePagePath, 'utf8');
   const downloadHomePage = homePage.replace(
     'id="appDownload" href="/qunda-apk.html"',
-    'id="appDownload" href="/qunda/download/QUNDA.apk" download="QUNDA.apk"',
+    `id="appDownload" href="${stableApkUrl}" download="QUNDA.apk"`,
   );
   if (downloadHomePage === homePage) throw new Error('Could not configure the homepage APK download button.');
   writeFileSync(homePagePath, downloadHomePage);
