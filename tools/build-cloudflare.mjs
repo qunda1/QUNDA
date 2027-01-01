@@ -50,16 +50,16 @@ if (configuredApkDownloadUrl) {
   let apkAddress;
   try { apkAddress = new URL(configuredApkDownloadUrl); }
   catch { throw new Error('APK_DOWNLOAD_URL must be a valid HTTPS URL.'); }
-  if (apkAddress.protocol !== 'https:' || !apkAddress.hostname) {
-    throw new Error('APK_DOWNLOAD_URL must be a public HTTPS URL.');
+  if (apkAddress.protocol !== 'https:' || !apkAddress.hostname || /(?:^|\.)masiyatunda\.com$/i.test(apkAddress.hostname)) {
+    throw new Error('APK_DOWNLOAD_URL must be a public HTTPS R2 URL (never http:// or masiyatunda.com).');
   }
   stableApkUrl = apkAddress.href;
 } else if (configuredQundaReleaseBaseUrl) {
   let releaseBase;
   try { releaseBase = new URL(configuredQundaReleaseBaseUrl); }
   catch { throw new Error('QUNDA_RELEASE_BASE_URL must be a valid HTTPS URL.'); }
-  if (releaseBase.protocol !== 'https:' || !releaseBase.hostname) {
-    throw new Error('QUNDA_RELEASE_BASE_URL must be a public HTTPS URL.');
+  if (releaseBase.protocol !== 'https:' || !releaseBase.hostname || /(?:^|\.)masiyatunda\.com$/i.test(releaseBase.hostname)) {
+    throw new Error('QUNDA_RELEASE_BASE_URL must be a public HTTPS R2 URL (never http:// or masiyatunda.com).');
   }
   if (!releaseBase.pathname.endsWith('/')) releaseBase.pathname += '/';
   stableApkUrl = new URL('QUNDA.apk', releaseBase).href;
@@ -159,9 +159,10 @@ const apkPage = join(out, 'qunda-apk.html');
 if (existsSync(apkPage)) {
   const apkPageSource = readFileSync(apkPage, 'utf8');
   const apkPageHtml = apkPageSource
+    .replace(/const APK_DOWNLOAD_URL = "[^"]*";/, `const APK_DOWNLOAD_URL = ${JSON.stringify(stableApkUrl)};`)
+    .replace(/(id="apkDownload" href=")[^"]*(")/, `$1${stableApkUrl}$2`)
     .replace(/"softwareVersion":\s*"[^"]*"/, '"softwareVersion":"40.0.0"')
-    .replace(/(<strong>Latest version<\/strong><span>)[^<]*/, '$140.0.0 (Available via HTTPS)')
-    .replace(/<p class="notice" id="apkStatus"[^>]*>[\s\S]*?<\/p>/, `<a class="download" href="${stableApkUrl}" download="QUNDA.apk" type="application/vnd.android.package-archive">Download QUNDA APK</a>`);
+    .replace(/(<strong>Latest version<\/strong><span>)[^<]*/, '$140.0.0 (Available via HTTPS)');
   writeFileSync(apkPage, apkPageHtml);
 }
 
@@ -178,6 +179,7 @@ writeFileSync(join(out, '_headers'), `/*
   Permissions-Policy: camera=(self), microphone=(self), autoplay=(self), fullscreen=(self), geolocation=()
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: default-src 'self' https: data: blob: wss:; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; connect-src 'self' https: wss: data: blob:; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; upgrade-insecure-requests
 /*.html
   Cache-Control: no-cache
 /sw.js
@@ -190,6 +192,7 @@ writeFileSync(join(out, '_headers'), `/*
   Cache-Control: public, max-age=0, must-revalidate
 /qunda/download/version.json
   Cache-Control: no-cache
+  Access-Control-Allow-Origin: *
 /qunda/app/app-version.json
   Cache-Control: no-store
 `);

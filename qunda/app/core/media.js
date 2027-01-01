@@ -48,8 +48,23 @@ export function publicMediaKey(value) {
   try { return path.split('/').map(decodeURIComponent).join('/'); } catch { return ''; }
 }
 
-export function publicMediaUrl(value) {
+function ensureHttpsMediaUrl(value) {
   const source = typeof value === 'string' ? value.trim() : '';
+  if (!source) return '';
+  if (/^http:\/\//i.test(source)) {
+    try {
+      const address = new URL(source);
+      if (!['localhost', '127.0.0.1'].includes(address.hostname)) {
+        address.protocol = 'https:';
+        return address.href;
+      }
+    } catch { return ''; }
+  }
+  return source;
+}
+
+export function publicMediaUrl(value) {
+  const source = ensureHttpsMediaUrl(value);
   if (!source) return '';
   if (/^(?:data:|blob:)/i.test(source)) return source;
   const key = publicMediaKey(source);
@@ -57,10 +72,11 @@ export function publicMediaUrl(value) {
     if (config.media.url) {
       return `${config.media.url}/${key.split('/').map(encodeURIComponent).join('/')}`;
     }
-    if (/^https?:\/\//i.test(source)) return source;
-    return `/api/milkyway-media?action=redirect&key=${encodeURIComponent(key)}`;
+    if (/^https:\/\//i.test(source)) return source;
+    const mediaEndpoint = config.api?.media || '/api/qunda-media';
+    return `${mediaEndpoint}?action=redirect&key=${encodeURIComponent(key)}`;
   }
-  if (/^https?:\/\//i.test(source) || source.startsWith('/') || source.startsWith('./') || source.startsWith('../')) return source;
+  if (/^https:\/\//i.test(source) || source.startsWith('/') || source.startsWith('./') || source.startsWith('../')) return source;
   return source;
 }
 

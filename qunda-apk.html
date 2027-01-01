@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script>
     const APK_PUBLISHED = true;
-    const APK_DOWNLOAD_URL = "/qunda/download/QUNDA.apk";
+    const APK_DOWNLOAD_URL = "https://qunda-releases.r2.dev/QUNDA.apk";
     const APK_VERSION = "";
     const APK_SIZE_LABEL = "";
     const APK_PACKAGE = "com.masiyatunda.qunda";
@@ -83,10 +83,10 @@
     <h1>Download the QUNDA APK</h1>
     <p class="intro">Get the official QUNDA app for Android.</p>
     <div class="download-actions">
-      <a class="download" id="apkDownload" href="" download="QUNDA-latest.apk" type="application/vnd.android.package-archive" hidden>Download APK</a>
+      <a class="download" id="apkDownload" href="https://qunda-releases.r2.dev/QUNDA.apk" download="QUNDA.apk" type="application/vnd.android.package-archive">Download APK</a>
       <a class="browser-link" href="/qunda/">QUNDA in browser</a>
     </div>
-    <p class="notice" id="apkStatus" role="status"><span id="apkStatusMessage">APK upload pending. A verified Android APK is not available yet.</span> <a href="/qunda/">QUNDA in browser</a>.</p>
+    <p class="notice" id="apkStatus" role="status" hidden><span id="apkStatusMessage"></span> <a href="/qunda/">QUNDA in browser</a>.</p>
     <div class="details" aria-label="Release details">
       <div class="detail"><strong>Latest version</strong><span>Not verified</span></div>
       <div class="detail"><strong>APK size</strong><span id="apkSize">Not verified</span></div>
@@ -111,10 +111,15 @@
     const apkStatusMessage = document.getElementById("apkStatusMessage");
     const apkVersionElement = document.querySelector('[aria-label="Release details"] .detail:first-child span');
     const apkSizeElement = document.getElementById("apkSize");
-    const maximumApkSize = 25 * 1024 * 1024;
+    const maximumApkSize = 150 * 1024 * 1024;
 
     function showApkPending(message) {
       apkDownloadButton.hidden = true;
+      apkStatusMessage.textContent = message;
+      apkStatus.hidden = false;
+    }
+
+    function showApkNotice(message) {
       apkStatusMessage.textContent = message;
       apkStatus.hidden = false;
     }
@@ -125,77 +130,65 @@
         : `${Math.ceil(bytes / 1024)} KB`;
     }
 
+    async function loadVersionMetadata(downloadUrl) {
+      for (const metadataUrl of [new URL("version.json", downloadUrl).href, "/qunda/download/version.json"]) {
+        try {
+          const response = await fetch(metadataUrl, { cache: "no-store" });
+          if (!response.ok) continue;
+          const metadata = await response.json();
+          if (typeof metadata.versionName === "string" && metadata.versionName.trim()) {
+            return metadata.versionName.trim();
+          }
+        } catch {}
+      }
+      return "";
+    }
+
     async function configureVerifiedApk() {
       if (!APK_PUBLISHED || !APK_DOWNLOAD_URL.trim()) {
         showApkPending("APK upload pending. A verified Android APK is not available yet.");
         return;
       }
 
+      let downloadUrl;
       try {
-        const downloadUrl = new URL(APK_DOWNLOAD_URL, window.location.href);
-        if (downloadUrl.protocol !== "https:" || !/\.apk$/i.test(downloadUrl.pathname)) {
-          throw new Error("APK URL must be an HTTPS URL ending in .apk.");
+        downloadUrl = new URL(APK_DOWNLOAD_URL, window.location.href);
+        if (downloadUrl.protocol !== "https:" || !/\.apk$/i.test(downloadUrl.pathname) || /(?:^|\.)masiyatunda\.com$/i.test(downloadUrl.hostname)) {
+          throw new Error("APK URL must be an HTTPS R2 URL ending in .apk.");
         }
+      } catch {
+        showApkPending("APK URL must use HTTPS.");
+        return;
+      }
 
+      apkDownloadButton.href = downloadUrl.href;
+      apkDownloadButton.hidden = false;
+      document.getElementById("apkPackage").textContent = APK_PACKAGE;
+
+      let version = APK_VERSION.trim() || await loadVersionMetadata(downloadUrl);
+      if (version) {
+        apkVersionElement.textContent = version;
+        const applicationMetadata = document.querySelector('script[type="application/ld+json"]');
+        if (applicationMetadata) {
+          const applicationData = JSON.parse(applicationMetadata.textContent);
+          applicationData.softwareVersion = version;
+          applicationMetadata.textContent = JSON.stringify(applicationData);
+        }
+      }
+
+      try {
         const head = await fetch(downloadUrl.href, { method: "HEAD", cache: "no-store" });
         if (!head.ok) {
-          showApkPending(`APK upload pending. The APK URL returned HTTP ${head.status}.`);
+          showApkNotice(`The APK URL returned HTTP ${head.status}. Confirm public R2 access (r2.dev or custom domain) is enabled.`);
           return;
         }
-        const contentType = (head.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
-        if (contentType !== "application/vnd.android.package-archive") {
-          showApkPending("APK upload pending. The URL is not serving an Android APK binary.");
-          return;
-        }
-
         const sizeBytes = Number(head.headers.get("content-length"));
-        if (!Number.isSafeInteger(sizeBytes) || sizeBytes < 1024 * 1024 || sizeBytes > maximumApkSize) {
-          showApkPending("APK upload pending. The APK size could not be verified.");
-          return;
+        if (Number.isSafeInteger(sizeBytes) && sizeBytes >= 1024 * 1024 && sizeBytes <= maximumApkSize) {
+          apkSizeElement.textContent = APK_SIZE_LABEL || formatApkSize(sizeBytes);
         }
-
-        const probe = await fetch(downloadUrl.href, {
-          headers: { Range: "bytes=0-3" },
-          cache: "no-store",
-        });
-        if (probe.status !== 206) {
-          showApkPending("APK upload pending. The URL did not return a verifiable APK byte range.");
-          return;
-        }
-        const signature = new Uint8Array(await probe.arrayBuffer());
-        if (signature.length !== 4 || signature[0] !== 0x50 || signature[1] !== 0x4b) {
-          showApkPending("APK upload pending. The URL did not return APK binary data.");
-          return;
-        }
-
-        let version = APK_VERSION.trim();
-        if (!version) {
-          const metadataResponse = await fetch(new URL("version.json", downloadUrl), { cache: "no-store" });
-          if (!metadataResponse.ok) {
-            showApkPending("APK upload pending. Verified release version metadata is not available.");
-            return;
-          }
-          const metadata = await metadataResponse.json();
-          if (typeof metadata.versionName !== "string" || !metadata.versionName.trim()) {
-            showApkPending("APK upload pending. Verified release version metadata is not available.");
-            return;
-          }
-          version = metadata.versionName;
-        }
-
-        apkDownloadButton.href = downloadUrl.href;
-        apkDownloadButton.hidden = false;
-        apkVersionElement.textContent = version;
-        apkSizeElement.textContent = APK_SIZE_LABEL || formatApkSize(sizeBytes);
-        document.getElementById("apkPackage").textContent = APK_PACKAGE;
         apkStatus.hidden = true;
-
-        const applicationMetadata = document.querySelector('script[type="application/ld+json"]');
-        const applicationData = JSON.parse(applicationMetadata.textContent);
-        applicationData.softwareVersion = version;
-        applicationMetadata.textContent = JSON.stringify(applicationData);
       } catch {
-        showApkPending("APK upload pending. The APK URL could not be verified.");
+        apkStatus.hidden = true;
       }
     }
 

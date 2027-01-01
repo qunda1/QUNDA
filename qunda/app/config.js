@@ -13,9 +13,15 @@ const envSupabaseUrl = import.meta.env?.VITE_SUPABASE_URL;
 const envSupabaseAnonKey = import.meta.env?.VITE_SUPABASE_ANON_KEY;
 const envMediaUrl = import.meta.env?.VITE_MEDIA_URL || import.meta.env?.MEDIA_URL;
 const envR2Bucket = import.meta.env?.VITE_R2_BUCKET || import.meta.env?.R2_BUCKET;
+const DEFAULT_SITE_ORIGIN = 'https://www.masiyatunda.net';
 const capacitorNative = globalThis.Capacitor?.isNativePlatform?.() === true;
 const nativeSiteOrigin = String(import.meta.env?.VITE_API_ORIGIN || '').trim().replace(/\/+$/, '');
-const configuredApiOrigin = nativeSiteOrigin;
+const isLocalWebViewOrigin = typeof location !== 'undefined' && (
+  location.protocol === 'capacitor:'
+  || location.protocol === 'file:'
+  || ['localhost', '127.0.0.1', 'app.localhost'].includes(location.hostname)
+);
+const configuredApiOrigin = nativeSiteOrigin || (capacitorNative || isLocalWebViewOrigin ? DEFAULT_SITE_ORIGIN : '');
 const apiBase = configuredApiOrigin ? `${configuredApiOrigin}/api` : '/api';
 const configuredSupabaseUrl = envSupabaseUrl || DEFAULT_SUPABASE_URL;
 const configuredSupabaseAnonKey = envSupabaseAnonKey || DEFAULT_SUPABASE_ANON_KEY;

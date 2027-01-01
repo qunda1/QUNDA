@@ -1,12 +1,13 @@
 import { ApiError } from './supa.js';
 
 export function r2Bucket(request, name = 'R2_BUCKET') {
-  const primaryName = ['R2_BUCKET', 'R2_PRIVATE_BUCKET', 'R2_RECORDINGS_BUCKET'].includes(name) ? name : 'R2_BUCKET';
+  const primaryName = ['R2_BUCKET', 'R2_PRIVATE_BUCKET', 'R2_RECORDINGS_BUCKET', 'R2_RELEASES_BUCKET'].includes(name) ? name : 'R2_BUCKET';
   const bucket = request?.env?.[primaryName];
 
   if (!bucket || typeof bucket.put !== 'function' || typeof bucket.get !== 'function' || typeof bucket.delete !== 'function') {
     const method = (request?.method || 'GET').toUpperCase();
     const isRead = method === 'GET' || method === 'HEAD';
+    console.warn(`[r2] Missing Cloudflare R2 binding: ${primaryName} (${method})`);
     if (isRead) {
       return {
         get: async () => null,

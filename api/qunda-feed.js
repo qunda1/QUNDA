@@ -24,6 +24,20 @@ const quiet = (promise, ms = 2500, fallback = null) =>
   ]);
 const POST_FIELDS = 'id,author_id,author_name,caption,media_url,media_type,media_items,media_preview_items,audio_url,slideshow_style,scheduled_at,created_at';
 const LEGACY_POST_FIELDS = 'id,author_id,author_name,caption,media_url,media_type,scheduled_at,created_at';
+const ensureHttpsUrl = value => {
+  const source = typeof value === 'string' ? value.trim() : '';
+  if (!source) return '';
+  if (/^https:\/\//i.test(source)) return source;
+  if (/^http:\/\//i.test(source)) {
+    try {
+      const address = new URL(source);
+      if (['localhost', '127.0.0.1'].includes(address.hostname)) return '';
+      address.protocol = 'https:';
+      return address.href;
+    } catch { return ''; }
+  }
+  return '';
+};
 const portfolioMediaUrl = (request, value) => {
   const source = typeof value === 'string' ? value.trim() : '';
   if (!source) return '';
@@ -31,10 +45,11 @@ const portfolioMediaUrl = (request, value) => {
   if (key) {
     const pubUrl = publicMediaUrl(request, key);
     if (pubUrl) return pubUrl;
-    if (/^https?:\/\//i.test(source)) return source;
+    const httpsSource = ensureHttpsUrl(source);
+    if (httpsSource) return httpsSource;
     return mediaProxyUrl(key);
   }
-  return /^https?:\/\//i.test(source) ? source : '';
+  return ensureHttpsUrl(source);
 };
 const mediaItems = (request, value) => Array.isArray(value)
   ? value.filter(item => typeof item === 'string').map(item => portfolioMediaUrl(request, item)).filter(Boolean).slice(0, 8)

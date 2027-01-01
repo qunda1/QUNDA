@@ -2,7 +2,9 @@
   {
     "AllowedOrigins": [
       "https://masiyatunda.net",
-      "https://www.masiyatunda.net"
+      "https://www.masiyatunda.net",
+      "https://localhost",
+      "capacitor://localhost"
     ],
     "AllowedMethods": [
       "GET",
@@ -19,6 +21,7 @@
       "Accept-Ranges",
       "Content-Range",
       "Content-Length",
+      "Content-Type",
       "ETag",
       "Last-Modified"
     ],

@@ -7,9 +7,9 @@
 // Never cached here: non-GET requests, signed-in API calls, functions, uploads, video ranges and app downloads.
 // (Saved feed videos are played from the device by the QUNDA worker; the feed itself lives in IndexedDB.)
 (() => {
-  const PAGE_TIMEOUT = 3500;
-  const ASSET_TIMEOUT = 2500;
-  const MODULE_TIMEOUT = 8000;
+  const PAGE_TIMEOUT = 5000;
+  const ASSET_TIMEOUT = 8000;
+  const MODULE_TIMEOUT = 10000;
   const MAX_SAVED_IMAGES = 160;
   const MAX_SAVED_IMAGE_BYTES = 96 * 1024 * 1024;
   const MAX_SAVED_IMAGE_BYTES_PER_FILE = 24 * 1024 * 1024;
@@ -194,7 +194,11 @@
       try {
         return await refresh();
       } catch {
-        return saved || (await anySize(cache, request)) || placeholder();
+        if (saved) return saved;
+        const fallback = await anySize(cache, request);
+        if (fallback) return fallback;
+        if (self.navigator.onLine === false) return placeholder();
+        return Response.error();
       }
     }
 
@@ -230,9 +234,10 @@
         || request.headers.has('x-client-info') || request.headers.has('Range')) return;
       if (request.mode !== 'navigate' && ['no-store', 'reload', 'no-cache'].includes(request.cache)) return;
       const address = new URL(request.url);
+      if (address.hostname.endsWith('.r2.dev') || /\.apk$/i.test(address.pathname)) return;
       const shellImage = address.origin === self.location.origin
         && /^\/(?:qunda|milkyway)\/(?:brand\/|icon-\d+\.png$|favicon\.ico$)/i.test(address.pathname);
-      if (options.directMedia && !shellImage && request.destination === 'video') return;
+      if (options.directMedia && !shellImage && (request.destination === 'video' || request.destination === 'audio')) return;
       const supabaseServiceRequest = address.hostname.endsWith('.supabase.co')
         && /\/(?:auth|rest|functions|realtime|storage)\/v1\//.test(address.pathname);
       if (supabaseServiceRequest) return;

@@ -2,3 +2,26 @@ name = "masiyatunda"
 pages_build_output_dir = "dist"
 compatibility_date = "2026-03-01"
 compatibility_flags = ["nodejs_compat"]
+
+[vars]
+SUPABASE_URL = "https://fqruvgmwvxfqghuamdcq.supabase.co"
+VITE_SUPABASE_URL = "https://fqruvgmwvxfqghuamdcq.supabase.co"
+LIVEKIT_URL = "wss://qunda-sik52ir4.livekit.cloud"
+LIVEKIT_API_KEY = "APIpKMFVJdbQJNa"
+APK_DOWNLOAD_URL = "https://qunda-releases.r2.dev/QUNDA.apk"
+
+[[r2_buckets]]
+binding = "R2_BUCKET"
+bucket_name = "qunda-media"
+
+[[r2_buckets]]
+binding = "R2_PRIVATE_BUCKET"
+bucket_name = "qunda-media-private"
+
+[[r2_buckets]]
+binding = "R2_RECORDINGS_BUCKET"
+bucket_name = "qunda-live-recordings"
+
+[[r2_buckets]]
+binding = "R2_RELEASES_BUCKET"
+bucket_name = "qunda-releases"

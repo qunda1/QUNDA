@@ -51,6 +51,7 @@ public class MainActivity extends AppCompatActivity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
+        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(true);
@@ -141,7 +142,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private boolean isApkUrl(Uri uri) {
-        if (uri == null) return false;
+        if (uri == null || !"https".equalsIgnoreCase(uri.getScheme())) return false;
         String path = uri.getPath();
         return path != null && path.toLowerCase().endsWith(".apk");
     }

@@ -102,10 +102,29 @@ async function groupWalkie(request, response, ctx) {
   return response.status(200).send(Buffer.from(bytes));
 }
 
+function parseByteRange(headerValue, totalLength) {
+  const match = /^bytes=(\d*)-(\d*)$/i.exec(String(headerValue || '').trim());
+  if (!match || totalLength <= 0) return null;
+  let start = match[1] === '' ? null : Number(match[1]);
+  let end = match[2] === '' ? null : Number(match[2]);
+  if (start === null && end === null) return null;
+  if (start === null) {
+    const suffix = end;
+    if (!Number.isSafeInteger(suffix) || suffix <= 0) return null;
+    start = Math.max(0, totalLength - suffix);
+    end = totalLength - 1;
+  } else {
+    if (!Number.isSafeInteger(start) || start < 0 || start >= totalLength) return null;
+    if (end === null || !Number.isSafeInteger(end) || end >= totalLength) end = totalLength - 1;
+    if (end < start) return null;
+  }
+  return { start, end, length: end - start + 1 };
+}
+
 export default async function handler(request, response) {
   const action = String(request.query?.action || '').toLowerCase();
-  if (!['POST', 'GET'].includes(request.method)) return response.status(405).json({ error: 'Method not allowed.' });
-  if (action === 'redirect' && request.method === 'GET') {
+  if (!['POST', 'GET', 'HEAD'].includes(request.method)) return response.status(405).json({ error: 'Method not allowed.' });
+  if (action === 'redirect' && (request.method === 'GET' || request.method === 'HEAD')) {
     try {
       const key = mediaKey(request.query?.key);
       if (/^(?:mw-dm-ephemeral|mw-group-walkie|mw-documents)\//i.test(key)) throw new ApiError(404, 'Media not found.');
@@ -114,16 +133,32 @@ export default async function handler(request, response) {
       const bucket = r2Bucket(request, 'R2_BUCKET');
       const object = await bucket.get(key);
       if (!object) throw new ApiError(404, 'Media not found.');
+      const contentType = object.httpMetadata?.contentType || 'application/octet-stream';
+      const cacheControl = object.httpMetadata?.cacheControl || 'public, max-age=3600';
       const bytes = await object.arrayBuffer();
-      response.setHeader('Content-Type', object.httpMetadata?.contentType || 'application/octet-stream');
-      response.setHeader('Content-Length', String(bytes.byteLength));
-      response.setHeader('Cache-Control', object.httpMetadata?.cacheControl || 'public, max-age=3600');
+      const total = bytes.byteLength;
+      response.setHeader('Content-Type', contentType);
+      response.setHeader('Cache-Control', cacheControl);
+      response.setHeader('Accept-Ranges', 'bytes');
       response.setHeader('X-Content-Type-Options', 'nosniff');
-      return response.status(200).send(Buffer.from(bytes));
+      const rangeHeader = request.headers?.range;
+      if (rangeHeader) {
+        const range = parseByteRange(rangeHeader, total);
+        if (!range) {
+          response.setHeader('Content-Range', `bytes */${total}`);
+          return response.status(416).end();
+        }
+        response.setHeader('Content-Range', `bytes ${range.start}-${range.end}/${total}`);
+        response.setHeader('Content-Length', String(range.length));
+        return response.status(206).send(request.method === 'HEAD' ? null : Buffer.from(bytes.slice(range.start, range.end + 1)));
+      }
+      response.setHeader('Content-Length', String(total));
+      return response.status(200).send(request.method === 'HEAD' ? null : Buffer.from(bytes));
     } catch (error) {
       return sendError(response, error);
     }
   }
+  if (request.method === 'HEAD') return response.status(405).json({ error: 'Method not allowed.' });
   const ctx = await authenticate(request, response);
   if (!ctx) return;
   try {

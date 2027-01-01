@@ -89,9 +89,6 @@ public class MainActivity extends BridgeActivity {
 
                 @Override
                 public void onReceivedError(WebView view, WebResourceRequest request, android.webkit.WebResourceError error) {
-                    if (request.isForMainFrame()) {
-                        view.getSettings().setCacheMode(WebSettings.LOAD_CACHE_ELSE_NETWORK);
-                    }
                     super.onReceivedError(view, request, error);
                 }
             });
@@ -137,14 +134,31 @@ public class MainActivity extends BridgeActivity {
         return false;
     }
 
+    private boolean isHttpsR2OrApk(Uri uri) {
+        if (uri == null || !"https".equalsIgnoreCase(uri.getScheme())) return false;
+        String host = uri.getHost();
+        String path = uri.getPath();
+        return (path != null && path.toLowerCase().endsWith(".apk"))
+            || (host != null && host.toLowerCase().endsWith(".r2.dev"));
+    }
+
     private boolean handleNavigation(WebView view, Uri uri) {
         if (uri == null) return true;
         String urlStr = uri.toString();
         String host = uri.getHost();
 
+        if (isHttpsR2OrApk(uri)) {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, uri));
+            } catch (ActivityNotFoundException error) {
+                Toast.makeText(this, R.string.external_link_unavailable, Toast.LENGTH_SHORT).show();
+            }
+            return true;
+        }
+
         if (isSiteUrl(uri)) {
             if ("masiyatunda.net".equalsIgnoreCase(host)) {
-                String secureUrl = urlStr.replace("https://masiyatunda.net/qunda", "https://www.masiyatunda.net/qunda");
+                String secureUrl = urlStr.replaceFirst("^https://masiyatunda\\.net", "https://www.masiyatunda.net");
                 view.loadUrl(secureUrl);
                 return true;
             }
