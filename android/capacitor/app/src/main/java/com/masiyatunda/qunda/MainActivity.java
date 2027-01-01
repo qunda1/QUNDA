@@ -138,7 +138,7 @@ public class MainActivity extends BridgeActivity {
             if (host == null || host.isEmpty() || "localhost".equalsIgnoreCase(host)) return true;
             if (host.equalsIgnoreCase("masiyatunda.net") || host.equalsIgnoreCase("www.masiyatunda.net") || host.endsWith(".pages.dev")) {
                 String path = uri.getPath();
-                if (path == null || path.isEmpty() || path.equals("/qunda") || path.equals("/qunda/") || path.startsWith("/qunda/")) return true;
+                if (path != null && (path.equals("/qunda/") || path.startsWith("/qunda/"))) return true;
             }
         }
         return false;
@@ -156,9 +156,6 @@ public class MainActivity extends BridgeActivity {
         if (isSiteUrl(uri)) {
             if (host != null && host.equalsIgnoreCase("masiyatunda.net")) {
                 String secureUrl = urlStr.replace("https://masiyatunda.net/qunda", "https://www.masiyatunda.net/qunda");
-                if (!secureUrl.contains("www.masiyatunda.net/qunda/")) {
-                    secureUrl = secureUrl.replace("www.masiyatunda.net/qunda", "www.masiyatunda.net/qunda/");
-                }
                 view.loadUrl(secureUrl);
                 return true;
             }

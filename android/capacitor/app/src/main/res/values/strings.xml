@@ -4,4 +4,5 @@
     <string name="title_activity_main">QUNDA</string>
     <string name="package_name">com.masiyatunda.qunda</string>
     <string name="custom_url_scheme">com.masiyatunda.qunda</string>
+    <string name="external_link_unavailable">No app is available to open this link.</string>
 </resources>

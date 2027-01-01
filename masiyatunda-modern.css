@@ -1268,7 +1268,7 @@ body,
   align-items: center;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
   max-width: 100%;
 }
@@ -1281,20 +1281,6 @@ body,
   height: 38px;
   white-space: nowrap;
   flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.masiyatunda-main .tools .app-btn img,
-.masiyatunda-main .tools .app-dl img {
-  width: 24px;
-  height: 24px;
-  flex: 0 0 24px;
-  border-radius: 6px;
-  object-fit: cover;
-  background: #fff;
-  box-shadow: 0 1px 4px rgba(0,0,0,.22);
 }
 
 @media (max-width: 700px) {

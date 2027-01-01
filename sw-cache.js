@@ -7,9 +7,9 @@
 // Never cached here: non-GET requests, signed-in API calls, functions, uploads, video ranges and app downloads.
 // (Saved feed videos are played from the device by the QUNDA worker; the feed itself lives in IndexedDB.)
 (() => {
-  const PAGE_TIMEOUT = 5000;
-  const ASSET_TIMEOUT = 12000;
-  const MODULE_TIMEOUT = 12000;
+  const PAGE_TIMEOUT = 3500;
+  const ASSET_TIMEOUT = 2500;
+  const MODULE_TIMEOUT = 8000;
   const MAX_SAVED_IMAGES = 160;
   const MAX_SAVED_IMAGE_BYTES = 96 * 1024 * 1024;
   const MAX_SAVED_IMAGE_BYTES_PER_FILE = 24 * 1024 * 1024;
@@ -109,18 +109,19 @@
       const cache = await caches.open(name);
       const saved = await cache.match(key);
       const refresh = fetch(request, { cache: 'reload' }).then(response => {
-        if (response.ok) {
-          keep(event, save(name, key, response.clone()));
-        }
+        keep(event, save(name, key, response.clone()));
         return response;
       });
-      if (saved && (slowNetwork() || self.navigator.onLine === false)) {
+      if (saved && slowNetwork()) {
+        keep(event, refresh.catch(() => {}));
+        return saved;
+      }
+      if (requireFresh && saved && self.navigator.onLine === false) {
         keep(event, refresh.catch(() => {}));
         return saved;
       }
       try {
-        const timeoutMs = saved ? (requireFresh ? MODULE_TIMEOUT : ASSET_TIMEOUT) : 20000;
-        return await timeout(refresh, timeoutMs);
+        return await timeout(refresh, requireFresh ? MODULE_TIMEOUT : ASSET_TIMEOUT);
       } catch (error) {
         if (saved) {
           keep(event, refresh.catch(() => {}));
@@ -227,7 +228,6 @@
       const request = event.request;
       if (request.method !== 'GET' || request.headers.has('Authorization') || request.headers.has('apikey')
         || request.headers.has('x-client-info') || request.headers.has('Range')) return;
-      if (request.destination === 'style' || /\.css(?:\?|$)/i.test(request.url)) return;
       if (request.mode !== 'navigate' && ['no-store', 'reload', 'no-cache'].includes(request.cache)) return;
       const address = new URL(request.url);
       const shellImage = address.origin === self.location.origin
