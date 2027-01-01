@@ -48,6 +48,9 @@ public class MainActivity extends BridgeActivity {
             settings.setDomStorageEnabled(true);
             settings.setCacheMode(WebSettings.LOAD_DEFAULT);
             settings.setDatabaseEnabled(true);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+            }
 
             webView.setWebChromeClient(new WebChromeClient() {
                 @Override
@@ -119,21 +122,14 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
-    private boolean isBlockedHost(String host) {
-        if (host == null) return false;
-        String lower = host.toLowerCase();
-        return lower.contains("masiyatunda.com") || lower.contains("exploreonlineresult.com");
-    }
-
     private boolean isSiteUrl(Uri uri) {
         if (uri == null) return false;
         String scheme = uri.getScheme();
         if (scheme == null) return true;
         String host = uri.getHost();
-        if (isBlockedHost(host)) return false;
         if ("capacitor".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) {
             if (host == null || host.isEmpty() || "localhost".equalsIgnoreCase(host)) return true;
-            if (host.equalsIgnoreCase("masiyatunda.net") || host.equalsIgnoreCase("www.masiyatunda.net")) {
+            if ("masiyatunda.net".equalsIgnoreCase(host) || "www.masiyatunda.net".equalsIgnoreCase(host)) {
                 String path = uri.getPath();
                 if (path != null && (path.equals("/qunda/") || path.startsWith("/qunda/") || path.equals("/api/") || path.startsWith("/api/"))) return true;
             }
@@ -146,20 +142,18 @@ public class MainActivity extends BridgeActivity {
         String urlStr = uri.toString();
         String host = uri.getHost();
 
-        if (isBlockedHost(host) || urlStr.toLowerCase().contains("exploreonlineresult.com") || urlStr.toLowerCase().contains("masiyatunda.com")) {
-            return true;
-        }
-
         if (isSiteUrl(uri)) {
-            if (host != null && host.equalsIgnoreCase("masiyatunda.net")) {
+            if ("masiyatunda.net".equalsIgnoreCase(host)) {
                 String secureUrl = urlStr.replace("https://masiyatunda.net/qunda", "https://www.masiyatunda.net/qunda");
                 view.loadUrl(secureUrl);
                 return true;
             }
             return false;
         }
+
+        // Block all external / parking redirects (return true)
         String scheme = uri.getScheme();
-        if ("https".equalsIgnoreCase(scheme) || "mailto".equalsIgnoreCase(scheme) || "tel".equalsIgnoreCase(scheme) || "sms".equalsIgnoreCase(scheme)) {
+        if ("mailto".equalsIgnoreCase(scheme) || "tel".equalsIgnoreCase(scheme) || "sms".equalsIgnoreCase(scheme)) {
             try {
                 startActivity(new Intent(Intent.ACTION_VIEW, uri));
             } catch (ActivityNotFoundException error) {

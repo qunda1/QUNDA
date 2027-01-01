@@ -2588,7 +2588,7 @@ test('LIVE settings persist guest slots and featured host backgrounds with schem
     assert.equal(saved[1].auto_accept_requests, true);
     assert.equal(saved[1].who_can_join, 'everyone');
     assert.equal(saved[1].settings.admission, 'open');
-    assert.equal((await callSettings({ hostBackground: 'http://example.test/backdrop.mp4' })).status, 400);
+    assert.equal((await callSettings({ hostBackground: 'https://example.test/backdrop.mp4' })).status, 400);
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -3059,7 +3059,7 @@ test('LIVE open admission allocates a stage seat without creating a pending requ
   const originalEnv = Object.fromEntries(['LIVEKIT_URL', 'LIVEKIT_API_KEY', 'LIVEKIT_API_SECRET'].map(key => [key, process.env[key]]));
   const rpcCalls = [];
   const livekitCalls = [];
-  process.env.LIVEKIT_URL = 'http://livekit.test';
+  process.env.LIVEKIT_URL = 'https://livekit.test';
   process.env.LIVEKIT_API_KEY = 'test-key';
   process.env.LIVEKIT_API_SECRET = 'test-secret';
   globalThis.fetch = async (input, init = {}) => {

@@ -26,7 +26,7 @@ export default async function handler(req, res) {
     const user = await userRes.json();
     if (!user?.id) return res.status(401).json({ error: 'Invalid session' });
 
-    const params = new URL(req.url, 'http://localhost').searchParams;
+    const params = new URL(req.url, 'https://localhost').searchParams;
     const action = params.get('action') || '';
     const body = req.body && typeof req.body === 'object' ? req.body : {};
     const groupId = String(params.get('group') || body.group || '');

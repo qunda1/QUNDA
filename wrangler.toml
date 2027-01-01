@@ -1,8 +1,6 @@
 name = "milkyway-project"
 pages_build_output_dir = "dist"
 compatibility_date = "2025-09-01"
-# process.env remains supported for Node hosts; Pages bindings are passed from context.env to API handlers.
-# node:crypto and Buffer are provided by nodejs_compat.
 compatibility_flags = ["nodejs_compat"]
 
 [vars]

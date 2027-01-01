@@ -1,10 +1,8 @@
-// Cloudflare Pages Function: serves every api/<name>.js handler at /api/<name>, exactly like server.js does on Render.
-// A directory middleware runs for every request under /api/, so one file covers all endpoints.
-// Passes Cloudflare bindings to each handler; nodejs_compat provides Buffer and node:crypto.
+// Cloudflare Pages Function: serves every api/<name>.js handler at /api/<name>.
 import { runApi } from '../../api/_lib/fetch-adapter.js';
 
 const NATIVE_ORIGINS = new Set([
-  'https://localhost', 'http://localhost', 'capacitor://localhost', 'https://www.masiyatunda.net', 'https://masiyatunda.net',
+  'https://localhost', 'capacitor://localhost', 'https://www.masiyatunda.net', 'https://masiyatunda.net',
 ]);
 const ALLOWED_HEADERS = new Set([
   'accept', 'apikey', 'authorization', 'content-type', 'x-media-key', 'x-media-scope', 'x-requested-with',

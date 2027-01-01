@@ -134,7 +134,7 @@ public class MainActivity extends AppCompatActivity {
         Uri incoming = intent == null ? null : intent.getData();
         if (!isQundaLink(incoming)) return Uri.parse("https://www.masiyatunda.net/qunda/");
         String urlStr = incoming.toString();
-        if (urlStr.contains("masiyatunda.net/qunda")) {
+        if (urlStr.startsWith("https://masiyatunda.net/qunda")) {
             urlStr = urlStr.replace("https://masiyatunda.net/qunda", "https://www.masiyatunda.net/qunda");
         }
         return Uri.parse(urlStr);
@@ -146,21 +146,14 @@ public class MainActivity extends AppCompatActivity {
         return path != null && path.toLowerCase().endsWith(".apk");
     }
 
-    private boolean isBlockedHost(String host) {
-        if (host == null) return false;
-        String lower = host.toLowerCase();
-        return lower.contains("masiyatunda.com") || lower.contains("exploreonlineresult.com");
-    }
-
     private boolean isQundaLink(Uri uri) {
         if (uri == null) return false;
         String scheme = uri.getScheme();
-        if (!"https".equalsIgnoreCase(scheme) && !"http".equalsIgnoreCase(scheme) && !"capacitor".equalsIgnoreCase(scheme)) return false;
+        if (!"https".equalsIgnoreCase(scheme) && !"capacitor".equalsIgnoreCase(scheme)) return false;
         String host = uri.getHost();
-        if (isBlockedHost(host)) return false;
         String path = uri.getPath();
         return (host == null || host.isEmpty() || "localhost".equalsIgnoreCase(host)
-            || (host.equalsIgnoreCase("masiyatunda.net") || host.equalsIgnoreCase("www.masiyatunda.net")))
+            || ("masiyatunda.net".equalsIgnoreCase(host) || "www.masiyatunda.net".equalsIgnoreCase(host)))
             && path != null
             && (path.startsWith("/qunda/") || path.startsWith("/api/"))
             && !isApkUrl(uri);
@@ -168,15 +161,7 @@ public class MainActivity extends AppCompatActivity {
 
     private boolean handleNavigation(WebView view, Uri uri) {
         if (uri == null) return true;
-        String urlStr = uri.toString();
-        String host = uri.getHost();
         String scheme = uri.getScheme();
-
-        if (isBlockedHost(host)
-            || urlStr.toLowerCase().contains("exploreonlineresult.com")
-            || urlStr.toLowerCase().contains("masiyatunda.com")) {
-            return true;
-        }
 
         if (isApkUrl(uri)) {
             downloadAndInstallApk(uri);
@@ -184,24 +169,18 @@ public class MainActivity extends AppCompatActivity {
         }
 
         if (isQundaLink(uri)) {
-            if (host != null && host.equalsIgnoreCase("masiyatunda.net")) {
-                String secureUrl = urlStr.replace("https://masiyatunda.net/qunda", "https://www.masiyatunda.net/qunda");
+            String host = uri.getHost();
+            if ("masiyatunda.net".equalsIgnoreCase(host)) {
+                String secureUrl = uri.toString().replace("https://masiyatunda.net/qunda", "https://www.masiyatunda.net/qunda");
                 view.loadUrl(secureUrl);
                 return true;
             }
             return false;
         }
 
-        if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) {
-            if ("https".equalsIgnoreCase(scheme)) {
-                openExternalUri(uri);
-            }
-            return true;
-        }
-
+        // Block all external / parking redirects (return true)
         if ("mailto".equalsIgnoreCase(scheme) || "tel".equalsIgnoreCase(scheme) || "sms".equalsIgnoreCase(scheme)) {
             openExternalUri(uri);
-            return true;
         }
         return true;
     }
