@@ -135,7 +135,7 @@ public class MainActivity extends BridgeActivity {
             if (host == null || host.isEmpty() || "localhost".equalsIgnoreCase(host)) return true;
             if (host.equalsIgnoreCase("masiyatunda.net") || host.equalsIgnoreCase("www.masiyatunda.net")) {
                 String path = uri.getPath();
-                if (path != null && (path.equals("/qunda/") || path.startsWith("/qunda/"))) return true;
+                if (path != null && (path.equals("/qunda/") || path.startsWith("/qunda/") || path.equals("/api/") || path.startsWith("/api/"))) return true;
             }
         }
         return false;

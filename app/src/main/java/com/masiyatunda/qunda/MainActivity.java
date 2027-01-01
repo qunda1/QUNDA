@@ -153,15 +153,16 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private boolean isQundaLink(Uri uri) {
-        if (uri == null || !"https".equalsIgnoreCase(uri.getScheme())) return false;
+        if (uri == null) return false;
+        String scheme = uri.getScheme();
+        if (!"https".equalsIgnoreCase(scheme) && !"http".equalsIgnoreCase(scheme) && !"capacitor".equalsIgnoreCase(scheme)) return false;
         String host = uri.getHost();
         if (isBlockedHost(host)) return false;
         String path = uri.getPath();
-        return host != null
-            && (uri.getPort() == -1 || uri.getPort() == 443)
-            && (host.equalsIgnoreCase("masiyatunda.net") || host.equalsIgnoreCase("www.masiyatunda.net"))
+        return (host == null || host.isEmpty() || "localhost".equalsIgnoreCase(host)
+            || (host.equalsIgnoreCase("masiyatunda.net") || host.equalsIgnoreCase("www.masiyatunda.net")))
             && path != null
-            && path.startsWith("/qunda/")
+            && (path.startsWith("/qunda/") || path.startsWith("/api/"))
             && !isApkUrl(uri);
     }
 
