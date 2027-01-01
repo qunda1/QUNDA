@@ -238,7 +238,6 @@ notify pgrst, 'reload schema';
 -- supabase/migrations/20261209_milkyway_watch_party.sql
 -- ===============================================================================================================
 -- Authorize private Watch Together Realtime channels only for current DM/group participants.
-
 create or replace function public.mw_watch_party_channel_access(p_topic text, p_user uuid)
 returns boolean
 language plpgsql
@@ -473,7 +472,6 @@ notify pgrst, 'reload schema';
 -- supabase/migrations/20261213_milkyway_dm_livekit_rooms.sql
 -- ===============================================================================================================
 -- Authorize cleanup for deterministic, participant-pair DM LiveKit rooms.
-
 create or replace function public.mw_room_cleanup_enqueue(p_room_name text)
 returns void
 language plpgsql security definer set search_path = ''
@@ -521,14 +519,12 @@ end
 $$;
 revoke all on function public.mw_room_cleanup_enqueue(text) from public, anon;
 grant execute on function public.mw_room_cleanup_enqueue(text) to authenticated;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261214_milkyway_dm_message_push.sql
 -- ===============================================================================================================
 -- Send private, content-free push alerts for newly received direct messages.
-
 create or replace function public.mw_push_delivery_relay()
 returns trigger
 language plpgsql
@@ -603,7 +599,6 @@ drop trigger if exists mw_messages_push on public.mw_messages;
 create trigger mw_messages_push
   after insert on public.mw_messages
   for each row execute function public.mw_push_delivery_relay();
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -849,7 +844,6 @@ drop trigger if exists mw_follow_notifications_push on public.mw_follow_notifica
 create trigger mw_follow_notifications_push
   after insert on public.mw_follow_notifications
   for each row execute function public.mw_follow_push_relay();
-
 notify pgrst, 'reload schema';
 
 commit;

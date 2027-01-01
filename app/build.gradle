@@ -25,8 +25,8 @@ android {
         applicationId "com.masiyatunda.qunda"
         minSdk 24
         targetSdk 35
-        versionCode Integer.parseInt(System.getenv("QUNDA_VERSION_CODE") ?: "36")
-        versionName System.getenv("QUNDA_VERSION_NAME") ?: "36.0.0"
+        versionCode Integer.parseInt(System.getenv("QUNDA_VERSION_CODE") ?: "42")
+        versionName System.getenv("QUNDA_VERSION_NAME") ?: "42.0.0"
     }
 
     def releaseStoreFile = envOrProperty("ANDROID_RELEASE_KEYSTORE_PATH") ?: envOrProperty("KEYSTORE_FILE")

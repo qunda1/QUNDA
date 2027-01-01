@@ -50,10 +50,14 @@ public class MainActivity extends AppCompatActivity {
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
+        settings.setDatabaseEnabled(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(true);
         settings.setSupportMultipleWindows(false);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        }
 
         webView.setDownloadListener(new DownloadListener() {
             @Override
@@ -145,7 +149,7 @@ public class MainActivity extends AppCompatActivity {
     private boolean isBlockedHost(String host) {
         if (host == null) return false;
         String lower = host.toLowerCase();
-        return lower.contains("masiyatunda.com") || lower.contains("exploreonlineresult.com");
+        return lower.contains("exploreonlineresult.com");
     }
 
     private boolean isQundaLink(Uri uri) {
@@ -167,7 +171,7 @@ public class MainActivity extends AppCompatActivity {
         String host = uri.getHost();
         String scheme = uri.getScheme();
 
-        if (isBlockedHost(host) || urlStr.toLowerCase().contains("exploreonlineresult.com") || urlStr.toLowerCase().contains("masiyatunda.com")) {
+        if (isBlockedHost(host) || urlStr.toLowerCase().contains("exploreonlineresult.com")) {
             return true;
         }
 

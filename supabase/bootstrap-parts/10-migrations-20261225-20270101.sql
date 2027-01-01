@@ -10,7 +10,6 @@ begin;
 -- supabase/migrations/20261225_milkyway_orbit_social_schema.sql
 -- ===============================================================================================================
 -- Repair the Orbit comments, likes and saved-post tables used by the web and API clients.
-
 create extension if not exists pgcrypto;
 
 create table if not exists public.mw_echoes (
@@ -219,7 +218,6 @@ drop trigger if exists mw_posts_cleanup_children on public.mw_posts;
 create trigger mw_posts_cleanup_children
 before delete on public.mw_posts
 for each row execute function public.mw_cleanup_post_children();
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -302,7 +300,6 @@ drop trigger if exists mw_posts_cleanup_children on public.mw_posts;
 create trigger mw_posts_cleanup_children
 before delete on public.mw_posts
 for each row execute function public.mw_cleanup_post_children();
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -386,7 +383,6 @@ notify pgrst, 'reload schema';
 -- supabase/migrations/20261228_milkyway_signup_phone_claim.sql
 -- ===============================================================================================================
 -- Claim required signup phone numbers privately and reject duplicates atomically.
-
 create or replace function public.mw_claim_signup_phone()
 returns trigger
 language plpgsql
@@ -521,7 +517,6 @@ notify pgrst, 'reload schema';
 -- supabase/migrations/20261231_milkyway_group_create_list_sync.sql
 -- ===============================================================================================================
 -- Keep the advanced group RPC aligned with the tables used by the group list and chat APIs.
-
 alter table public.mw_dm_groups
   add column if not exists caption text not null default '',
   add column if not exists description text not null default '',

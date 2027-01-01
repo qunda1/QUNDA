@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
-import feed from '../api/milkyway-feed.js';
-import liveRoom from '../api/milkyway-live-room.js';
-import callApi from '../api/milkyway-call.js';
-import livekitToken from '../api/milkyway-livekit-token.js';
+import feed from '../api/qunda-feed.js';
+import liveRoom from '../api/qunda-live-room.js';
+import callApi from '../api/qunda-call.js';
+import livekitToken from '../api/qunda-livekit-token.js';
 import { runApi } from '../api/_lib/fetch-adapter.js';
 import { loadLiveSettingsState } from '../api/_lib/live-policy.js';
 import { accessToken, closeRoom, livekitConfigurationError, livekitConfigured, livekitUrl, livekitUsable, SCREEN_SHARE } from '../api/_lib/livekit.js';
@@ -45,7 +45,7 @@ test('website identity stays Masiyatunda while the Android shell and APK are QUN
   assert.match(websiteManifest.icons[0].src, /masiyatunda_logo_website_transparent/);
   assert.equal(appManifest.name, 'QUNDA');
   assert.match(appHtml, /QUNDA — FREEDOM\. TRUTH\. ONE VOICE\./);
-  assert.match(apkPage, /href="\/milkyway\/download\/QUNDA\.apk"/);
+  assert.match(apkPage, /href="\/qunda\/download\/QUNDA\.apk"/);
   assert.equal(capacitor.appName, 'QUNDA');
   assert.equal(capacitor.appId, 'com.masiyatunda.qunda');
   assert.match(buildWeb, /split\(path\.sep\)\[0\] !== 'download'/);
@@ -55,8 +55,8 @@ test('website identity stays Masiyatunda while the Android shell and APK are QUN
   assert.doesNotMatch(releasePublisher, /MilkyWay\.apk/);
   assert.match(buildCloudflare, /softwareVersion/);
   assert.match(buildCloudflare, /Latest version/);
-  assert.match(releasePublisher, /copyFileSync\(releaseApk, 'milkyway\/download\/QUNDA\.apk'\)/);
-  assert.match(rebrand, /location\.pathname\.startsWith\('\/milkyway\/'\)/);
+  assert.match(releasePublisher, /copyFileSync\(releaseApk, 'qunda\/download\/QUNDA\.apk'\)/);
+  assert.match(rebrand, /location\.pathname\.startsWith\('\/qunda\/'\)/);
   assert.match(nativeIcons, /@drawable\/qunda_icon/);
 });
 
@@ -464,7 +464,7 @@ test('post deletion exposes database errors, retries audience loading, and updat
   const profile = readFileSync(new URL('../qunda/app/ui/profile-view.js', import.meta.url), 'utf8');
   const viewer = readFileSync(new URL('../qunda/app/ui/post-viewer.js', import.meta.url), 'utf8');
   const studio = readFileSync(new URL('../qunda/app/ui/studio-view.js', import.meta.url), 'utf8');
-  const gallery = readFileSync(new URL('../api/milkyway-gallery.js', import.meta.url), 'utf8');
+  const gallery = readFileSync(new URL('../api/qunda-gallery.js', import.meta.url), 'utf8');
   const migration = readFileSync(new URL('../supabase/migrations/20261218_milkyway_post_delete_profile_search.sql', import.meta.url), 'utf8');
   assert.match(feed, /post deletion failed\.[\s\S]*code: error\.code[\s\S]*details: error\.details/);
   assert.match(feed, /select\('id,author_id'\)\.eq\('id', postId\)\.maybeSingle\(\)/);
@@ -602,7 +602,7 @@ test('signed-out sessions return to Orbit and block Nova and profile access', ()
 test('group management schema and UI implement guarded joins, invitations and co-admin tools', () => {
   const migration = readFileSync(new URL('../supabase/migrations/20261207_milkyway_dm_group_management.sql', import.meta.url), 'utf8');
   const reliabilityMigration = readFileSync(new URL('../supabase/migrations/20261219_milkyway_dm_privacy_calls_groups.sql', import.meta.url), 'utf8');
-  const api = readFileSync(new URL('../api/milkyway-groups.js', import.meta.url), 'utf8');
+  const api = readFileSync(new URL('../api/qunda-groups.js', import.meta.url), 'utf8');
   const inbox = readFileSync(new URL('../qunda/app/ui/inbox-view.js', import.meta.url), 'utf8');
   const view = readFileSync(new URL('../qunda/app/ui/group-view.js', import.meta.url), 'utf8');
   const data = readFileSync(new URL('../qunda/app/data/groups.js', import.meta.url), 'utf8');
@@ -714,7 +714,7 @@ test('DM media notes include private one-view storage and recording controls', (
   const media = readFileSync(new URL('../qunda/app/data/chat-media.js', import.meta.url), 'utf8');
   const direct = readFileSync(new URL('../qunda/app/ui/inbox-view.js', import.meta.url), 'utf8');
   const group = readFileSync(new URL('../qunda/app/ui/group-view.js', import.meta.url), 'utf8');
-  const api = readFileSync(new URL('../api/milkyway-message.js', import.meta.url), 'utf8');
+  const api = readFileSync(new URL('../api/qunda-message.js', import.meta.url), 'utf8');
   assert.match(migration, /values \(\s*'mw-dm-ephemeral', 'mw-dm-ephemeral', false/i);
   assert.match(migration, /mw_message_consume_once/);
   assert.match(migration, /mw_message_complete_once/);
@@ -808,7 +808,7 @@ test('Walkie-Talkie page keeps push-to-talk, realtime history and replay in one 
 
 test('Group Walkie audio is membership-authorized and stored privately', () => {
   const migration = readFileSync(new URL('../supabase/migrations/20261210_milkyway_group_walkie.sql', import.meta.url), 'utf8');
-  const groups = readFileSync(new URL('../api/milkyway-groups.js', import.meta.url), 'utf8');
+  const groups = readFileSync(new URL('../api/qunda-groups.js', import.meta.url), 'utf8');
   const walkieSchema = readFileSync(new URL('../supabase/migrations/20261224_milkyway_walkie_transmissions.sql', import.meta.url), 'utf8');
   const media = readFileSync(new URL('../qunda/app/data/chat-media.js', import.meta.url), 'utf8');
   assert.match(migration, /'mw-group-walkie', 'mw-group-walkie', false/);
@@ -1626,7 +1626,7 @@ test('direct-message Delete for everyone uses authenticated RPC ownership checks
   } finally { globalThis.fetch = originalFetch; }
 
   const migration = readFileSync(new URL('../supabase/migrations/20261223_milkyway_dm_delete_for_everyone.sql', import.meta.url), 'utf8');
-  const api = readFileSync(new URL('../api/milkyway-message.js', import.meta.url), 'utf8');
+  const api = readFileSync(new URL('../api/qunda-message.js', import.meta.url), 'utf8');
   assert.match(api, /rpc\/mw_message_delete_for_everyone/);
   assert.match(migration, /message\.sender_id = me/);
   assert.match(migration, /coalesce\(message\.view_once, false\) = false/);
@@ -1908,7 +1908,7 @@ test('Orbit feed treats an empty posts table as a successful empty page', async 
 test('Orbit feed subscribes to global post changes and Supabase publishes mw_posts', () => {
   const feed = readFileSync(new URL('../qunda/app/data/feed.js', import.meta.url), 'utf8');
   const migration = readFileSync(new URL('../supabase/migrations/20261116_milkyway_orbit_feed_realtime.sql', import.meta.url), 'utf8');
-  const repository = readFileSync(new URL('../api/milkyway-feed.js', import.meta.url), 'utf8');
+  const repository = readFileSync(new URL('../api/qunda-feed.js', import.meta.url), 'utf8');
   const view = readFileSync(new URL('../qunda/app/ui/feed-view.js', import.meta.url), 'utf8');
   const main = readFileSync(new URL('../qunda/app/main.js', import.meta.url), 'utf8');
   const sync = readFileSync(new URL('../qunda/app/core/sync.js', import.meta.url), 'utf8');
@@ -2060,7 +2060,7 @@ test('DM call start writes the verified session user as caller', async () => {
 
 test('LIVE room member updated_at is selected, repaired, and reloaded into PostgREST cache', () => {
   const migration = readFileSync(new URL('../supabase/migrations/20261124_milkyway_live_member_updated_at.sql', import.meta.url), 'utf8');
-  const api = readFileSync(new URL('../api/milkyway-live-room.js', import.meta.url), 'utf8');
+  const api = readFileSync(new URL('../api/qunda-live-room.js', import.meta.url), 'utf8');
   assert.match(migration, /add column if not exists updated_at timestamptz/i);
   assert.match(migration, /set updated_at = now\(\)\s+where updated_at is null/i);
   assert.match(migration, /alter column updated_at set default now\(\)/i);
@@ -2092,7 +2092,7 @@ test('LIVE member repair creates the current table, indexes, policies and Realti
 
 test('LIVE room UPSERT targets have unique indexes after duplicate rows are reconciled', () => {
   const migration = readFileSync(new URL('../supabase/migrations/20261117_milkyway_live_upsert_keys.sql', import.meta.url), 'utf8');
-  const api = readFileSync(new URL('../api/milkyway-live-room.js', import.meta.url), 'utf8');
+  const api = readFileSync(new URL('../api/qunda-live-room.js', import.meta.url), 'utf8');
   assert.match(api, /mw_live_room_members\?on_conflict=room_name,user_id/);
   assert.match(api, /mw_live_room_settings\?on_conflict=room_name/);
   assert.match(migration, /partition by room_name, user_id[\s\S]*row_number > 1/);
@@ -2106,7 +2106,7 @@ test('DM call connection uses authenticated LiveKit tokens and reports server co
   const callView = readFileSync(new URL('../qunda/app/ui/call-view.js', import.meta.url), 'utf8');
   const callCss = readFileSync(new URL('../qunda/app/app.css', import.meta.url), 'utf8');
   const liveKit = readFileSync(new URL('../api/_lib/livekit.js', import.meta.url), 'utf8');
-  const callApi = readFileSync(new URL('../api/milkyway-call.js', import.meta.url), 'utf8');
+  const callApi = readFileSync(new URL('../api/qunda-call.js', import.meta.url), 'utf8');
   const translations = readFileSync(new URL('../qunda/app/core/i18n.js', import.meta.url), 'utf8');
   assert.match(callApi, /livekitConfigurationError\(ctx\.env\)/);
   assert.doesNotMatch(callApi, /functions\/v1\/livekit-token/);
@@ -2352,7 +2352,7 @@ test('DM room cleanup RPC is installed and token issuance avoids cleanup managem
   const cleanupRepair = readFileSync(new URL('../supabase/migrations/20261128_milkyway_room_cleanup_enqueue_repair.sql', import.meta.url), 'utf8');
   const dmRoomsMigration = readFileSync(new URL('../supabase/migrations/20261213_milkyway_dm_livekit_rooms.sql', import.meta.url), 'utf8');
   const repair = readFileSync(new URL('../supabase/milkyway-schema-repair.sql', import.meta.url), 'utf8');
-  const callApi = readFileSync(new URL('../api/milkyway-call.js', import.meta.url), 'utf8');
+  const callApi = readFileSync(new URL('../api/qunda-call.js', import.meta.url), 'utf8');
   const livekit = readFileSync(new URL('../api/_lib/livekit.js', import.meta.url), 'utf8');
   assert.match(cleanupMigration, /create or replace function public\.mw_room_cleanup_enqueue\(p_room_name text\)/i);
   assert.match(cleanupMigration, /grant execute on function public\.mw_room_cleanup_enqueue\(text\) to authenticated/i);
@@ -2422,8 +2422,8 @@ test('feed videos use tap-to-show scrubbers and post photos pinch to zoom', () =
 });
 
 test('LIVE guest stage grants publisher permissions and renders allocated guest seats', () => {
-  const roomApi = readFileSync(new URL('../api/milkyway-live-room.js', import.meta.url), 'utf8');
-  const tokenApi = readFileSync(new URL('../api/milkyway-livekit-token.js', import.meta.url), 'utf8');
+  const roomApi = readFileSync(new URL('../api/qunda-live-room.js', import.meta.url), 'utf8');
+  const tokenApi = readFileSync(new URL('../api/qunda-livekit-token.js', import.meta.url), 'utf8');
   const liveView = readFileSync(new URL('../qunda/app/ui/live-view.js', import.meta.url), 'utf8');
   const liveControls = readFileSync(new URL('../qunda/app/ui/live-controls.js', import.meta.url), 'utf8');
   const liveSession = readFileSync(new URL('../qunda/app/ui/live-session.js', import.meta.url), 'utf8');
@@ -2793,7 +2793,7 @@ test('bottom navigation opens Explore discovery and keeps LIVE reachable outside
 test('homepage toolbar downloads the canonical QUNDA APK directly', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.equal((html.match(/id="appDownload"/g) || []).length, 1);
-  assert.match(html, /id="appDownload" href="\/milkyway\/download\/QUNDA\.apk" download="QUNDA\.apk"/);
+  assert.match(html, /id="appDownload" href="\/qunda\/download\/QUNDA\.apk" download="QUNDA\.apk"/);
   assert.match(html, /data-i18n="appDownload">Download QUNDA APK/);
   assert.doesNotMatch(html, /MilkyWay\.apk/i);
   assert.doesNotMatch(html, /apk-link\.js/);
@@ -2807,11 +2807,11 @@ test('homepage toolbar downloads the canonical QUNDA APK directly', () => {
   const headersStart = build.indexOf("writeFileSync(join(out, '_headers')");
   const headersEnd = build.indexOf('console.log', headersStart);
   const headers = build.slice(headersStart, headersEnd);
-  assert.match(headers, /\/milkyway\/download\/QUNDA\.apk\r?\n  Content-Type: application\/vnd\.android\.package-archive\r?\n  Content-Disposition: attachment; filename="QUNDA\.apk"/);
-  assert.match(headers, /\/milkyway\/download\/QUNDA-\$\{release\.versionCode\}\.apk\r?\n  Content-Type: application\/vnd\.android\.package-archive\r?\n  Content-Disposition: attachment; filename="QUNDA-\$\{release\.versionCode\}\.apk"/);
+  assert.match(headers, /\/qunda\/download\/QUNDA\.apk\r?\n  Content-Type: application\/vnd\.android\.package-archive\r?\n  Content-Disposition: attachment; filename="QUNDA\.apk"/);
+  assert.match(headers, /\/qunda\/download\/QUNDA-\$\{release\.versionCode\}\.apk\r?\n  Content-Type: application\/vnd\.android\.package-archive\r?\n  Content-Disposition: attachment; filename="QUNDA-\$\{release\.versionCode\}\.apk"/);
   assert.doesNotMatch(headers, /MilkyWay/);
   const server = readFileSync(new URL('../server.js', import.meta.url), 'utf8');
-  assert.match(server, /app\.get\('\/milkyway\/download\/QUNDA\.apk'.*sendFile/);
+  assert.match(server, /app\.get\('\/qunda\/download\/QUNDA\.apk'.*sendFile/);
   assert.match(server, /attachment; filename="QUNDA\.apk"/);
   assert.doesNotMatch(server, /MilkyWay\.apk/);
   assert.match(server, /'Content-Type': 'application\/vnd\.android\.package-archive'/);
@@ -2821,14 +2821,14 @@ test('homepage navigation contains site links, language selection, and app downl
   const homepage = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const serviceWorker = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   const menu = /<ul class="links" id="navLinks"[^>]*>([\s\S]*?)<\/ul>/.exec(homepage)?.[1] || '';
-  assert.doesNotMatch(homepage, /location\.replace\('\/milkyway\//);
+  assert.doesNotMatch(homepage, /location\.replace\('\/qunda\//);
   assert.ok(menu, 'the main navigation menu exists');
   for (const item of ['navHome', 'navServices', 'navProjects', 'navAbout', 'navLeadership', 'navNews', 'navArts', 'navMedia', 'navRequest', 'navContact', 'navApp']) {
     assert.ok(menu.includes(`data-i18n="${item}"`), `${item} is inside the menu`);
   }
   assert.match(menu, /id="languageSelect"/);
-  assert.match(menu, /id="appOpen" href="\/milkyway\/"/);
-  assert.match(homepage, /id="appDownload" href="\/milkyway\/download\/QUNDA\.apk"/);
+  assert.match(menu, /id="appOpen" href="\/qunda\/"/);
+  assert.match(homepage, /id="appDownload" href="\/qunda\/download\/QUNDA\.apk"/);
   assert.match(homepage, /appDownload:'Download QUNDA APK'/);
   assert.doesNotMatch(homepage, /mobile-apk-download/);
   assert.match(homepage, /\.links \{ max-height: calc\(100vh - 100px\); overflow-y: auto/);
@@ -2895,7 +2895,7 @@ test('LIVE room table privileges are granted to authenticated users and limited 
   const requestRpc = readFileSync(new URL('../supabase/migrations/20261130_milkyway_live_guest_request_rpc.sql', import.meta.url), 'utf8');
   const requestRpcUuidFix = readFileSync(new URL('../supabase/migrations/20261201_milkyway_live_guest_request_uuid_fix.sql', import.meta.url), 'utf8');
   const repair = readFileSync(new URL('../supabase/milkyway-schema-repair.sql', import.meta.url), 'utf8');
-  const roomApi = readFileSync(new URL('../api/milkyway-live-room.js', import.meta.url), 'utf8');
+  const roomApi = readFileSync(new URL('../api/qunda-live-room.js', import.meta.url), 'utf8');
   assert.match(migration, /grant select, insert, update, delete[\s\S]*mw_live_room_settings, public\.mw_live_room_members, public\.mw_live_room_messages[\s\S]*to authenticated/i);
   assert.match(migration, /create or replace function public\.mw_live_room_is_active\(room text\)[\s\S]*session\.is_live is true/i);
   assert.match(migration, /create policy mw_live_members_self[\s\S]*user_id = auth\.uid\(\)[\s\S]*state in \('viewer', 'pending'\)/i);
@@ -3760,7 +3760,7 @@ test('expired ringing calls are ended and cannot obtain a LiveKit token', async 
 
 test('production hardening scopes cleanup leases and uses short locale-aware lifecycle formatting', () => {
   const migration = readFileSync(new URL('../supabase/migrations/20261126_milkyway_production_hardening.sql', import.meta.url), 'utf8');
-  const liveToken = readFileSync(new URL('../api/milkyway-livekit-token.js', import.meta.url), 'utf8');
+  const liveToken = readFileSync(new URL('../api/qunda-livekit-token.js', import.meta.url), 'utf8');
   const edgeToken = readFileSync(new URL('../supabase/functions/_shared/milkyway-token.ts', import.meta.url), 'utf8');
   const dom = readFileSync(new URL('../qunda/app/ui/dom.js', import.meta.url), 'utf8');
   const liveSession = readFileSync(new URL('../qunda/app/ui/live-session.js', import.meta.url), 'utf8');
@@ -4013,7 +4013,7 @@ test('online presence never substitutes for an active LIVE session', () => {
   const liveData = readFileSync(new URL('../qunda/app/data/live.js', import.meta.url), 'utf8');
   const inbox = readFileSync(new URL('../qunda/app/ui/inbox-view.js', import.meta.url), 'utf8');
 
-  assert.match(main, /profileView\(\)\.then\(view => view\.open\(profile, options\)\)\.catch/);
+  assert.match(main, /const view = await profileView\(\);[\s\S]*await view\.open\(profile, options\);/);
   assert.doesNotMatch(profile, /presence\.visible/);
   assert.match(profile, /profile-online-status/);
   assert.match(profile, /presence\?\.isOnline === 'function'/);
@@ -4031,9 +4031,9 @@ test('online presence never substitutes for an active LIVE session', () => {
 test('live session reads and writes tolerate missing columns and status-based schemas', () => {
   const liveData = readFileSync(new URL('../qunda/app/data/live.js', import.meta.url), 'utf8');
   const studio = readFileSync(new URL('../qunda/app/ui/studio-view.js', import.meta.url), 'utf8');
-  const roomApi = readFileSync(new URL('../api/milkyway-live-room.js', import.meta.url), 'utf8');
-  const tokenApi = readFileSync(new URL('../api/milkyway-livekit-token.js', import.meta.url), 'utf8');
-  const accountApi = readFileSync(new URL('../api/milkyway-account.js', import.meta.url), 'utf8');
+  const roomApi = readFileSync(new URL('../api/qunda-live-room.js', import.meta.url), 'utf8');
+  const tokenApi = readFileSync(new URL('../api/qunda-livekit-token.js', import.meta.url), 'utf8');
+  const accountApi = readFileSync(new URL('../api/qunda-account.js', import.meta.url), 'utf8');
   const edge = readFileSync(new URL('../supabase/functions/_shared/milkyway-token.ts', import.meta.url), 'utf8');
   const migration = readFileSync(new URL('../supabase/migrations/20261104_milkyway_live_session_schema_compat.sql', import.meta.url), 'utf8');
   const generator = readFileSync(new URL('../tools/build-supabase-repair.mjs', import.meta.url), 'utf8');
@@ -4042,7 +4042,7 @@ test('live session reads and writes tolerate missing columns and status-based sc
 
   assert.match(liveData, /isMissingColumn\(error, 'host_name'\)/);
   assert.match(liveData, /body\.status = body\.is_live \? 'live' : 'ended'/);
-  assert.match(liveData, /profile\?\.name \|\| profile\?\.username \|\| 'MilkyWay'/);
+  assert.match(liveData, /profile\?\.name \|\| profile\?\.username \|\| 'QUNDA'/);
   assert.match(studio, /withLiveStatusFallback/);
   assert.match(roomApi, /select=id,host_id,title,scope,is_live/);
   assert.match(roomApi, /select=id,host_id,title,scope,status/);
@@ -4057,9 +4057,9 @@ test('live session reads and writes tolerate missing columns and status-based sc
   assert.match(migration, /notify pgrst, 'reload schema'/);
   assert.match(generator, /mw_repair_add\('mw_video_live_sessions', 'host_name'/);
   assert.match(generator, /mw_repair_add\('mw_video_live_sessions', 'is_live'/);
-  assert.match(generator, /writeFileSync\(bootstrapTarget, sql\)/);
+  assert.match(generator, /writeFileSync\(bootstrapTarget, schema\)/);
   assert.match(repair, /mw_repair_add\('mw_video_live_sessions', 'host_name'/);
-  assert.match(bootstrap, /mw_repair_add\('mw_video_live_sessions', 'is_live'/);
+  assert.match(repair, /mw_repair_add\('mw_video_live_sessions', 'is_live'/);
   assert.match(repair, /-- supabase\/migrations\/20261104_milkyway_live_session_schema_compat\.sql/);
   assert.match(bootstrap, /-- supabase\/migrations\/20261104_milkyway_live_session_schema_compat\.sql/);
 });
@@ -4070,9 +4070,9 @@ test('Orbit, Nova and Connections horizontal shortcuts use axis-locked captured 
   const pager = readFileSync(new URL('../qunda/app/ui/pager.js', import.meta.url), 'utf8');
 
   assert.match(feed, /onHorizontalSwipe: \(direction, post\)/);
-  assert.match(feed, /if \(direction === 'left'\) \{\s*Promise\.resolve\(\)\.then\(\(\) => this\.hooks\.openProfile\?\.\(post\.author, \{ fullscreen: true \}\)\)/);
+  assert.match(feed, /if \(direction === 'right'\) \{\s*Promise\.resolve\(\)\.then\(\(\) => this\.hooks\.openProfile\?\.\(post\.author, \{ fullscreen: true \}\)\)/);
   assert.match(feed, /else \{\s*Promise\.resolve\(\)\.then\(\(\) => this\.hooks\.openFollowers\?\.\(post\.author\)\)/);
-  assert.match(feed, /const side = direction === 'left' \? 'profile' : 'connections'/);
+  assert.match(feed, /const side = direction === 'right' \? 'profile' : 'connections'/);
   assert.match(pager, /#bindGestures\(\)/);
   assert.match(pager, /root\.addEventListener\('pointerdown'/);
   assert.match(pager, /Math\.abs\(dy\) > Math\.abs\(dx\) \? 'y' : 'x'/);

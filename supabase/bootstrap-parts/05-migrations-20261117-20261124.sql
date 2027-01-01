@@ -10,7 +10,6 @@ begin;
 -- supabase/migrations/20261117_milkyway_live_settings_and_post_notifications.sql
 -- ===============================================================================================================
 -- Repair drifted LIVE settings columns and publish per-follower post notifications over Supabase Realtime.
-
 alter table public.mw_live_room_settings
   add column if not exists host_id uuid,
   add column if not exists settings jsonb not null default '{}'::jsonb,
@@ -115,14 +114,12 @@ begin
     alter publication supabase_realtime add table public.mw_post_notifications;
   end if;
 end $$;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261117_milkyway_live_settings_host_id.sql
 -- ===============================================================================================================
 -- Repair drifted LIVE settings schemas where host_id was missing.
-
 alter table public.mw_live_room_settings
   add column if not exists host_id uuid;
 
@@ -146,14 +143,12 @@ create policy mw_live_settings_host on public.mw_live_room_settings
   with check (public.mw_is_live_host(room_name) and host_id = auth.uid());
 
 grant select, insert, update, delete on public.mw_live_room_settings to authenticated;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261117_milkyway_live_upsert_keys.sql
 -- ===============================================================================================================
 -- Repair uniqueness drift for LIVE room member and settings UPSERT conflict targets.
-
 -- A room has one current row per member. Keep the most recently updated state if an older
 -- deployment allowed duplicate rows before installing the composite uniqueness key.
 delete from public.mw_live_room_members as member
@@ -186,14 +181,12 @@ where setting.ctid = duplicate.ctid
 
 create unique index if not exists mw_live_room_settings_room_name_uidx
   on public.mw_live_room_settings (room_name);
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261117_milkyway_post_slideshows.sql
 -- ===============================================================================================================
 -- Optional slideshow and soundtrack metadata for posts. Existing single-media posts remain unchanged.
-
 alter table public.mw_posts
   add column if not exists media_items jsonb not null default '[]'::jsonb,
   add column if not exists audio_url text,
@@ -223,14 +216,12 @@ alter table public.mw_posts
 
 alter table public.mw_posts
   validate constraint mw_posts_slideshow_style_check;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261118_milkyway_slideshow_transitions.sql
 -- ===============================================================================================================
 -- Add lightweight transition choices for photo slideshows.
-
 alter table public.mw_posts
   add column if not exists slideshow_style text not null default 'fade';
 
@@ -252,14 +243,12 @@ alter table public.mw_posts
 
 alter table public.mw_posts
   validate constraint mw_posts_slideshow_style_check;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261119_milkyway_media_previews.sql
 -- ===============================================================================================================
 -- Store small feed/profile renditions separately from full-resolution post media.
-
 alter table public.mw_posts
   add column if not exists media_preview_items jsonb not null default '[]'::jsonb;
 
@@ -271,7 +260,6 @@ where media_preview_items is null
 alter table public.mw_posts
   alter column media_preview_items set default '[]'::jsonb,
   alter column media_preview_items set not null;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -393,7 +381,6 @@ revoke all on function public.mw_wallet_credit_google_play(uuid, text, text, tex
   from public, anon, authenticated;
 grant execute on function public.mw_wallet_credit_google_play(uuid, text, text, text, numeric)
   to service_role;
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -612,14 +599,12 @@ create trigger mw_posts_notify_followers_on_publish
   for each row
   when (new.scheduled_at is null)
   execute function public.mw_notify_post_followers();
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
 -- supabase/migrations/20261123_milkyway_dm_calls_schema.sql
 -- ===============================================================================================================
 -- Repair deployments where the DM calls table was created without the columns used by the call client.
-
 alter table public.mw_dm_calls
   add column if not exists caller_id uuid references auth.users(id) on delete cascade,
   add column if not exists callee_id uuid references auth.users(id) on delete cascade,
@@ -637,7 +622,6 @@ alter table public.mw_dm_calls
 
 create index if not exists mw_dm_calls_incoming_idx
   on public.mw_dm_calls (callee_id, status, created_at desc);
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
@@ -710,7 +694,6 @@ notify pgrst, 'reload schema';
 -- supabase/migrations/20261124_milkyway_live_member_updated_at.sql
 -- ===============================================================================================================
 -- Repair deployments where LIVE room members are missing the timestamp used by the API ordering and updates.
-
 alter table public.mw_live_room_members
   add column if not exists updated_at timestamptz default now();
 
@@ -724,7 +707,6 @@ alter table public.mw_live_room_members
 
 create index if not exists mw_live_room_members_updated_idx
   on public.mw_live_room_members (room_name, updated_at desc);
-
 notify pgrst, 'reload schema';
 
 -- ===============================================================================================================
