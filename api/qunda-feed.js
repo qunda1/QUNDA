@@ -99,17 +99,25 @@ async function page({ ctx, query }) {
       rows = (await ctx.rest(`mw_posts?${queryFilters.join('&')}`)) || [];
       break;
     } catch (error) {
-      const message = String(error?.message || '');
+      const message = `${error?.message || ''} ${error?.details || ''} ${error?.hint || ''}`;
       if (!isMissingSchema(error)) throw error;
       if (includeSlideshowFields && /media_items|media_preview_items|audio_url|slideshow_style/i.test(message)) {
         includeSlideshowFields = false;
+        continue;
+      }
+      if (includeScheduledAt && /\bscheduled_at\b/i.test(message)) {
+        includeScheduledAt = false;
         continue;
       }
       if (includeCaption && /\bcaption\b/i.test(message)) {
         includeCaption = false;
         continue;
       }
-      if (includeScheduledAt && /\bscheduled_at\b/i.test(message)) {
+      if (includeSlideshowFields) {
+        includeSlideshowFields = false;
+        continue;
+      }
+      if (includeScheduledAt) {
         includeScheduledAt = false;
         continue;
       }

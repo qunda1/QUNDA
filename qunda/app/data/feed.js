@@ -24,7 +24,7 @@ async function fetchPage(scope, before) {
   if (scope !== 'foryou' && !auth.userId) return { posts: [], next: null };
   const limit = scope === 'foryou' && !before ? INITIAL_FEED_PAGE_SIZE : config.feed.pageSize;
   try {
-    const page = await api(pageUrl(scope, before, limit), { timeout: 8000 });
+    const page = await api(pageUrl(scope, before, limit), { timeout: 12000 });
     if (page && typeof page === 'object' && Array.isArray(page.posts) && page.posts.length > 0) {
       const posts = page.posts.filter(post => post && typeof post === 'object' && post.id != null);
       profiles.prime(posts.map(post => post.author));

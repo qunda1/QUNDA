@@ -28,7 +28,10 @@ export const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{1
 export const isUuid = value => typeof value === 'string' && UUID.test(value);
 
 /** True when Supabase answered "function/table/column not found": the repair SQL (supabase/milkyway-schema-repair.sql) is not applied yet. */
-export const isMissingSchema = error => /could not find the (function|table)|schema cache|does not exist/i.test(String(error?.message || ''));
+export const isMissingSchema = error => {
+  const text = `${error?.message || ''} ${error?.details || ''} ${error?.hint || ''}`.toLowerCase();
+  return /could not find the (function|table|column)|schema cache|does not exist|column .* does not exist|pgrst204|pgrst205|42703|42p01/i.test(text);
+};
 export const isMissingColumn = (error, column) => {
   const name = String(column || '').trim().toLowerCase();
   const message = `${error?.message || ''} ${error?.details || ''}`.toLowerCase();

@@ -3,7 +3,9 @@
 // Passes Cloudflare bindings to each handler; nodejs_compat provides Buffer and node:crypto.
 import { runApi } from '../../api/_lib/fetch-adapter.js';
 
-const NATIVE_ORIGINS = new Set(['https://localhost']);
+const NATIVE_ORIGINS = new Set([
+  'https://localhost', 'http://localhost', 'capacitor://localhost', 'https://www.masiyatunda.net', 'https://masiyatunda.net',
+]);
 const ALLOWED_HEADERS = new Set([
   'accept', 'apikey', 'authorization', 'content-type', 'x-media-key', 'x-media-scope', 'x-requested-with',
 ]);

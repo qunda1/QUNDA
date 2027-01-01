@@ -54,6 +54,120 @@ export function portfolioMediaUrl(row) {
 export async function loadPublicPosts(sb, {
   publishedOnly = false, limit = Infinity, offset = 0, profile = null, includeCount = false,
 } = {}) {
+  // First, query mw_posts table which contains the user-generated posts.
+  try {
+    const mwRequired = ['id', 'author_id', 'created_at'];
+    let mwOptional = ['author_name', 'caption', 'media_url', 'media_type', 'media_items', 'media_preview_items', 'audio_url', 'slideshow_style', 'scheduled_at', 'storage_path'];
+    let profileIdFilter = profile ? text(profile.id) : null;
+    let profileUserFilter = profile ? identityText(profile.username) : null;
+
+    const mwData = [];
+    let mwTotalCount = null;
+    let cursor = Math.max(0, Number.isSafeInteger(offset) ? offset : 0);
+    const maxRows = Number.isSafeInteger(limit) ? Math.max(0, limit) : Infinity;
+
+    while (mwData.length < maxRows) {
+      const pageSize = Math.min(PUBLIC_POST_PAGE_SIZE, maxRows - mwData.length);
+      const columns = [...mwRequired, ...mwOptional].join(',');
+      let query = sb.from('mw_posts');
+      query = includeCount ? query.select(columns, { count: 'exact' }) : query.select(columns);
+
+      if (profile) {
+        const filters = [];
+        if (profileIdFilter) filters.push(`author_id.eq."${profileIdFilter}"`);
+        if (profileUserFilter) filters.push(`author_name.eq."${profileUserFilter}"`);
+        if (filters.length) query = query.or(filters.join(','));
+      }
+
+      if (mwOptional.includes('scheduled_at')) {
+        query = query.or(`scheduled_at.is.null,scheduled_at.lte.${new Date().toISOString()}`);
+      }
+
+      query = query.order('created_at', { ascending: false });
+      const result = await query.range(cursor, cursor + pageSize - 1);
+
+      if (!result || typeof result !== 'object') break;
+      if (!result.error && Array.isArray(result.data)) {
+        if (Number.isFinite(result.count)) mwTotalCount = result.count;
+        const page = result.data;
+        mwData.push(...page);
+        if (page.length < pageSize) break;
+        cursor += page.length;
+        continue;
+      }
+
+      const missingOptional = mwOptional.find(column => {
+        const message = `${result.error?.message || ''} ${result.error?.details || ''} ${result.error?.hint || ''}`;
+        return /schema cache|column .* does not exist|could not find the .*column|pgrst204|42703/i.test(message)
+          && new RegExp(`\\b${column}\\b`, 'i').test(message);
+      });
+
+      if (!missingOptional) break;
+      mwOptional = mwOptional.filter(column => column !== missingOptional);
+    }
+
+    if (mwData.length > 0) {
+      const validRows = mwData.filter(row => row && row.id != null && !/^(?:null|undefined)$/i.test(String(row.id).trim()));
+      const authorIds = [...new Set(validRows.map(row => String(row.author_id)).filter(Boolean))];
+
+      let profileMap = new Map();
+      if (authorIds.length > 0) {
+        try {
+          const { data: profs } = await sb.from('mw_profiles').select('id,display_name,username,avatar_url').in('id', authorIds);
+          if (Array.isArray(profs)) {
+            profs.forEach(p => profileMap.set(String(p.id), p));
+          }
+        } catch { /* Ignore profile lookup error */ }
+      }
+
+      const posts = validRows.map(row => {
+        const url = portfolioMediaUrl(row);
+        const mediaType = text(row.media_type) || (/\.(mp4|m4v|mov|webm|ogv|3gp)(\?|#|$)/i.test(url) ? 'video' : url ? 'image' : 'text');
+        const prof = profileMap.get(String(row.author_id));
+        const authorName = prof?.display_name || row.author_name || 'QUNDA';
+        const mediaItemsList = Array.isArray(row.media_items)
+          ? row.media_items.filter(item => typeof item === 'string').map(item => publicMediaUrl(item)).filter(Boolean)
+          : [];
+        const previewItemsList = Array.isArray(row.media_preview_items)
+          ? row.media_preview_items.filter(item => typeof item === 'string').map(item => publicMediaUrl(item)).filter(Boolean)
+          : [];
+
+        return {
+          id: String(row.id),
+          author_id: String(row.author_id || ''),
+          author_name: authorName,
+          author: {
+            id: String(row.author_id || ''),
+            name: authorName,
+            username: prof?.username || '',
+            avatar: prof?.avatar_url || '',
+          },
+          caption: text(row.caption),
+          media_url: url,
+          media_type: mediaType,
+          media: url ? {
+            url,
+            type: mediaType,
+            items: mediaItemsList,
+            previewItems: previewItemsList,
+            audioUrl: portfolioMediaUrl({ media_url: row.audio_url }),
+            style: ['fade', 'zoom', 'cinema', 'page', 'slide'].includes(row.slideshow_style) ? row.slideshow_style : 'fade',
+          } : null,
+          createdAt: row.created_at || '',
+          likes: 0,
+          comments: 0,
+          liked: false,
+          saved: false,
+        };
+      });
+
+      return includeCount ? { posts, count: mwTotalCount ?? posts.length } : posts;
+    }
+  } catch (mwError) {
+    console.warn('[public-posts] mw_posts query failed, falling back to posts table:', mwError);
+  }
+
+  // Fallback to legacy posts table if mw_posts is empty or unavailable
   const required = publishedOnly ? ['id', 'published'] : ['id'];
   let fields = PUBLIC_POST_OPTIONAL_COLUMNS.filter(column => !required.includes(column));
   let profileFilters = profile ? [
@@ -88,7 +202,7 @@ export async function loadPublicPosts(sb, {
       continue;
     }
     const missingOptional = [...fields, ...profileFilters.map(([column]) => column)].find(column => {
-      const message = String(result.error?.message || '');
+      const message = `${result.error?.message || ''} ${result.error?.details || ''} ${result.error?.hint || ''}`;
       return /schema cache|column .* does not exist|could not find the .*column/i.test(message)
         && new RegExp(`\\b${column}\\b`, 'i').test(message);
     });
