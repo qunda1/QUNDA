@@ -28,8 +28,13 @@ const portfolioMediaUrl = (request, value) => {
   const source = typeof value === 'string' ? value.trim() : '';
   if (!source) return '';
   const key = publicMediaKey(request, source);
-  if (key) return publicMediaUrl(request, key) || mediaProxyUrl(key);
-  return /^https:\/\//i.test(source) && !/\/storage\/v1\/object\/(?:public|sign)\//i.test(source) ? source : '';
+  if (key) {
+    const pubUrl = publicMediaUrl(request, key);
+    if (pubUrl) return pubUrl;
+    if (/^https?:\/\//i.test(source)) return source;
+    return mediaProxyUrl(key);
+  }
+  return /^https?:\/\//i.test(source) ? source : '';
 };
 const mediaItems = (request, value) => Array.isArray(value)
   ? value.filter(item => typeof item === 'string').map(item => portfolioMediaUrl(request, item)).filter(Boolean).slice(0, 8)

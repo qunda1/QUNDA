@@ -80,7 +80,7 @@ export async function loadPublicPosts(sb, {
       }
 
       if (mwOptional.includes('scheduled_at')) {
-        query = query.or(`scheduled_at.is.null,scheduled_at.lte.${new Date().toISOString()}`);
+        query = query.or(`scheduled_at.is.null,scheduled_at.lte."${new Date().toISOString()}"`);
       }
 
       query = query.order('created_at', { ascending: false });

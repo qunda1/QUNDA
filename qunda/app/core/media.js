@@ -57,17 +57,10 @@ export function publicMediaUrl(value) {
     if (config.media.url) {
       return `${config.media.url}/${key.split('/').map(encodeURIComponent).join('/')}`;
     }
+    if (/^https?:\/\//i.test(source)) return source;
     return `/api/milkyway-media?action=redirect&key=${encodeURIComponent(key)}`;
   }
-  if (/\/storage\/v1\/object\//i.test(source)) {
-    const legacyPath = cleanPath(source.replace(/.*\/storage\/v1\/object\/(?:public|sign)\/[^/]+\//i, ''));
-    if (legacyPath) {
-      if (config.media.url) return `${config.media.url}/${legacyPath.split('/').map(encodeURIComponent).join('/')}`;
-      return `/api/milkyway-media?action=redirect&key=${encodeURIComponent(legacyPath)}`;
-    }
-    return '';
-  }
-  if (/^https:\/\//i.test(source) || source.startsWith('/') || source.startsWith('./') || source.startsWith('../')) return source;
+  if (/^https?:\/\//i.test(source) || source.startsWith('/') || source.startsWith('./') || source.startsWith('../')) return source;
   return source;
 }
 
