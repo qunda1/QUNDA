@@ -128,10 +128,10 @@ public class MainActivity extends BridgeActivity {
         if (scheme == null) return true;
         String host = uri.getHost();
         if ("capacitor".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) {
-            if (host == null || host.isEmpty() || "localhost".equalsIgnoreCase(host)) return true;
+            if (host == null || host.isEmpty() || "localhost".equalsIgnoreCase(host) || "fqruvgmwvxfqghuamdcq.supabase.co".equalsIgnoreCase(host)) return true;
             if ("masiyatunda.net".equalsIgnoreCase(host) || "www.masiyatunda.net".equalsIgnoreCase(host)) {
                 String path = uri.getPath();
-                if (path != null && (path.equals("/qunda/") || path.startsWith("/qunda/") || path.equals("/api/") || path.startsWith("/api/"))) return true;
+                if (path == null || path.isEmpty() || path.startsWith("/qunda") || path.startsWith("/api") || path.startsWith("/auth")) return true;
             }
         }
         return false;

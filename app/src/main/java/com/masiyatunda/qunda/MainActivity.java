@@ -152,10 +152,11 @@ public class MainActivity extends AppCompatActivity {
         if (!"https".equalsIgnoreCase(scheme) && !"capacitor".equalsIgnoreCase(scheme)) return false;
         String host = uri.getHost();
         String path = uri.getPath();
-        return (host == null || host.isEmpty() || "localhost".equalsIgnoreCase(host)
-            || ("masiyatunda.net".equalsIgnoreCase(host) || "www.masiyatunda.net".equalsIgnoreCase(host)))
-            && path != null
-            && (path.startsWith("/qunda/") || path.startsWith("/api/"))
+        boolean isAllowedHost = host == null || host.isEmpty() || "localhost".equalsIgnoreCase(host)
+            || "masiyatunda.net".equalsIgnoreCase(host) || "www.masiyatunda.net".equalsIgnoreCase(host)
+            || "fqruvgmwvxfqghuamdcq.supabase.co".equalsIgnoreCase(host);
+        return isAllowedHost
+            && (path == null || path.isEmpty() || path.startsWith("/qunda") || path.startsWith("/api") || path.startsWith("/auth"))
             && !isApkUrl(uri);
     }
 
