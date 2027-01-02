@@ -1,7 +1,7 @@
 (() => {
   const nativeApp = typeof globalThis.Capacitor?.isNativePlatform === 'function'
     && globalThis.Capacitor.isNativePlatform();
-  if (!nativeApp && !location.pathname.startsWith('/qunda/')) return;
+  if (!nativeApp && !location.pathname.startsWith('/milkyway/')) return;
 
   const replaceBrandText = (value) => String(value)
     .replace(/Milky\s*Way|MilkyWay|M1Q/gi, 'QUNDA')
@@ -22,10 +22,7 @@
 
     if (node.tagName === 'IMG') {
       const src = node.getAttribute('src') || '';
-      const isUserMedia = /^(?:https?:|data:|blob:|\/api\/)/i.test(src)
-        || /(?:^|\/)milkyway\/[0-9a-f-]{36}\//i.test(src)
-        || /milkyway-media|milkyway-avatars/i.test(src);
-      if (!isUserMedia && /milkyway|m1q/i.test(src) && /(?:icon|logo|favicon|lockup|brand)/i.test(src)) {
+      if (/milkyway|m1q/i.test(src)) {
         const isIcon = /(?:icon|logo|favicon)/i.test(src);
         node.setAttribute('src', isIcon ? 'brand/qunda-icon.webp' : 'brand/qunda-lockup.webp');
       }

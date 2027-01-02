@@ -6,55 +6,29 @@
 //    and online/offline tracking that the sync engine listens to.
 import { config } from '../config.js';
 
-export function createTimeoutSignal(ms) {
-  if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
-    try { return AbortSignal.timeout(ms); } catch {}
-  }
-  const controller = new AbortController();
-  setTimeout(() => {
-    try { controller.abort(new DOMException('The request timed out.', 'TimeoutError')); }
-    catch { controller.abort(); }
-  }, ms);
-  return controller.signal;
-}
-
-export function combineSignals(signals) {
-  const valid = (signals || []).filter(Boolean);
-  if (!valid.length) return null;
-  if (valid.length === 1) return valid[0];
-  if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.any === 'function') {
-    try { return AbortSignal.any(valid); } catch {}
-  }
-  const controller = new AbortController();
-  for (const signal of valid) {
-    if (signal.aborted) { controller.abort(signal.reason); break; }
-    signal.addEventListener('abort', () => controller.abort(signal.reason), { once: true });
-  }
-  return controller.signal;
-}
-
+// Older Android WebViews / iOS < 16 have no AbortSignal.timeout / AbortSignal.any; without them every request
+// failed before it was sent ("AbortSignal.timeout is not a function"). Small polyfills keep timeouts working.
 if (typeof AbortSignal !== 'undefined') {
   if (typeof AbortSignal.timeout !== 'function') {
-    try {
-      Object.defineProperty(AbortSignal, 'timeout', {
-        value: createTimeoutSignal,
-        writable: true,
-        configurable: true,
-      });
-    } catch {
-      try { AbortSignal.timeout = createTimeoutSignal; } catch {}
-    }
+    AbortSignal.timeout = ms => {
+      const controller = new AbortController();
+      setTimeout(() => {
+        let reason;
+        try { reason = new DOMException('The request timed out.', 'TimeoutError'); } catch { reason = Object.assign(new Error('The request timed out.'), { name: 'TimeoutError' }); }
+        controller.abort(reason);
+      }, ms);
+      return controller.signal;
+    };
   }
   if (typeof AbortSignal.any !== 'function') {
-    try {
-      Object.defineProperty(AbortSignal, 'any', {
-        value: combineSignals,
-        writable: true,
-        configurable: true,
-      });
-    } catch {
-      try { AbortSignal.any = combineSignals; } catch {}
-    }
+    AbortSignal.any = signals => {
+      const controller = new AbortController();
+      for (const signal of signals) {
+        if (signal.aborted) { controller.abort(signal.reason); break; }
+        signal.addEventListener('abort', () => controller.abort(signal.reason), { once: true });
+      }
+      return controller.signal;
+    };
   }
 }
 import { bus, idle } from './events.js';
@@ -514,9 +488,9 @@ async function supabaseFetch(input, init = {}) {
   const retryableRead = RETRYABLE_READ_METHODS.has(String(method).toUpperCase())
     && requestAddress(input).pathname.startsWith('/rest/v1/');
   for (let attempt = 0; ; attempt++) {
-    const timeoutSignal = retryableRead ? createTimeoutSignal(12_000) : null;
+    const timeoutSignal = retryableRead ? AbortSignal.timeout(12_000) : null;
     const signal = timeoutSignal
-      ? combineSignals([init.signal, timeoutSignal])
+      ? init.signal ? AbortSignal.any([init.signal, timeoutSignal]) : timeoutSignal
       : init.signal;
     try {
       const response = await fetch(input, { ...init, ...(signal ? { signal } : {}), cache: 'no-store' });
@@ -560,7 +534,7 @@ async function send(url, options = {}, retried = false, networkRetries = 0) {
       ...headers,
     },
     body: body === undefined ? undefined : JSON.stringify(body),
-    signal: combineSignals([signal, createTimeoutSignal(timeout)]),
+    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(timeout)]) : AbortSignal.timeout(timeout),
   };
   if (cache) init.cache = cache;
   if (token) init.headers.Authorization = `Bearer ${token}`;

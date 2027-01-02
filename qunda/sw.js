@@ -1,7 +1,7 @@
 // QUNDA Android and web app service worker.
 // Precaches the new app shell (index.html + app/ modules) so startup never waits for the network; the feed itself
 // comes from IndexedDB (app/core/store.js). Other assets are cached on first use by the shared stale-while-revalidate rule.
-const CACHE='qunda-v288-r2-https-direct';
+const CACHE='qunda-v285-css-direct-bypass';
 const SHELL=['./','./index.html','./manifest.json','./assets/qunda_watermark.png','./assets/safi-je-tengeza-nyingine-itumike-wakati-inasubiri.webp','./img/47261.webp','./img/47262.webp','./img/47263.webp','./img/47264.webp','./img/masiyatunda_logo_website_transparent.png','./brand/qunda-icon.webp','./brand/qunda-lockup.webp','./brand-rebrand.js',
   './app/brand-scenes.css?v=2',
   './app/app.css?v=46','./install-prompt.js','./app/main.js','./app/config.js',
@@ -115,6 +115,7 @@ self.addEventListener('notificationclick', event => {
 self.addEventListener('fetch', event => {
   const url = event.request.url;
   if (event.request.method !== 'GET') return;
+  if (event.request.destination === 'style' || /\.css(?:\?|$)/i.test(url)) return;
   let address;try{address=new URL(url)}catch{return}
   if(address.origin!==self.location.origin)return;
   // Locale catalogs are fetched only when needed and cached after first use for offline language support.

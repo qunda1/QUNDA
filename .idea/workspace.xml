@@ -1,20 +1,494 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
-  <component name="AndroidLayouts">
-    <shared>
-      <config />
-    </shared>
-  </component>
   <component name="AutoImportSettings">
     <option name="autoReloadType" value="NONE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="f4971aae-4a7c-4eb0-995a-8e2d2f9e3df6" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/qunda/download/QUNDA.apk" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/download/QUNDA.apk" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/qunda/download/QUNDA.apk.idsig" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/download/QUNDA.apk.idsig" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/qunda/sw.js" beforeDir="false" afterPath="$PROJECT_DIR$/qunda/sw.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tools/build-cloudflare.mjs" beforeDir="false" afterPath="$PROJECT_DIR$/tools/build-cloudflare.mjs" afterDir="false" />
+    <list default="true" id="b59a12f1-de86-4483-896a-b1a6eea716eb" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/QUNDA/.gitattributes" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/.github/workflows/build-qunda-apk.yml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/.idea/AndroidProjectSystem.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/.idea/deviceManager.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/.idea/gradle.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/.idea/migrations.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/.idea/misc.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/.idea/runConfigurations.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/.idea/vcs.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/.idea/workspace.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/.scratch/missing.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/.scratch/python.zip" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/.vscode/tasks.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/.well-known/assetlinks.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/account-deletion.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/admin.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/README.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/build.gradle" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/capacitor.build.gradle" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/proguard-rules.pro" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/androidTest/java/com/getcapacitor/myapp/ExampleInstrumentedTest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/AndroidManifest.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/java/com/masiyatunda/qunda/MainActivity.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/java/com/masiyatunda/qunda/MyFirebaseMessagingService.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/res/drawable-land-hdpi/splash.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/res/drawable-land-mdpi/splash.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/res/drawable-land-xhdpi/splash.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/res/drawable-land-xxhdpi/splash.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/res/drawable-land-xxxhdpi/splash.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/res/drawable-port-hdpi/splash.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/res/drawable-port-mdpi/splash.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/res/drawable-port-xhdpi/splash.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/res/drawable-port-xxhdpi/splash.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/res/drawable-port-xxxhdpi/splash.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/res/drawable-v24/ic_launcher_foreground.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/res/drawable/ic_launcher_background.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/res/drawable/qunda_icon.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/res/drawable/splash.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/res/layout/activity_main.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/res/mipmap-hdpi/ic_launcher.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/res/mipmap-hdpi/ic_launcher_round.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/res/mipmap-mdpi/ic_launcher.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/res/mipmap-mdpi/ic_launcher_round.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/res/mipmap-xhdpi/ic_launcher.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/res/mipmap-xxhdpi/ic_launcher.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/res/values/ic_launcher_background.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/res/values/strings.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/res/values/styles.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/res/xml/file_paths.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/main/res/xml/network_security_config.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/app/src/test/java/com/getcapacitor/myapp/ExampleUnitTest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/build.gradle" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/capacitor.settings.gradle" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/gradle.properties" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/gradle/wrapper/gradle-wrapper.jar" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/gradle/wrapper/gradle-wrapper.properties" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/gradlew" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/gradlew.bat" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/settings.gradle" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/android/capacitor/variables.gradle" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/api/_lib/fetch-adapter.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/api/_lib/live-policy.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/api/_lib/livekit.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/api/_lib/observability.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/api/_lib/post-share.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/api/_lib/r2.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/api/_lib/saves.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/api/_lib/supa.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/api/fcm.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/api/qunda-account.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/api/qunda-call.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/api/qunda-discovery.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/api/qunda-feed.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/api/qunda-gallery.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/api/qunda-groups.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/api/qunda-health.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/api/qunda-live-room.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/api/qunda-livekit-token.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/api/qunda-media-authorize.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/api/qunda-media.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/api/qunda-message.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/api/qunda-notifications.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/api/qunda-social.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/api/qunda-wallet.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/api/token.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/app/build.gradle" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/app/google-services.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/app/src/main/AndroidManifest.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/app/src/main/java/com/masiyatunda/qunda/MainActivity.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/app/src/main/res/drawable/qunda_icon.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/app/src/main/res/layout/activity_main.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/app/src/main/res/mipmap-hdpi/ic_launcher.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/app/src/main/res/mipmap-hdpi/ic_launcher_round.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/app/src/main/res/mipmap-mdpi/ic_launcher.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/app/src/main/res/mipmap-mdpi/ic_launcher_round.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/app/src/main/res/mipmap-xhdpi/ic_launcher.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/app/src/main/res/mipmap-xxhdpi/ic_launcher.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/app/src/main/res/values/colors.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/app/src/main/res/values/strings.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/app/src/main/res/values/styles.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/app/src/main/res/xml/file_paths.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/app/src/main/res/xml/network_security_config.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/build.gradle" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/capacitor.config.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/careers.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/cloudflare/README.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/cloudflare/r2-cors.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/functions/_middleware.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/functions/api/_middleware.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/functions/api/milkyway-livekit-token.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/functions/api/qunda-livekit-token.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/functions/api/token.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/functions/share/[postId].js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/gradle.properties" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/gradle/wrapper/gradle-wrapper.jar" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/gradle/wrapper/gradle-wrapper.properties" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/gradlew" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/gradlew.bat" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/img/47261.webp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/img/47262.webp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/img/47263.webp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/img/47264.webp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/img/hero-placeholder.webp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/img/masiyatunda-logo-192.webp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/img/masiyatunda-logo-96.webp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/img/masiyatunda_logo_website_transparent.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/img/qunda-lockup.webp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/QUNDA/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/manifest.webmanifest" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/masiyatunda-modern.css" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/media.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/netlify.toml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/netlify/database/migrations/20261011131019_create_milkyway_conversation_rooms/migration.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/netlify/database/migrations/20261011181146_premium_media_campaigns/migration.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/netlify/database/migrations/20261011181349_message_edit_history/migration.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/netlify/database/migrations/20261011182613_story_view_indicators/migration.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/netlify/database/migrations/20261011193544_post_watermarks/migration.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/netlify/database/migrations/20261011204008_final_social_ads/migration.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/netlify/database/migrations/20261011212201_live_room_shutdown/migration.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/netlify/database/migrations/20261011231413_live_history_archives/migration.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/netlify/database/migrations/20261012011429_galaxy_live_layouts/migration.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/netlify/database/migrations/20261012021125_account_conversation_archives/migration.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/netlify/database/migrations/20261013051051_live_notifications_lifecycle/migration.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/netlify/database/migrations/20261014045231_add_account_suspensions_balances/migration.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/netlify/database/migrations/20261014075510_message_hides/migration.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/netlify/database/migrations/20261014083904_create_chat_groups_direct_calls/migration.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/netlify/database/migrations/20261014094228_account_preferences/migration.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/netlify/database/migrations/20261014144110_account_phones/migration.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/netlify/database/migrations/20261014150516_gallery_post_audiences/migration.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/netlify/database/migrations/20261015183006_add_post_reposts/migration.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/netlify/database/migrations/20261016073709_artist_registrations_fcm_devices/migration.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/netlify/database/migrations/20261016092820_admin_appeals_ad_placements/migration.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/netlify/database/migrations/20261016184134_coin_wallets_gifts/migration.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/netlify/database/migrations/20261017072917_account_countries_currency/migration.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/netlify/database/migrations/20261017141716_account_birthdays_genders/migration.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/netlify/database/migrations/20261017162448_group_management/migration.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/netlify/database/migrations/20261019175019_gift_cents_company_wallet/migration.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/netlify/database/migrations/20261020180849_message_settings/migration.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/netlify/database/migrations/20261025090000_fractional_coin_topups/migration.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/netlify/database/migrations/20261025100000_one_time_topup_codes/migration.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/netlify/database/migrations/20261115090000_create_post_saves/migration.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/netlify/database/migrations/20261116100000_qualified_view_rewards/migration.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/netlify/functions/milkyway-api.mjs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/netlify/functions/milkyway-share.mjs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/package-lock.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/package.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/placeholder.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/privacy.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda-apk.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/admin-control.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/admin-wallet.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app-theme-system.css" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/app.css" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/brand-scenes.css" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/config.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/core/auth-errors.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/core/background-audio.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/core/device.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/core/events.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/core/i18n.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/core/livekit-access.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/core/locales.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/core/locales/ar.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/core/locales/es.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/core/locales/fr.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/core/media-files.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/core/media-image.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/core/media-optimizer.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/core/media-storage.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/core/media-worker.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/core/media.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/core/net.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/core/notification-sound.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/core/offline-images.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/core/post-download.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/core/push.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/core/ringtone.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/core/sdk.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/core/store.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/core/sync.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/core/update-check.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/core/video-watermark.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/data/chat-media.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/data/chats.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/data/comments.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/data/feed.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/data/follow-notifications.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/data/gifts.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/data/groups.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/data/live.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/data/messages.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/data/post-notifications.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/data/presence.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/data/profiles.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/data/promoted.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/data/public-posts.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/data/services.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/data/usernames.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/main.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/ui/admin-view.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/ui/auth-sheet.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/ui/call-view.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/ui/chat-composer.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/ui/comments-sheet.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/ui/compose-sheet.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/ui/discovery-view.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/ui/dom.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/ui/email-action-sheet.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/ui/feed-view.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/ui/followers-view.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/ui/forgot-password-sheet.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/ui/gift-tray.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/ui/group-recruitment.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/ui/group-view.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/ui/inbox-view.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/ui/live-controls.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/ui/live-session.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/ui/live-view.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/ui/long-press.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/ui/media-action-sheet.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/ui/notifications-view.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/ui/pager.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/ui/password-sheet.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/ui/playback.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/ui/post-viewer.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/ui/profile-crop-math.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/ui/profile-search.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/ui/profile-view.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/ui/settings-view.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/ui/share-sheet.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/ui/sheet.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/ui/studio-view.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/ui/voice-effects.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/ui/walkie-talkie.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/ui/wallet-onboarding.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/app/ui/watch-party.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/assets/Background.webp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/assets/gallery" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/assets/gallery.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/assets/qunda-icon.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/assets/qunda_watermark.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/backgrounds/app-background.webp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/backgrounds/live-background.webp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/brand-rebrand.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/brand/favicon-32.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/brand/milkyway-emblem-96.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/brand/milkyway-logo-web.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/brand/milkyway-splash.webp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/brand/milkyway-watermark-galaxy.webp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/brand/qunda-icon.webp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/brand/qunda-lockup.webp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/cosmos.css" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/download/version.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/favicon.ico" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/galaxy-nebula.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/galaxy-starfield.svg" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/galaxy.css" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/gallary -ico.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/german-locale.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/gift-catalog.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/index.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/install-prompt.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/light-glass-lock.css" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/live-themes.css" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/locale-catalogs.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/manifest.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/media-images.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/moderation.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/mw-dialog.css" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/mw-dialog.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/native-push.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/public-arts-chat.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/public-arts.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/public-media.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/release.css" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/shared-language.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/shared-shell.css" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/shared-theme.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/sw.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/theme.css" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/themes.css" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/qunda/translations.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/render.yaml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/robots.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/sanaa.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/server.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/settings.gradle" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/site-appearance.css" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/site-appearance.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/sitemap.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/slides/33881-720.webp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/slides/33881.webp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/slides/33882-720.webp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/slides/33882.webp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/slides/33883-720.webp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/slides/33883.webp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/slides/33886-720.webp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/slides/33886.webp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/slides/33887-720.webp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/slides/33887.webp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/slides/33888-720.webp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/slides/33888.webp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/slides/33889-720.webp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/slides/33889.webp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/bootstrap-parts/01-baseline.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/bootstrap-parts/02-migrations-20261001-20261105.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/bootstrap-parts/03-migrations-20261105-20261105.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/bootstrap-parts/04-migrations-20261105-20261116.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/bootstrap-parts/05-migrations-20261117-20261124.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/bootstrap-parts/06-migrations-20261125-20261129.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/bootstrap-parts/07-migrations-20261130-20261207.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/bootstrap-parts/08-migrations-20261208-20261217.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/bootstrap-parts/09-migrations-20261218-20261224.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/bootstrap-parts/10-migrations-20261225-20270101.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/bootstrap-parts/11-migrations-20270102-20270106.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/bootstrap-parts/99-final-policies.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/config.toml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/functions/_shared/cors.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/functions/_shared/google-play-products.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/functions/_shared/milkyway-token.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/functions/google-play-verify/index.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/functions/livekit-token/index.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/functions/redeem-voucher/index.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/functions/send-push/index.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/functions/verify-play-purchase/index.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261001_milkyway_dm_core.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261011_milkyway_message_column_permissions.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261012_milkyway_admin_access.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261012_milkyway_privacy_enforcement.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261012_milkyway_sender_message_deletion.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261013_milkyway_live_notification_recipients.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261015_milkyway_post_owner_access.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261016_milkyway_fcm_event_relay.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261020_milkyway_follows_binding.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261025_milkyway_rate_limit_rpc_hardening.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261104_milkyway_live_session_schema_compat.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261105_milkyway_api_account.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261105_milkyway_api_groups.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261105_milkyway_api_notifications.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261105_milkyway_api_social.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261105_milkyway_api_wallet.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261106_milkyway_dm_realtime.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261106_milkyway_live_rooms.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261109_milkyway_message_delete_permissions.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261110_milkyway_live_member_state.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261110_milkyway_live_members_schema_cache.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261115_milkyway_live_guest_approval_only.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261115_milkyway_saves_rls.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261116_milkyway_orbit_feed_realtime.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261116_milkyway_owner_admin.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261117_milkyway_live_settings_and_post_notifications.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261117_milkyway_live_settings_host_id.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261117_milkyway_live_upsert_keys.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261117_milkyway_post_slideshows.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261118_milkyway_slideshow_transitions.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261119_milkyway_media_previews.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261120_milkyway_auth_usernames.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261121_milkyway_google_play_billing.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261121_milkyway_live_alert_room.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261122_milkyway_creator_studio.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261123_milkyway_dm_calls_schema.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261124_milkyway_follow_requests.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261124_milkyway_live_member_updated_at.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261124_milkyway_profile_cover_storage.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261124_milkyway_username_privacy_onboarding.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261125_milkyway_live_room_rls.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261126_milkyway_production_hardening.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261127_milkyway_creator_services_schema_cache.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261127_milkyway_push_delivery.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261127_milkyway_room_cleanup_enqueue_schema_cache.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261128_milkyway_room_cleanup_enqueue_repair.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261129_milkyway_post_publish_permissions.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261130_milkyway_live_guest_request_rpc.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261130_milkyway_live_member_request_rls.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261201_milkyway_live_guest_request_uuid_fix.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261202_milkyway_live_member_realtime.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261205_milkyway_live_guest_seat_allocation.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261206_milkyway_profile_avatar_storage.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261207_milkyway_dm_group_management.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261208_milkyway_dm_media_notes.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261209_milkyway_watch_party.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261210_milkyway_group_walkie.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261211_milkyway_group_approved_owner.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261212_milkyway_group_message_moderation.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261213_milkyway_dm_livekit_rooms.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261214_milkyway_dm_message_push.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261215_milkyway_notification_read_state.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261216_milkyway_watch_party_dm_access.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261217_milkyway_follow_notifications.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261218_milkyway_post_delete_profile_search.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261219_milkyway_dm_privacy_calls_groups.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261220_milkyway_dm_privacy_metadata_fallback.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261221_milkyway_live_members_table_repair.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261222_milkyway_live_room_settings_columns.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261223_milkyway_dm_delete_for_everyone.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261224_milkyway_walkie_transmissions.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261225_milkyway_orbit_social_schema.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261226_milkyway_echoes_edit_signals_user_id.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261226_milkyway_post_delete_uuid_fix.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261227_milkyway_delete_post_rpc_uuid_fix.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261227_milkyway_signals_sender_id.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261227_milkyway_upsert_conflict_keys.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261228_milkyway_signup_phone_claim.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261229_milkyway_post_video_storage_limit.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261230_milkyway_group_create_rpc_table_fix.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20261231_milkyway_group_create_list_sync.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20270101_milkyway_group_creator_leave.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20270102_milkyway_group_recruitment.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20270103_milkyway_auth_signup_rls.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20270104_milkyway_unread_messages_count.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20270105_milkyway_mw_messages_soft_delete.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/migrations/20270106_milkyway_wallet_engine.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/milkyway-new-project-bootstrap.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/milkyway-schema-repair.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/schema.sql" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/templates/confirmation.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/supabase/templates/recovery.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/sw-cache.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/sw.js" beforeDir="false" afterPath="$PROJECT_DIR$/QUNDA/sw.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/tools/build-android-web.mjs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/tools/build-cloudflare.mjs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/tools/build-supabase-repair.mjs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/tools/check-apk-zip.mjs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/tools/check-extracted-path.mjs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/tools/check-syntax.mjs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/tools/convert-methods.mjs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/tools/core-architecture.test.mjs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/tools/fix-apk-signing.mjs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/tools/list-all-extracted.mjs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/tools/list-extracted.mjs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/tools/optimize-assets.ps1" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/tools/package-new-apk.mjs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/tools/prepare-capacitor-android.mjs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/tools/publish-android-version.mjs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/tools/rebuild-all.mjs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/tools/rebuild-and-sign-apk.mjs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/tools/release-readiness.mjs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/tools/update-and-verify-apk.mjs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/tools/update-apk-assets.mjs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/tools/update-apk-correctly.mjs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/tools/update-apk.ps1" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/tools/update-editor.mjs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/tools/verify-and-update-apk.mjs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/QUNDA/wrangler.toml" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -24,23 +498,12 @@
   <component name="ClangdSettings">
     <option name="formatViaClangd" value="false" />
   </component>
-  <component name="ExecutionTargetManager" SELECTED_TARGET="device_and_snapshot_combo_box_target[]" />
-  <component name="ExternalProjectsData">
-    <projectState path="$PROJECT_DIR$">
-      <ProjectState />
-    </projectState>
-  </component>
   <component name="ExternalProjectsManager">
     <system id="GRADLE">
       <state>
         <projects_view>
           <tree_state>
-            <expand>
-              <path>
-                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
-                <item name="QUNDA" type="f1a62948:ProjectNode" />
-              </path>
-            </expand>
+            <expand />
             <select />
           </tree_state>
         </projects_view>
@@ -48,14 +511,13 @@
     </system>
   </component>
   <component name="Git.Settings">
-    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
-    <option name="SIGN_OFF_COMMIT" value="true" />
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/QUNDA" />
   </component>
   <component name="ProjectColorInfo">{
-  &quot;associatedIndex&quot;: 1,
+  &quot;associatedIndex&quot;: 0,
   &quot;fromUser&quot;: false
 }</component>
-  <component name="ProjectId" id="3NpGAXrriwFOjQtM8R5VdWjVXVs" />
+  <component name="ProjectId" id="3OHQZgE5UaxyCAcIlOP2D39oN1h" />
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
@@ -63,7 +525,6 @@
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
     "CidrDebugProfileConversion": "true",
-    "GradleDaemonJvmCriteriaMigrationNotification.isNotificationDisabled": "true",
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.cidr.known.project.marker": "true",
@@ -74,85 +535,17 @@
     "com.google.services.firebase.aqiPopupShown": "true",
     "git-widget-placeholder": "main",
     "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "H:/Faraja/QUNDA",
+    "last_opened_file_path": "H:/1-1-2027",
     "settings.editor.selected.configurable": "com.google.gct.login2.settings.GoogleLoginApplicationSettingsConfigurableProvider"
   }
 }]]></component>
-  <component name="RunManager">
-    <configuration name="app" type="AndroidRunConfigurationType" factoryName="Android App" activateToolWindowBeforeRun="false">
-      <module name="QUNDA.app" />
-      <option name="ANDROID_RUN_CONFIGURATION_SCHEMA_VERSION" value="1" />
-      <option name="DEPLOY" value="true" />
-      <option name="DEPLOY_APK_FROM_BUNDLE" value="false" />
-      <option name="DEPLOY_AS_INSTANT" value="false" />
-      <option name="ARTIFACT_NAME" value="" />
-      <option name="PM_INSTALL_OPTIONS" value="" />
-      <option name="ALL_USERS" value="false" />
-      <option name="ALWAYS_INSTALL_WITH_PM" value="false" />
-      <option name="ALLOW_ASSUME_VERIFIED" value="false" />
-      <option name="CLEAR_APP_STORAGE" value="false" />
-      <option name="DYNAMIC_FEATURES_DISABLED_LIST" value="" />
-      <option name="ACTIVITY_EXTRA_FLAGS" value="" />
-      <option name="MODE" value="default_activity" />
-      <option name="RESTORE_ENABLED" value="false" />
-      <option name="RESTORE_FILE" value="" />
-      <option name="RESTORE_FRESH_INSTALL_ONLY" value="false" />
-      <option name="CLEAR_LOGCAT" value="false" />
-      <option name="SHOW_LOGCAT_AUTOMATICALLY" value="false" />
-      <option name="TARGET_SELECTION_MODE" value="DEVICE_AND_SNAPSHOT_COMBO_BOX" />
-      <option name="DEBUGGER_TYPE" value="Auto" />
-      <Auto>
-        <option name="USE_JAVA_AWARE_DEBUGGER" value="false" />
-        <option name="SHOW_STATIC_VARS" value="true" />
-        <option name="WORKING_DIR" value="" />
-        <option name="TARGET_LOGGING_CHANNELS" value="lldb process:gdb-remote packets" />
-        <option name="SHOW_OPTIMIZED_WARNING" value="true" />
-        <option name="ATTACH_ON_WAIT_FOR_DEBUGGER" value="false" />
-      </Auto>
-      <Hybrid>
-        <option name="USE_JAVA_AWARE_DEBUGGER" value="false" />
-        <option name="SHOW_STATIC_VARS" value="true" />
-        <option name="WORKING_DIR" value="" />
-        <option name="TARGET_LOGGING_CHANNELS" value="lldb process:gdb-remote packets" />
-        <option name="SHOW_OPTIMIZED_WARNING" value="true" />
-        <option name="ATTACH_ON_WAIT_FOR_DEBUGGER" value="false" />
-      </Hybrid>
-      <Java>
-        <option name="ATTACH_ON_WAIT_FOR_DEBUGGER" value="false" />
-      </Java>
-      <Native>
-        <option name="USE_JAVA_AWARE_DEBUGGER" value="false" />
-        <option name="SHOW_STATIC_VARS" value="true" />
-        <option name="WORKING_DIR" value="" />
-        <option name="TARGET_LOGGING_CHANNELS" value="lldb process:gdb-remote packets" />
-        <option name="SHOW_OPTIMIZED_WARNING" value="true" />
-        <option name="ATTACH_ON_WAIT_FOR_DEBUGGER" value="false" />
-      </Native>
-      <Profilers>
-        <option name="ADVANCED_PROFILING_ENABLED" value="false" />
-        <option name="STARTUP_PROFILING_ENABLED" value="false" />
-        <option name="STARTUP_CPU_PROFILING_ENABLED" value="false" />
-        <option name="STARTUP_CPU_PROFILING_CONFIGURATION_NAME" value="Java/Kotlin Method Trace" />
-        <option name="STARTUP_NATIVE_MEMORY_PROFILING_ENABLED" value="false" />
-        <option name="NATIVE_MEMORY_SAMPLE_RATE_BYTES" value="2048" />
-      </Profilers>
-      <option name="DEEP_LINK" value="" />
-      <option name="ACTIVITY" value="" />
-      <option name="ACTIVITY_CLASS" value="" />
-      <option name="SEARCH_ACTIVITY_IN_GLOBAL_SCOPE" value="false" />
-      <option name="SKIP_ACTIVITY_VALIDATION" value="false" />
-      <method v="2">
-        <option name="Android.Gradle.BeforeRunTask" enabled="true" />
-      </method>
-    </configuration>
-  </component>
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
-      <changelist id="f4971aae-4a7c-4eb0-995a-8e2d2f9e3df6" name="Changes" comment="" />
-      <created>1797936653987</created>
+      <changelist id="b59a12f1-de86-4483-896a-b1a6eea716eb" name="Changes" comment="" />
+      <created>1798798094834</created>
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
-      <updated>1797936653987</updated>
+      <updated>1798798094834</updated>
     </task>
     <servers />
   </component>
@@ -160,48 +553,11 @@
     <option name="hosts">
       <list>
         <HostState>
-          <option name="agentId" value="android-studio-agent-v2" />
-          <option name="conversationId" value="920705c7-e7a4-420a-bb83-7e6997c8a171" />
+          <option name="agentId" value="antigravity-acp" />
+          <option name="conversationId" value="833ee4b6-7e8d-49bf-baf4-787a2522827d" />
           <option name="hostId" value="TOOL_WINDOW" />
         </HostState>
       </list>
-    </option>
-  </component>
-  <component name="Vcs.Log.Tabs.Properties">
-    <option name="TAB_STATES">
-      <map>
-        <entry key="MAIN">
-          <value>
-            <State />
-          </value>
-        </entry>
-      </map>
-    </option>
-  </component>
-  <component name="play_dynamic_filters_status">
-    <option name="appIdToCheckInfo">
-      <map>
-        <entry key="com.masiyatunda.qunda">
-          <value>
-            <CheckInfo lastCheckTimestamp="1798712372421" />
-          </value>
-        </entry>
-        <entry key="com.masiyatunda.qunda.debug">
-          <value>
-            <CheckInfo lastCheckTimestamp="1798312445641" />
-          </value>
-        </entry>
-        <entry key="com.masiyatunda.qunda.debug.test">
-          <value>
-            <CheckInfo lastCheckTimestamp="1798312445981" />
-          </value>
-        </entry>
-        <entry key="com.masiyatunda.qunda.test">
-          <value>
-            <CheckInfo lastCheckTimestamp="1798712372418" />
-          </value>
-        </entry>
-      </map>
     </option>
   </component>
 </project>
